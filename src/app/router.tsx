@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { AdminLayout } from './layouts/AdminLayout'
@@ -14,12 +15,23 @@ import { AuthPage } from '../features/auth/pages/AuthPage'
 import { RequireAuth } from '../features/auth/components/RequireAuth'
 import { NotFoundPage } from '../features/misc/pages/NotFoundPage'
 
+function LandingRedirect() {
+  useEffect(() => {
+    window.location.replace('/landing.html')
+  }, [])
+
+  return null
+}
+
 export const router = createBrowserRouter([
   {
     path: '/',
+    element: <LandingRedirect />,
+  },
+  {
     element: <AppLayout />,
     children: [
-      { index: true, element: <DashboardPage /> },
+      { path: 'dashboard', element: <DashboardPage /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'login', element: <AuthPage key="login" mode="login" /> },
       { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },

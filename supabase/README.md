@@ -11,6 +11,7 @@ Database schema migrations are stored in `migrations/`.
    - `003_bonus_features_schema.sql` — kolom pembayaran, tabel `event_reviews` dan `notifications`, policy publik sertifikat.
    - `004_alignment_fixes.sql` — kolom `payment_verified_at`, bucket Storage publik (`payment-proofs`, `conference-papers`), pengetatan policy notifikasi, RPC `verify_certificate`, dan policy update makalah peserta.
    - `005_seed_categories.sql` — seed kategori kegiatan (idempoten).
+   - `006_reconcile_registration_payment.sql` — memastikan kolom pembayaran pada `registration` lengkap (idempoten) dan menyegarkan schema cache PostgREST.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:

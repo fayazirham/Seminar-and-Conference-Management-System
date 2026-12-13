@@ -6,3 +6,4 @@ dist/
 *.tsbuildinfo
 supabase-smoke-test.mjs
 mockup/
+supabase-diag-temp.mjs

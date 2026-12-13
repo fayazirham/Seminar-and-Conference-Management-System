@@ -1,23 +1,279 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../../../../lib/supabase/client'
+import { useAuth } from '../../../auth/context/auth-context'
+import { ETicketModal } from '../../components/ETicketModal'
+import type { ParticipantRegistrationRow } from '../../types'
 
 export function ParticipantDashboardPage() {
+  const { profile } = useAuth()
+  const [registrations, setRegistrations] = useState<ParticipantRegistrationRow[]>([])
+  const [ticketTarget, setTicketTarget] = useState<ParticipantRegistrationRow | null>(null)
+  const [toastMsg, setToastMsg] = useState<string | null>(null)
+
+  async function loadMyRegistrations() {
+    if (!supabase || !profile?.id) return
+    const { data } = await supabase
+      .from('registration')
+      .select(
+        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), certificates(id, certificate_code, issued_at)'
+      )
+      .eq('participant_id', profile.id)
+      .order('registered_at', { ascending: false })
+
+    setRegistrations((data as unknown as ParticipantRegistrationRow[]) || [])
+  }
+
+  useEffect(() => {
+    loadMyRegistrations()
+  }, [profile?.id])
+
+  async function handleReuploadPayment(reg: ParticipantRegistrationRow, file: File) {
+    if (!supabase || !profile?.id) return
+    const ext = file.name.split('.').pop() || 'jpg'
+    const path = `${profile.id}/${reg.event_id}-pay-${Date.now()}.${ext}`
+    const { error } = await supabase.storage
+      .from('payment-proofs')
+      .upload(path, file, { upsert: true })
+    if (error) {
+      setToastMsg(`Gagal unggah bukti bayar: ${error.message}`)
+      return
+    }
+    const { data } = supabase.storage.from('payment-proofs').getPublicUrl(path)
+    await supabase
+      .from('registration')
+      .update({ payment_proof_url: data.publicUrl, payment_status: 'pending' })
+      .eq('id', reg.id)
+
+    setToastMsg('Bukti pembayaran baru berhasil diunggah!')
+    loadMyRegistrations()
+  }
+
+  async function handleReuploadPaper(reg: ParticipantRegistrationRow, file: File) {
+    if (!supabase || !profile?.id) return
+    const path = `${profile.id}/${reg.event_id}-paper-${Date.now()}.pdf`
+    const { error } = await supabase.storage
+      .from('conference-papers')
+      .upload(path, file, { upsert: true })
+    if (error) {
+      setToastMsg(`Gagal unggah revisi makalah: ${error.message}`)
+      return
+    }
+    const { data } = supabase.storage.from('conference-papers').getPublicUrl(path)
+    await supabase.from('registration').update({ paper_url: data.publicUrl }).eq('id', reg.id)
+
+    setToastMsg('Revisi dokumen makalah PDF berhasil diunggah!')
+    loadMyRegistrations()
+  }
+
   return (
-    <section className="workspace-page">
-      <div className="participant-welcome">
-        <div>
-          <p className="eyebrow">RUANG PESERTA</p>
-          <h1 className="workspace-title">Temukan ruang<br />untuk <span>bertumbuh.</span></h1>
-          <p className="muted-copy">Ikuti seminar, workshop, dan konferensi akademik yang sesuai minat Anda.</p>
-          <Link className="primary-link" to="/participant/events">Jelajahi kegiatan <span aria-hidden="true">→</span></Link>
+    <section className="space-y-6">
+      {toastMsg && (
+        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+          <span>{toastMsg}</span>
+          <button type="button" onClick={() => setToastMsg(null)} className="font-bold">
+            ✕
+          </button>
         </div>
-        <div className="welcome-note"><span>01 / 03</span><p>Belajar bersama<br />para ahli.</p><i aria-hidden="true">✳</i></div>
+      )}
+
+      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-base font-bold text-slate-900">
+                Status Pendaftaran, Pembayaran, Makalah & E-Ticket
+              </h2>
+              <span className="spec-badge spec-utama">[Utama-E, F, I]</span>
+              <span className="spec-badge spec-bonus">[Bonus-C: Upload Bukti Bayar]</span>
+              <span className="spec-badge spec-bonus">[Bonus-F: E-Ticket]</span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Pantau status verifikasi panitia, unggah ulang bukti transfer atau revisi makalah PDF,
+              dan cetak kartu peserta.
+            </p>
+          </div>
+          <Link
+            to="/participant"
+            className="rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-800"
+          >
+            + Daftar Kegiatan Lain
+          </Link>
+        </div>
+
+        {registrations.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+            Anda belum mendaftar pada kegiatan apa pun. Silakan jelajahi katalog kegiatan.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {registrations.map((reg) => {
+              const isApproved = reg.status === 'accepted' || reg.status === 'attended'
+              const isConference = (reg.events?.categories?.name || '')
+                .toLowerCase()
+                .includes('konferensi')
+              const statusLabel = isApproved
+                ? 'Diterima'
+                : reg.status === 'rejected'
+                  ? 'Ditolak'
+                  : 'Menunggu Verifikasi'
+              const badgeCls = isApproved
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                : reg.status === 'rejected'
+                  ? 'bg-rose-50 text-rose-800 border-rose-300'
+                  : 'bg-amber-50 text-amber-800 border-amber-300'
+
+              return (
+                <div
+                  key={reg.id}
+                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-xs sm:p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold text-slate-500">
+                          REG-{reg.id.slice(0, 6).toUpperCase()}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}`}
+                        >
+                          {statusLabel}
+                        </span>
+                        <span className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] text-slate-700">
+                          {reg.events?.categories?.name || 'Acara'}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900">
+                        {reg.events?.title || '-'}
+                      </h3>
+                      <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+                        📅{' '}
+                        {reg.events?.starts_at
+                          ? new Date(reg.events.starts_at).toLocaleDateString('id-ID')
+                          : '-'}{' '}
+                        • 📍 {reg.events?.location || '-'}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isApproved ? (
+                        <button
+                          type="button"
+                          onClick={() => setTicketTarget(reg)}
+                          className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
+                        >
+                          🎫 Cetak Kartu Peserta / E-Ticket
+                        </button>
+                      ) : (
+                        <span className="rounded-lg bg-amber-100/70 px-3 py-1.5 font-mono text-[11px] text-amber-900">
+                          Menunggu Validasi Panitia
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Payment & Paper Strip */}
+                  <div className="grid grid-cols-1 gap-3 border-t border-slate-200/80 pt-2 sm:grid-cols-2">
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+                      <div>
+                        <div className="text-[11px] text-slate-500">Status Pembayaran:</div>
+                        <div className="font-semibold text-slate-800">
+                          {Number(reg.events?.registration_fee || 0) === 0
+                            ? 'Gratis (Otomatis Terverifikasi)'
+                            : reg.payment_status === 'verified'
+                              ? 'Terverifikasi'
+                              : reg.payment_status === 'rejected'
+                                ? 'Ditolak'
+                                : 'Menunggu Verifikasi'}
+                        </div>
+                        {reg.payment_proof_url && (
+                          <a
+                            href={reg.payment_proof_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-mono text-[10px] text-blue-700 hover:underline"
+                          >
+                            Lihat Bukti Bayar ↗
+                          </a>
+                        )}
+                      </div>
+
+                      {Number(reg.events?.registration_fee || 0) > 0 && !isApproved && (
+                        <label className="cursor-pointer rounded-md border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-50">
+                          Ganti Bukti Bayar
+                          <input
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.pdf"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0]
+                              if (f) handleReuploadPayment(reg, f)
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+                      <div>
+                        <div className="text-[11px] text-slate-500">
+                          Dokumen Makalah (Konferensi):
+                        </div>
+                        {reg.paper_url ? (
+                          <a
+                            href={reg.paper_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-indigo-800 hover:underline"
+                          >
+                            📄 {reg.paper_title || 'Buka Berkas PDF'} ↗
+                          </a>
+                        ) : (
+                          <div className="font-mono text-[11px] text-slate-400">
+                            {isConference ? 'Belum diunggah' : 'Tidak diwajibkan'}
+                          </div>
+                        )}
+                      </div>
+
+                      {isConference && (
+                        <label className="cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100">
+                          Revisi PDF
+                          <input
+                            type="file"
+                            accept=".pdf"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0]
+                              if (f) handleReuploadPaper(reg, f)
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
-      <div className="section-heading"><div><p className="eyebrow">AKUN SAYA</p><h2>Aktivitas kegiatan</h2></div></div>
-      <div className="workspace-stats participant-stats">
-        <article className="workspace-stat"><span className="workspace-stat-label">Pendaftaran saya</span><strong>--</strong><small>Acara yang diikuti</small></article>
-        <article className="workspace-stat"><span className="workspace-stat-label">Menunggu konfirmasi</span><strong>--</strong><small>Status pendaftaran</small></article>
-        <article className="workspace-stat"><span className="workspace-stat-label">Sertifikat tersedia</span><strong>--</strong><small>Siap diunduh</small></article>
-      </div>
+
+      {ticketTarget && (
+        <ETicketModal
+          open={Boolean(ticketTarget)}
+          onClose={() => setTicketTarget(null)}
+          participantName={profile?.full_name || 'Peserta FST'}
+          participantNim={profile?.nim_nip || '-'}
+          registrationId={ticketTarget.id}
+          eventTitle={ticketTarget.events?.title || '-'}
+          eventDate={
+            ticketTarget.events?.starts_at
+              ? new Date(ticketTarget.events.starts_at).toLocaleDateString('id-ID')
+              : '-'
+          }
+          eventLocation={ticketTarget.events?.location || '-'}
+        />
+      )}
     </section>
   )
 }

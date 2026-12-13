@@ -4,7 +4,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { AdminLayout } from './layouts/AdminLayout'
 import { ParticipantLayout } from './layouts/ParticipantLayout'
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
-import { EventsPage } from '../features/events/pages/EventsPage'
+import { EventsPage } from '../features/events/pages/EventsPage.tsx'
 import { AdminDashboardPage } from '../features/admin/dashboard/pages/AdminDashboardPage'
 import { AdminEventsPage } from '../features/admin/events/pages/AdminEventsPage'
 import { AdminSpeakersPage } from '../features/admin/speakers/pages/AdminSpeakersPage'
@@ -18,6 +18,8 @@ import { AuthPage } from '../features/auth/pages/AuthPage'
 import { RequireAuth } from '../features/auth/components/RequireAuth'
 import { NotFoundPage } from '../features/misc/pages/NotFoundPage'
 import { AdminRundownPage } from '../features/admin/rundown/pages/AdminRundownPage'
+import { ParticipantHistoryPage } from '../features/participant/history/pages/ParticipantHistoryPage'
+import { ParticipantProfilePage } from '../features/participant/profile/pages/ParticipantProfilePage'
 
 function LandingRedirect() {
   useEffect(() => {
@@ -67,10 +69,11 @@ export const router = createBrowserRouter([
       {
         element: <ParticipantLayout />,
         children: [
-          { index: true, element: <ParticipantDashboardPage /> },
-          { path: 'events', element: <ParticipantEventsPage /> },
+          { index: true, element: <ParticipantEventsPage /> },
+          { path: 'registrations', element: <ParticipantDashboardPage /> },
           { path: 'certificates', element: <ParticipantCertificatesPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: 'history', element: <ParticipantHistoryPage /> },
+          { path: 'profile', element: <ParticipantProfilePage /> },
         ],
       },
     ],

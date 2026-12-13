@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { AdminModal } from './AdminModal'
+import { AdminModal } from '../../../shared/components/AdminModal'
 
 interface SpecChecklistModalProps {
   open: boolean

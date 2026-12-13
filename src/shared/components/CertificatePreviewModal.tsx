@@ -1,6 +1,6 @@
 import { Printer, QrCode, ShieldCheck } from 'lucide-react'
 import { AdminModal } from './AdminModal'
-import type { RegistrationRow } from '../types'
+import type { RegistrationRow } from '../types/db'
 
 interface CertificatePreviewModalProps {
   registration: RegistrationRow | null
@@ -46,7 +46,7 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
 
         <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-[#4b5850]">
           Atas partisipasi aktif sebagai <strong>PESERTA</strong> dalam kegiatan akademik{' '}
-          <strong className="text-[#182321]">"{eventTitle}"</strong> yang diselenggarakan pada{' '}
+          <strong className="text-[#182321]">&quot;{eventTitle}&quot;</strong> yang diselenggarakan pada{' '}
           {registration.events?.starts_at
             ? new Date(registration.events.starts_at).toLocaleDateString('id-ID', {
                 day: 'numeric',

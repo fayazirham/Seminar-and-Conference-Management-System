@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { AdminModal } from '../../admin/components/AdminModal'
+import { AdminModal } from '../../../shared/components/AdminModal'
 
 interface ParticipantSpecModalProps {
   open: boolean

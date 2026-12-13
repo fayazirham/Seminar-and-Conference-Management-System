@@ -3,8 +3,8 @@ import { CalendarPlus, FolderPlus, ListOrdered, Pencil, Search, Trash2 } from 'l
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import type { CategoryRow, EventRow, ScheduleRow, SpeakerRow } from '../../types'
-import { AdminModal } from '../../components/AdminModal'
-import { PaginationBar } from '../../components/PaginationBar'
+import { AdminModal } from '../../../../shared/components/AdminModal'
+import { PaginationBar } from '../../../../shared/components/PaginationBar'
 
 export function AdminEventsPage() {
   const { user } = useAuth()

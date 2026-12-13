@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import { ETicketModal } from '../../components/ETicketModal'
 import type { ParticipantRegistrationRow } from '../../types'
 
-export function ParticipantDashboardPage() {
+export function ParticipantRegistrationsPage() {
   const { profile } = useAuth()
   const [registrations, setRegistrations] = useState<ParticipantRegistrationRow[]>([])
   const [ticketTarget, setTicketTarget] = useState<ParticipantRegistrationRow | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
 
-  async function loadMyRegistrations() {
+  const loadMyRegistrations = useCallback(async () => {
     if (!supabase || !profile?.id) return
     const { data } = await supabase
       .from('registration')
@@ -22,11 +22,11 @@ export function ParticipantDashboardPage() {
       .order('registered_at', { ascending: false })
 
     setRegistrations((data as unknown as ParticipantRegistrationRow[]) || [])
-  }
+  }, [profile?.id])
 
   useEffect(() => {
     loadMyRegistrations()
-  }, [profile?.id])
+  }, [loadMyRegistrations])
 
   async function handleReuploadPayment(reg: ParticipantRegistrationRow, file: File) {
     if (!supabase || !profile?.id) return

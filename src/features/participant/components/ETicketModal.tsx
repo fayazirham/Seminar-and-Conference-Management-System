@@ -1,4 +1,4 @@
-import { AdminModal } from '../../admin/components/AdminModal'
+import { AdminModal } from '../../../shared/components/AdminModal'
 
 interface ETicketModalProps {
   open: boolean

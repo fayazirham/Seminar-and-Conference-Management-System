@@ -29,7 +29,7 @@ export function AdminModal({
     >
       <div
         className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto border border-[#dfe5dc] bg-white p-6 shadow-2xl`}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#edf0eb] pb-4">
           <div>

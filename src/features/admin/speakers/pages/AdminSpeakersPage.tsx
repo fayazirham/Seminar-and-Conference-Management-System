@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Pencil, Trash2, UserPlus } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { SpeakerRow } from '../../types'
-import { AdminModal } from '../../components/AdminModal'
+import { AdminModal } from '../../../../shared/components/AdminModal'
 
 export function AdminSpeakersPage() {
   const [speakers, setSpeakers] = useState<SpeakerRow[]>([])

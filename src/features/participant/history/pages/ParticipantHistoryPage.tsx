@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
-import { AdminModal } from '../../../admin/components/AdminModal'
+import { AdminModal } from '../../../../shared/components/AdminModal'
 
 interface HistoryItem {
   id: string
@@ -31,7 +31,7 @@ export function ParticipantHistoryPage() {
   const [commentVal, setCommentVal] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function loadHistoryAndReviews() {
+  const loadHistoryAndReviews = useCallback(async () => {
     if (!supabase || !profile?.id) return
 
     const [regRes, revRes] = await Promise.all([
@@ -53,11 +53,11 @@ export function ParticipantHistoryPage() {
       map[r.event_id] = { id: r.id, rating: r.rating, comment: r.comment }
     }
     setReviewsMap(map)
-  }
+  }, [profile?.id])
 
   useEffect(() => {
     loadHistoryAndReviews()
-  }, [profile?.id])
+  }, [loadHistoryAndReviews])
 
   function openReviewModal(item: HistoryItem) {
     const existing = reviewsMap[item.event_id]

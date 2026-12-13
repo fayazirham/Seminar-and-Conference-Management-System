@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Download, FileText, Receipt, Search } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { RegistrationRow } from '../../types'
-import { PaginationBar } from '../../components/PaginationBar'
-import { AdminModal } from '../../components/AdminModal'
+import { PaginationBar } from '../../../../shared/components/PaginationBar'
+import { AdminModal } from '../../../../shared/components/AdminModal'
 
 export function AdminRegistrationsPage() {
   const [rows, setRows] = useState<RegistrationRow[]>([])

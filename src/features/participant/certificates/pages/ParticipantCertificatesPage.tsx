@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
-import { CertificatePreviewModal } from '../../../admin/components/CertificatePreviewModal'
+import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
 import type { RegistrationRow } from '../../../admin/types'
 
 export function ParticipantCertificatesPage() {

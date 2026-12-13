@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Award, Eye, Sparkles } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { RegistrationRow } from '../../types'
-import { CertificatePreviewModal } from '../../components/CertificatePreviewModal'
+import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
 
 export function AdminCertificatesPage() {
   const [attendees, setAttendees] = useState<RegistrationRow[]>([])

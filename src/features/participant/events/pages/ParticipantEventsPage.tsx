@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
-import { AdminModal } from '../../../admin/components/AdminModal'
-import { PaginationBar } from '../../../admin/components/PaginationBar'
+import { AdminModal } from '../../../../shared/components/AdminModal'
+import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { EventCatalogCard } from '../../components/EventCatalogCard'
 import type {
   ParticipantEventRow,
@@ -41,7 +41,7 @@ export function ParticipantEventsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null)
 
-  async function loadCatalogData() {
+  const loadCatalogData = useCallback(async () => {
     if (!supabase) return
 
     const [evRes, catRes, spRes, scRes, allRegRes] = await Promise.all([
@@ -83,11 +83,11 @@ export function ParticipantEventsPage() {
     }
     setRegCounts(countMap)
     setMyRegMap(mineMap)
-  }
+  }, [profile?.id])
 
   useEffect(() => {
     loadCatalogData()
-  }, [profile?.id])
+  }, [loadCatalogData])
 
   const filteredEvents = events.filter((ev) => {
     const q = searchTitle.toLowerCase().trim()

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Download, FileText, Receipt, Search, X } from 'lucide-react'
+import { Download, FileText, Receipt, Search } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
-import  type { RegistrationRow } from '../../types'
+import type { RegistrationRow } from '../../types'
 import { PaginationBar } from '../../components/PaginationBar'
 import { AdminModal } from '../../components/AdminModal'
 
@@ -14,6 +14,10 @@ export function AdminRegistrationsPage() {
   const pageSize = 8
 
   const [inspectReg, setInspectReg] = useState<RegistrationRow | null>(null)
+  const [draftStatus, setDraftStatus] = useState<Record<string, RegistrationRow['status']>>({})
+  const [savingId, setSavingId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionNotice, setActionNotice] = useState<string | null>(null)
 
   async function loadRegistrations() {
     if (!supabase) return
@@ -55,12 +59,22 @@ export function AdminRegistrationsPage() {
 
   async function updateRegistrationStatus(reg: RegistrationRow, nextStatus: RegistrationRow['status']) {
     if (!supabase) return
+    setActionError(null)
+    setActionNotice(null)
+    setSavingId(reg.id)
+
     const attended_at = nextStatus === 'attended' ? new Date().toISOString() : null
 
-    await supabase
+    const { error } = await supabase
       .from('registration')
       .update({ status: nextStatus, attended_at })
       .eq('id', reg.id)
+
+    if (error) {
+      setActionError(`Gagal memperbarui status: ${error.message}`)
+      setSavingId(null)
+      return
+    }
 
     // Kirim notifikasi otomatis ke peserta (Bonus-G)
     const labelMap: Record<RegistrationRow['status'], string> = {
@@ -75,12 +89,21 @@ export function AdminRegistrationsPage() {
       message: `Pendaftaran Anda pada kegiatan "${reg.events?.title || ''}" kini berstatus ${labelMap[nextStatus]}.`,
     })
 
-    loadRegistrations()
+    setDraftStatus((prev) => {
+      const next = { ...prev }
+      delete next[reg.id]
+      return next
+    })
+    setActionNotice(
+      `Status ${reg.profiles?.full_name || 'peserta'} diubah menjadi ${labelMap[nextStatus]}.`
+    )
+    await loadRegistrations()
+    setSavingId(null)
   }
 
   async function verifyPayment(reg: RegistrationRow, nextPayStatus: 'verified' | 'rejected') {
     if (!supabase) return
-    await supabase
+    const { error } = await supabase
       .from('registration')
       .update({
         payment_status: nextPayStatus,
@@ -88,6 +111,11 @@ export function AdminRegistrationsPage() {
         status: nextPayStatus === 'verified' && reg.status === 'pending' ? 'accepted' : reg.status,
       })
       .eq('id', reg.id)
+
+    if (error) {
+      setActionError(`Gagal memverifikasi pembayaran: ${error.message}`)
+      return
+    }
 
     await supabase.from('notifications').insert({
       user_id: reg.participant_id,
@@ -201,6 +229,34 @@ export function AdminRegistrationsPage() {
         </select>
       </div>
 
+      {actionError && (
+        <div className="mt-4 flex items-start justify-between gap-3 border border-[#efd4cf] bg-[#fff8f6] px-3 py-2 text-xs text-[#9b453a]">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            aria-label="Tutup pesan kesalahan"
+            className="font-bold"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {actionNotice && (
+        <div className="mt-4 flex items-start justify-between gap-3 border border-[#c5d695] bg-[#eff3e8] px-3 py-2 text-xs text-[#3c5128]">
+          <span>{actionNotice}</span>
+          <button
+            type="button"
+            onClick={() => setActionNotice(null)}
+            aria-label="Tutup pesan"
+            className="font-bold"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       <div className="mt-5 overflow-x-auto border border-[#e6eae3] bg-white">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
@@ -226,74 +282,82 @@ export function AdminRegistrationsPage() {
                 </td>
               </tr>
             ) : (
-              paginated.map((reg) => (
-                <tr key={reg.id} className="hover:bg-[#fafbf9]">
-                  <td className="p-3.5">
-                    <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
-                    <span className="text-[11px] text-[#78827c]">
-                      {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
-                    </span>
-                  </td>
-                  <td className="p-3.5">
-                    <span className="font-medium text-[#182321]">{reg.events?.title || '-'}</span>
-                    <span className="block text-[10px] text-[#89928c]">{reg.profiles?.email}</span>
-                  </td>
-                  <td className="p-3.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setInspectReg(reg)}
-                        className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-[#f7f8f6] px-2 py-1 text-[10px] font-semibold text-[#263a30]"
-                      >
-                        <Receipt className="h-3 w-3" /> Bayar: {reg.payment_status}
-                      </button>
-                      {reg.papers && (
+              paginated.map((reg) => {
+                const draft = draftStatus[reg.id]
+                const isDirty = draft !== undefined && draft !== reg.status
+                const isSaving = savingId === reg.id
+
+                return (
+                  <tr key={reg.id} className="hover:bg-[#fafbf9]">
+                    <td className="p-3.5">
+                      <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
+                      <span className="text-[11px] text-[#78827c]">
+                        {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
+                      </span>
+                    </td>
+                    <td className="p-3.5">
+                      <span className="font-medium text-[#182321]">{reg.events?.title || '-'}</span>
+                      <span className="block text-[10px] text-[#89928c]">{reg.profiles?.email}</span>
+                    </td>
+                    <td className="p-3.5">
+                      <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
                           onClick={() => setInspectReg(reg)}
-                          className="inline-flex items-center gap-1 border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128]"
+                          className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-[#f7f8f6] px-2 py-1 text-[10px] font-semibold text-[#263a30]"
                         >
-                          <FileText className="h-3 w-3" /> Makalah PDF
+                          <Receipt className="h-3 w-3" /> Bayar: {reg.payment_status}
                         </button>
+                        {reg.papers && (
+                          <button
+                            type="button"
+                            onClick={() => setInspectReg(reg)}
+                            className="inline-flex items-center gap-1 border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128]"
+                          >
+                            <FileText className="h-3 w-3" /> Makalah PDF
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td className="p-3.5">
+                      <select
+                        value={draft ?? reg.status}
+                        onChange={(e) =>
+                          setDraftStatus((prev) => ({
+                            ...prev,
+                            [reg.id]: e.target.value as RegistrationRow['status'],
+                          }))
+                        }
+                        className={`border px-2 py-1 text-[11px] font-semibold ${
+                          isDirty
+                            ? 'border-amber-400 bg-amber-50 text-amber-900'
+                            : 'border-[#dfe5dc] bg-white text-[#263a30]'
+                        }`}
+                      >
+                        <option value="pending">Menunggu Verifikasi</option>
+                        <option value="accepted">Diterima</option>
+                        <option value="attended">Hadir (Selesai)</option>
+                        <option value="rejected">Ditolak</option>
+                      </select>
+                      {isDirty && (
+                        <span className="mt-1 block text-[10px] font-semibold text-amber-700">
+                          Belum disimpan
+                        </span>
                       )}
-                    </div>
-                  </td>
-                  <td className="p-3.5">
-                    <select
-                      value={reg.status}
-                      onChange={(e) =>
-                        updateRegistrationStatus(reg, e.target.value as RegistrationRow['status'])
-                      }
-                      className="border border-[#dfe5dc] bg-white px-2 py-1 text-[11px] font-semibold text-[#263a30]"
-                    >
-                      <option value="pending">Menunggu Verifikasi</option>
-                      <option value="accepted">Diterima</option>
-                      <option value="attended">Hadir (Selesai)</option>
-                      <option value="rejected">Ditolak</option>
-                    </select>
-                  </td>
-                  <td className="p-3.5 text-right">
-                    <div className="inline-flex gap-1">
+                    </td>
+                    <td className="p-3.5 text-right">
                       <button
                         type="button"
-                        onClick={() => updateRegistrationStatus(reg, 'accepted')}
-                        title="Terima Pendaftaran"
-                        className="border border-[#c5d695] bg-[#eff3e8] p-1.5 text-[#3c5128]"
+                        disabled={!isDirty || isSaving}
+                        onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
+                        className="border border-[#263a30] bg-[#263a30] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:border-[#dfe5dc] disabled:bg-[#f2f5ef] disabled:text-[#a3aba5]"
                       >
-                        <Check className="h-3.5 w-3.5" />
+                        {isSaving ? 'Menyimpan...' : 'Terapkan'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => updateRegistrationStatus(reg, 'rejected')}
-                        title="Tolak Pendaftaran"
-                        className="border border-[#efd4cf] bg-[#fff8f6] p-1.5 text-[#9b453a]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                    </td>
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>

@@ -16,7 +16,7 @@ export function ParticipantDashboardPage() {
     const { data } = await supabase
       .from('registration')
       .select(
-        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), certificates(id, certificate_code, issued_at)'
+        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at)'
       )
       .eq('participant_id', profile.id)
       .order('registered_at', { ascending: false })
@@ -60,7 +60,18 @@ export function ParticipantDashboardPage() {
       return
     }
     const { data } = supabase.storage.from('conference-papers').getPublicUrl(path)
-    await supabase.from('registration').update({ paper_url: data.publicUrl }).eq('id', reg.id)
+    const { error: paperErr } = await supabase.from('papers').upsert(
+      {
+        registration_id: reg.id,
+        title: reg.papers?.title || 'Makalah Konferensi',
+        file_path: data.publicUrl,
+      },
+      { onConflict: 'registration_id' }
+    )
+    if (paperErr) {
+      setToastMsg(`Gagal menyimpan revisi makalah: ${paperErr.message}`)
+      return
+    }
 
     setToastMsg('Revisi dokumen makalah PDF berhasil diunggah!')
     loadMyRegistrations()
@@ -219,14 +230,14 @@ export function ParticipantDashboardPage() {
                         <div className="text-[11px] text-slate-500">
                           Dokumen Makalah (Konferensi):
                         </div>
-                        {reg.paper_url ? (
+                        {reg.papers ? (
                           <a
-                            href={reg.paper_url}
+                            href={reg.papers.file_path}
                             target="_blank"
                             rel="noreferrer"
                             className="font-semibold text-indigo-800 hover:underline"
                           >
-                            📄 {reg.paper_title || 'Buka Berkas PDF'} ↗
+                            📄 {reg.papers.title || 'Buka Berkas PDF'} ↗
                           </a>
                         ) : (
                           <div className="font-mono text-[11px] text-slate-400">
@@ -263,7 +274,7 @@ export function ParticipantDashboardPage() {
           open={Boolean(ticketTarget)}
           onClose={() => setTicketTarget(null)}
           participantName={profile?.full_name || 'Peserta FST'}
-          participantNim={profile?.nim_nip || '-'}
+          participantNim={profile?.student_or_employee_number || '-'}
           registrationId={ticketTarget.id}
           eventTitle={ticketTarget.events?.title || '-'}
           eventDate={

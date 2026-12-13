@@ -147,7 +147,11 @@ export function ParticipantEventsPage() {
         }
       }
 
-      const isConference = (registerEvent.categories?.name || '')
+      const isConference = (
+        registerEvent.categories?.slug ||
+        registerEvent.categories?.name ||
+        ''
+      )
         .toLowerCase()
         .includes('konferensi')
       if (isConference && paperFile) {
@@ -168,18 +172,34 @@ export function ParticipantEventsPage() {
       }
 
       const isFree = Number(registerEvent.registration_fee) === 0
-      const { error: insErr } = await supabase.from('registration').insert({
-        event_id: registerEvent.id,
-        participant_id: profile.id,
-        status: 'pending',
-        payment_status: isFree ? 'verified' : 'pending',
-        payment_proof_url: paymentProofUrl,
-        paper_url: paperUrl,
-        paper_title: isConference ? paperTitle.trim() : null,
-      })
+      const { data: newReg, error: insErr } = await supabase
+        .from('registration')
+        .insert({
+          event_id: registerEvent.id,
+          participant_id: profile.id,
+          status: 'pending',
+          payment_status: isFree ? 'verified' : 'pending',
+          payment_proof_url: paymentProofUrl,
+        })
+        .select('id')
+        .single()
 
       if (insErr) {
         throw new Error(insErr.message)
+      }
+
+      if (isConference && paperUrl && newReg) {
+        const { error: paperInsErr } = await supabase.from('papers').insert({
+          registration_id: newReg.id,
+          title: paperTitle.trim() || 'Makalah Konferensi',
+          file_path: paperUrl,
+        })
+
+        if (paperInsErr) {
+          throw new Error(
+            `Pendaftaran tersimpan, tetapi makalah gagal disimpan: ${paperInsErr.message}`
+          )
+        }
       }
 
       await supabase.from('notifications').insert({
@@ -536,7 +556,7 @@ export function ParticipantEventsPage() {
                   Nama: <b>{profile?.full_name || '-'}</b>
                 </div>
                 <div>
-                  NIM/NIP: <b className="font-mono">{profile?.nim_nip || '-'}</b>
+                  NIM/NIP: <b className="font-mono">{profile?.student_or_employee_number || '-'}</b>
                 </div>
                 <div>
                   Email: <b>{profile?.email || '-'}</b>

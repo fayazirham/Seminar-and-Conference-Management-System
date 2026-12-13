@@ -361,7 +361,7 @@ export function ParticipantLayout() {
                     {profile?.full_name || 'Peserta FST'}
                   </div>
                   <div className="font-mono text-[10px] text-slate-500">
-                    {profile?.nim_nip || profile?.email}
+                    {profile?.student_or_employee_number || profile?.email}
                   </div>
                 </div>
                 <button

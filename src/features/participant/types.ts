@@ -1,3 +1,11 @@
+import type {
+  CategoryRow,
+  CertificateRow,
+  PaperRow,
+  PaymentStatus,
+  RegistrationStatus,
+} from '../../shared/types/db'
+
 export type ParticipantLang = 'id' | 'en'
 
 export interface ParticipantEventRow {
@@ -9,18 +17,18 @@ export interface ParticipantEventRow {
   ends_at: string
   location: string
   registration_fee: number
-  capacity: number
-  category_id: string | null
-  categories?: { id: string; name: string; slug: string } | null
+  capacity: number | null
+  category_id: string
+  categories?: Pick<CategoryRow, 'id' | 'name' | 'slug'> | null
 }
 
 export interface ParticipantSpeakerRow {
   id: string
   full_name: string
   institution: string | null
-  title: string | null
+  position: string | null
   bio: string | null
-  photo_url: string | null
+  photo_path: string | null
 }
 
 export interface ParticipantScheduleRow {
@@ -38,11 +46,9 @@ export interface ParticipantRegistrationRow {
   id: string
   event_id: string
   participant_id: string
-  status: 'pending' | 'accepted' | 'rejected' | 'attended'
-  payment_status: 'pending' | 'verified' | 'rejected'
+  status: RegistrationStatus
+  payment_status: PaymentStatus
   payment_proof_url: string | null
-  paper_url: string | null
-  paper_title: string | null
   registered_at: string
   events?: {
     id: string
@@ -53,9 +59,6 @@ export interface ParticipantRegistrationRow {
     registration_fee: number
     categories?: { name: string } | null
   } | null
-  certificates?: Array<{
-    id: string
-    certificate_code: string
-    issued_at: string
-  }>
+  papers?: PaperRow | null
+  certificates?: CertificateRow[] | CertificateRow | null
 }

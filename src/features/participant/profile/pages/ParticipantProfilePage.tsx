@@ -14,7 +14,7 @@ export function ParticipantProfilePage() {
   useEffect(() => {
     if (!profile) return
     setFullName(profile.full_name || '')
-    setNimNip(profile.nim_nip || '')
+    setNimNip(profile.student_or_employee_number || '')
     setPhone(profile.phone || '')
     setInstitution(profile.institution || '')
   }, [profile])
@@ -28,9 +28,9 @@ export function ParticipantProfilePage() {
       .from('profiles')
       .update({
         full_name: fullName.trim(),
-        nim_nip: nimNip.trim(),
-        phone: phone.trim(),
-        institution: institution.trim(),
+        student_or_employee_number: nimNip.trim() || null,
+        phone: phone.trim() || null,
+        institution: institution.trim() || null,
       })
       .eq('id', profile.id)
 

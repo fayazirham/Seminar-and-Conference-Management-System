@@ -316,9 +316,9 @@ export function AdminRegistrationsPage() {
                 Biaya Kegiatan: Rp {Number(inspectReg.events?.registration_fee || 0).toLocaleString('id-ID')} • Status:{' '}
                 <strong className="uppercase">{inspectReg.payment_status}</strong>
               </p>
-              {inspectReg.payment_proof_path ? (
+              {inspectReg.payment_proof_url ? (
                 <a
-                  href={inspectReg.payment_proof_path}
+                  href={inspectReg.payment_proof_url}
                   target="_blank"
                   rel="noreferrer"
                   className="text-link mt-2 inline-block"

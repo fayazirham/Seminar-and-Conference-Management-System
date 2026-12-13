@@ -2,22 +2,29 @@
 
 Database schema migrations are stored in `migrations/`.
 
-## Apply the initial schema
+## Apply the schema (in order)
 
 1. Open your Supabase project and go to **SQL Editor**.
-2. If you already ran `001_initial_schema.sql`, run `migrations/002_signup_profile_metadata.sql` now. It updates the Auth trigger to store NIM/NIP, phone, and institution from the sign-up form. Do not rerun the initial schema on a database that already has these tables.
-3. For a fresh database, run `migrations/001_initial_schema.sql` first, then `migrations/002_signup_profile_metadata.sql`.
-4. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
-5. In SQL Editor, promote that account explicitly:
+2. Run the migrations in numeric order:
+   - `001_initial_schema.sql` — tabel inti, fungsi `is_admin()`, RLS, dan trigger profil.
+   - `002_signup_profile_metadata.sql` — trigger Auth menyimpan NIM/NIP, telepon, dan institusi dari form signup.
+   - `003_bonus_features_schema.sql` — kolom pembayaran, tabel `event_reviews` dan `notifications`, policy publik sertifikat.
+   - `004_alignment_fixes.sql` — kolom `payment_verified_at`, bucket Storage publik (`payment-proofs`, `conference-papers`), pengetatan policy notifikasi, RPC `verify_certificate`, dan policy update makalah peserta.
+   - `005_seed_categories.sql` — seed kategori kegiatan (idempoten).
+   Do not rerun `001` on a database that already has these tables.
+3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
+4. In SQL Editor, promote that account explicitly:
 
    ```sql
    update public.profiles
    set role = 'admin'
-   where email = 'admin@example.com';
+   where lower(trim(email)) = lower(trim('admin@example.com'));
    ```
 
-6. Replace the example email with the administrator's registered email.
+5. Replace the example email with the administrator's registered email.
 
-The migration creates the schema and initial row-level security policies. Conference categories must use a slug starting with `konferensi` (for example, `konferensi` or `konferensi-internasional`) for paper uploads to be allowed by RLS. It does not create Storage buckets or Storage object policies; configure those separately before uploading speaker photos, papers, or certificate PDFs.
+The migrations create the schema, initial row-level security policies, and public Storage buckets for payment proofs and conference papers. Conference categories must use a slug starting with `konferensi` (for example, `konferensi` or `konferensi-internasional`) for paper uploads to be allowed by RLS.
+
+Public certificate verification uses the security-definer RPC `public.verify_certificate(code)` so certificate PDF paths are not exposed publicly.
 
 Do not put a Supabase `service_role` or secret key in the frontend. Use only the project's publishable/anon key in `.env.local` and keep RLS enabled.

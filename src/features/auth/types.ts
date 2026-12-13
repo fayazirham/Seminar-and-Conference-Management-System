@@ -1,12 +1,5 @@
-export type UserRole = 'admin' | 'participant'
+import type { ProfileRow } from '../../shared/types/db'
 
-export interface UserProfile {
-  id: string
-  email: string
-  full_name: string | null
-  nim_nip?: string | null
-  phone?: string | null
-  institution: string | null
-  role: UserRole
-  created_at?: string
-}
+export type { UserRole } from '../../shared/types/db'
+
+export type UserProfile = ProfileRow

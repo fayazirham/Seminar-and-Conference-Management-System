@@ -88,13 +88,24 @@ order by u.created_at desc;
 
 Jika akun tidak muncul, pastikan aplikasi dan dashboard mengarah ke project Supabase yang sama. Jika `profile_id` kosong, periksa trigger `on_auth_user_created` dan log Auth/database.
 
+## Fitur Bahasa (ID/EN)
+
+Tersedia tombol `ID | EN` di header publik dan topbar area admin/peserta.
+
+- Pilihan bahasa disimpan di `localStorage` browser (`seminarhub.language`) dan bertahan setelah refresh.
+- Implementasi tanpa dependensi tambahan: kamus di `src/shared/i18n/dictionaries/` dan provider di `src/shared/i18n/LanguageContext.tsx`.
+- Menambah teks baru: tambahkan key di `id.ts`, lalu isi terjemahan dengan key yang sama di `en.ts`. TypeScript akan menolak jika ada key yang hilang.
+
 ## Perilaku Akses
 
+- Halaman `/` diarahkan ke landing page statis `public/landing.html`. Aplikasi React berjalan pada `/events`, `/login`, `/signup`, `/admin`, dan `/participant`.
+- Tombol **Masuk** dan **Daftar** di landing menuju `/login` dan `/signup`; setelah berhasil, pengguna diarahkan ke dashboard sesuai role-nya (`/admin` atau `/participant`).
 - Route `/admin/*` memerlukan sesi login dan role `admin` pada `public.profiles`.
 - Route `/participant/*` memerlukan sesi login dan role `participant`.
 - Peserta yang membuka `/admin` akan diarahkan kembali ke area peserta.
 - Proteksi route di React menjaga navigasi UI; Row Level Security (RLS) Supabase tetap menjadi batas keamanan data yang utama.
-- Pengunjung dapat mengakses halaman publik seperti `/` dan `/events` tanpa login.
+- Pengunjung dapat mengakses `/events` tanpa login.
+- Landing page memuat Tailwind dari CDN dan gambar eksternal, serta memiliki kamus bahasa sendiri di dalam `landing.html` (belum tersinkron dengan `seminarhub.language` milik aplikasi React).
 
 ## Troubleshooting Auth
 
@@ -120,8 +131,7 @@ src/
     auth/               # Signup, login, session, dan proteksi route
     admin/              # Dashboard dan halaman admin
     participant/        # Dashboard dan halaman peserta
-    dashboard/
-    events/
+    events/             # Katalog kegiatan publik
   lib/                 # Klien Supabase dan integrasi eksternal
   shared/              # Komponen, hooks, dan utilitas lintas fitur
   styles/              # Gaya global dan token desain

@@ -1,10 +1,9 @@
-import { useEffect } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
+import { LandingRedirect } from './LandingRedirect'
 import { AppLayout } from './layouts/AppLayout'
 import { AdminLayout } from './layouts/AdminLayout'
 import { ParticipantLayout } from './layouts/ParticipantLayout'
-import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
-import { EventsPage } from '../features/events/pages/EventsPage.tsx'
+import { EventsPage } from '../features/events/pages/EventsPage'
 import { AdminDashboardPage } from '../features/admin/dashboard/pages/AdminDashboardPage'
 import { AdminEventsPage } from '../features/admin/events/pages/AdminEventsPage'
 import { AdminSpeakersPage } from '../features/admin/speakers/pages/AdminSpeakersPage'
@@ -21,14 +20,6 @@ import { AdminRundownPage } from '../features/admin/rundown/pages/AdminRundownPa
 import { ParticipantHistoryPage } from '../features/participant/history/pages/ParticipantHistoryPage'
 import { ParticipantProfilePage } from '../features/participant/profile/pages/ParticipantProfilePage'
 
-function LandingRedirect() {
-  useEffect(() => {
-    window.location.replace('/landing.html')
-  }, [])
-
-  return null
-}
-
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -37,7 +28,6 @@ export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { path: 'dashboard', element: <DashboardPage /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'login', element: <AuthPage key="login" mode="login" /> },
       { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
@@ -58,6 +48,7 @@ export const router = createBrowserRouter([
           { path: 'registrations', element: <AdminRegistrationsPage /> },
           { path: 'certificates', element: <AdminCertificatesPage /> },
           { path: 'reports', element: <AdminReportsPage /> },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],
@@ -74,6 +65,7 @@ export const router = createBrowserRouter([
           { path: 'certificates', element: <ParticipantCertificatesPage /> },
           { path: 'history', element: <ParticipantHistoryPage /> },
           { path: 'profile', element: <ParticipantProfilePage /> },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
     ],

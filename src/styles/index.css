@@ -188,3 +188,60 @@ h1 { margin: 0; font-size: clamp(43px, 7vw, 76px); line-height: .99; letter-spac
   .auth-form-panel { padding: 27px 25px 25px; }
   .auth-field-row { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   FST EVENTHUB ADMIN UI (EXACT PORT FROM STANDALONE PROTOTYPE)
+   ========================================================================== */
+.admin-shell-exact {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.spec-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.spec-utama {
+  background-color: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+.spec-bonus {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+body.hide-specs .spec-badge {
+  display: none !important;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-certificate-area,
+  #printable-certificate-area * {
+    visibility: visible;
+  }
+  #printable-certificate-area {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 24px;
+    background: white;
+  }
+}

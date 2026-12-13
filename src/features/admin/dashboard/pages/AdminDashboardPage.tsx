@@ -1,27 +1,423 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../../../../lib/supabase/client'
+
+interface EventChartItem {
+  id: string
+  title: string
+  quota: number
+  total: number
+  accepted: number
+  pending: number
+}
+
+interface PendingRegItem {
+  id: string
+  participant_id: string
+  payment_status: string
+  profiles?: { full_name: string } | null
+  events?: { id: string; title: string; registration_fee: number } | null
+}
+
+interface ReviewItem {
+  id: string
+  rating: number
+  comment: string
+  profiles?: { full_name: string } | null
+  events?: { title: string } | null
+}
 
 export function AdminDashboardPage() {
+  const [chartFilter, setChartFilter] = useState<'all' | 'accepted' | 'pending'>('all')
+  const [kpis, setKpis] = useState({
+    events: 0,
+    categories: 0,
+    participants: 0,
+    accepted: 0,
+    speakers: 0,
+    verifiedRevenue: 0,
+    pendingCount: 0,
+  })
+  const [chartRows, setChartRows] = useState<EventChartItem[]>([])
+  const [pendingQueue, setPendingQueue] = useState<PendingRegItem[]>([])
+  const [recentReviews, setRecentReviews] = useState<ReviewItem[]>([])
+
+  async function loadDashboardData() {
+    if (!supabase) return
+
+    const [evRes, catRes, spRes, regRes, revRes] = await Promise.all([
+      supabase.from('events').select('id, title, capacity, registration_fee').order('created_at', { ascending: false }),
+      supabase.from('categories').select('id', { count: 'exact', head: true }),
+      supabase.from('speaker').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('registration')
+        .select('id, event_id, participant_id, status, payment_status, profiles:participant_id(full_name), events:event_id(id, title, registration_fee)')
+        .order('registered_at', { ascending: false }),
+      supabase
+        .from('event_reviews')
+        .select('id, rating, comment, profiles:participant_id(full_name), events:event_id(title)')
+        .order('created_at', { ascending: false })
+        .limit(3),
+    ])
+
+    const events = evRes.data || []
+    const regs = (regRes.data as unknown as Array<
+      PendingRegItem & { event_id: string; status: string }
+    >) || []
+
+    const acceptedRegs = regs.filter((r) => r.status === 'accepted' || r.status === 'attended')
+    const pendingRegs = regs.filter((r) => r.status === 'pending')
+    const verifiedRevenue = regs
+      .filter((r) => r.payment_status === 'verified')
+      .reduce((sum, r) => sum + Number(r.events?.registration_fee || 0), 0)
+
+    setKpis({
+      events: events.length,
+      categories: catRes.count || 0,
+      participants: regs.length,
+      accepted: acceptedRegs.length,
+      speakers: spRes.count || 0,
+      verifiedRevenue,
+      pendingCount: pendingRegs.length,
+    })
+
+    setChartRows(
+      events.slice(0, 6).map((ev) => {
+        const evRegs = regs.filter((r) => r.event_id === ev.id)
+        return {
+          id: ev.id,
+          title: ev.title,
+          quota: ev.capacity || 150,
+          total: evRegs.length,
+          accepted: evRegs.filter((r) => r.status === 'accepted' || r.status === 'attended').length,
+          pending: evRegs.filter((r) => r.status === 'pending').length,
+        }
+      })
+    )
+
+    setPendingQueue(pendingRegs.slice(0, 4))
+    setRecentReviews((revRes.data as unknown as ReviewItem[]) || [])
+  }
+
+  useEffect(() => {
+    loadDashboardData()
+  }, [])
+
+  async function handleQuickAction(item: PendingRegItem, decision: 'accepted' | 'rejected') {
+    if (!supabase) return
+    await supabase
+      .from('registration')
+      .update({
+        status: decision,
+        payment_status: decision === 'accepted' ? 'verified' : 'rejected',
+      })
+      .eq('id', item.id)
+
+    await supabase.from('notifications').insert({
+      user_id: item.participant_id,
+      title: decision === 'accepted' ? 'Pendaftaran & Pembayaran Diterima' : 'Pendaftaran Ditolak',
+      message: `Status pendaftaran Anda untuk "${item.events?.title || ''}" telah diperbarui oleh panitia.`,
+    })
+
+    loadDashboardData()
+  }
+
+  const maxChartCount = Math.max(
+    1,
+    ...chartRows.map((d) =>
+      chartFilter === 'accepted' ? d.accepted : chartFilter === 'pending' ? d.pending : d.total
+    )
+  )
+
   return (
-    <section className="workspace-page">
-      <div className="page-heading-row">
-        <div>
-          <p className="eyebrow">PANEL ADMIN</p>
-          <h1 className="workspace-title">Ringkasan kegiatan</h1>
-          <p className="muted-copy">Pantau acara dan pendaftaran dari satu tempat.</p>
+    <section className="space-y-6">
+      {/* 4 KPI Summary Cards [Bonus-A] */}
+      <div>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
+            Ringkasan Statistik Akademik
+          </h2>
+          <span className="spec-badge spec-bonus">
+            [Bonus-A: Dashboard Statistik Kegiatan, Peserta, Narasumber]
+          </span>
         </div>
-        <Link className="primary-link" to="/admin/events">Kelola kegiatan <span aria-hidden="true">→</span></Link>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500">Total Kegiatan</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                📅
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="font-mono text-2xl font-bold text-slate-900">{kpis.events}</span>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] text-emerald-600">
+                {kpis.categories} Kategori
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500">Total Peserta Terdaftar</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                👥
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="font-mono text-2xl font-bold text-slate-900">
+                {kpis.participants}
+              </span>
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[11px] text-blue-700">
+                {kpis.accepted} Diterima
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500">Total Narasumber</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-700">
+                🎙️
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="font-mono text-2xl font-bold text-slate-900">{kpis.speakers}</span>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+                Nasional & Int'l
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-500">
+                Dana Terverifikasi / Pending
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                💳
+              </span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between gap-2">
+              <span className="font-mono text-lg font-bold text-slate-900">
+                Rp {kpis.verifiedRevenue.toLocaleString('id-ID')}
+              </span>
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
+                {kpis.pendingCount} Menunggu
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="workspace-stats">
-        <article className="workspace-stat"><span className="workspace-stat-label">Kegiatan aktif</span><strong>--</strong><small>Acara yang dipublikasikan</small></article>
-        <article className="workspace-stat"><span className="workspace-stat-label">Menunggu verifikasi</span><strong>--</strong><small>Pendaftaran peserta</small></article>
-        <article className="workspace-stat"><span className="workspace-stat-label">Total peserta</span><strong>--</strong><small>Seluruh kegiatan</small></article>
+
+      {/* Middle Row: Bar Chart + Quick Action Verification Queue */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Grafik Jumlah Peserta per Kegiatan
+                  </h3>
+                  <span className="spec-badge spec-bonus">[Bonus-K]</span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Distribusi pendaftar berdasarkan status verifikasi
+                </p>
+              </div>
+
+              <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+                {(['all', 'accepted', 'pending'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setChartFilter(mode)}
+                    className={`rounded-md px-2.5 py-1 ${
+                      chartFilter === mode
+                        ? 'bg-white font-semibold text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {mode === 'all' ? 'Semua' : mode === 'accepted' ? 'Diterima' : 'Menunggu'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {chartRows.length === 0 ? (
+                <p className="text-xs text-slate-400">Belum ada data kegiatan.</p>
+              ) : (
+                chartRows.map((d) => {
+                  const val =
+                    chartFilter === 'accepted'
+                      ? d.accepted
+                      : chartFilter === 'pending'
+                        ? d.pending
+                        : d.total
+                  const widthPct = Math.round((val / maxChartCount) * 100)
+                  const barColor =
+                    chartFilter === 'pending'
+                      ? 'bg-amber-500'
+                      : chartFilter === 'accepted'
+                        ? 'bg-emerald-600'
+                        : 'bg-blue-700'
+
+                  return (
+                    <div key={d.id} className="space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-medium text-slate-800">{d.title}</span>
+                        <span className="shrink-0 font-mono font-bold text-slate-900">
+                          {val} <span className="font-normal text-slate-400">/ {d.quota}</span>
+                        </span>
+                      </div>
+                      <div className="h-3 w-full overflow-hidden rounded-full border border-slate-200/80 bg-slate-100">
+                        <div
+                          className={`${barColor} h-full rounded-full transition-all duration-300`}
+                          style={{ width: `${Math.max(4, widthPct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <span>Data diperbarui secara real-time dari Supabase</span>
+            <Link to="/admin/reports" className="font-semibold text-blue-700 hover:underline">
+              Lihat Laporan Lengkap →
+            </Link>
+          </div>
+        </div>
+
+        {/* Quick Action Verification Queue */}
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-slate-900">Antrean Verifikasi Cepat</h3>
+                  <span className="spec-badge spec-utama">[Utama-I]</span>
+                  <span className="spec-badge spec-bonus">[Bonus-D]</span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Bukti bayar & makalah menunggu persetujuan
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-800">
+                {pendingQueue.length}
+              </span>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {pendingQueue.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
+                  Semua pendaftaran dan bukti pembayaran telah diverifikasi.
+                </div>
+              ) : (
+                pendingQueue.map((p) => (
+                  <div
+                    key={p.id}
+                    className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-slate-900">
+                          {p.profiles?.full_name || 'Peserta'}
+                        </div>
+                        <div className="max-w-[210px] truncate text-[11px] text-slate-600">
+                          {p.events?.title || '-'}
+                        </div>
+                      </div>
+                      <span className="font-mono text-[11px] font-bold text-amber-800">
+                        Rp {Number(p.events?.registration_fee || 0).toLocaleString('id-ID')}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <Link
+                        to="/admin/registrations"
+                        className="font-semibold text-blue-700 hover:underline"
+                      >
+                        🧾 Cek Berkas
+                      </Link>
+                      <div className="flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAction(p, 'accepted')}
+                          className="rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700"
+                        >
+                          ✓ Terima
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAction(p, 'rejected')}
+                          className="rounded-md bg-rose-600 px-2.5 py-1 font-semibold text-white hover:bg-rose-700"
+                        >
+                          ✕ Tolak
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-3 text-right">
+            <Link
+              to="/admin/registrations"
+              className="text-xs font-semibold text-blue-700 hover:underline"
+            >
+              Kelola Semua Peserta & Berkas →
+            </Link>
+          </div>
+        </div>
       </div>
-      <div className="section-heading">
-        <div><p className="eyebrow">TINDAKAN ADMIN</p><h2>Kelola sistem acara</h2></div>
-      </div>
-      <div className="action-grid">
-        <Link className="action-card" to="/admin/events"><span className="action-icon">01</span><strong>Kegiatan</strong><span>Atur informasi, kategori, dan jadwal acara.</span><b aria-hidden="true">↗</b></Link>
-        <Link className="action-card" to="/admin/registrations"><span className="action-icon">02</span><strong>Pendaftaran</strong><span>Tinjau dan verifikasi peserta yang mendaftar.</span><b aria-hidden="true">↗</b></Link>
+
+      {/* Bottom Row: Recent Participant Ratings & Reviews */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900">
+              Ringkasan Rating & Ulasan Peserta Terbaru
+            </h3>
+            <span className="spec-badge spec-bonus">[Bonus-H: Rating & Komentar Peserta]</span>
+          </div>
+          <Link to="/admin/reports" className="text-xs font-semibold text-blue-700 hover:underline">
+            Semua Evaluasi →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {recentReviews.length === 0 ? (
+            <p className="text-xs text-slate-400">Belum ada ulasan peserta yang masuk.</p>
+          ) : (
+            recentReviews.map((r) => (
+              <div
+                key={r.id}
+                className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-800">
+                    {r.profiles?.full_name || 'Peserta'}
+                  </span>
+                  <span className="font-mono text-amber-500">
+                    {'★'.repeat(r.rating)}
+                    {'☆'.repeat(5 - r.rating)}
+                  </span>
+                </div>
+                <div className="truncate text-[11px] font-medium text-blue-700">
+                  {r.events?.title}
+                </div>
+                <p className="leading-relaxed text-slate-600">"{r.comment}"</p>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </section>
   )

@@ -1,10 +1,373 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Check, Download, FileText, Receipt, Search, X } from 'lucide-react'
+import { supabase } from '../../../../lib/supabase/client'
+import  type { RegistrationRow } from '../../types'
+import { PaginationBar } from '../../components/PaginationBar'
+import { AdminModal } from '../../components/AdminModal'
+
 export function AdminRegistrationsPage() {
+  const [rows, setRows] = useState<RegistrationRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [page, setPage] = useState(1)
+  const pageSize = 8
+
+  const [inspectReg, setInspectReg] = useState<RegistrationRow | null>(null)
+
+  async function loadRegistrations() {
+    if (!supabase) return
+    setLoading(true)
+    const { data } = await supabase
+      .from('registration')
+      .select(`
+        *,
+        profiles:participant_id(id, full_name, student_or_employee_number, email, phone, institution),
+        events:event_id(id, title, starts_at, location, registration_fee, categories(name, slug)),
+        papers(*),
+        certificates(*)
+      `)
+      .order('registered_at', { ascending: false })
+
+    setRows((data as RegistrationRow[]) || [])
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadRegistrations()
+  }, [])
+
+  const filtered = useMemo(() => {
+    return rows.filter((r) => {
+      const name = r.profiles?.full_name || ''
+      const nim = r.profiles?.student_or_employee_number || ''
+      const evTitle = r.events?.title || ''
+      const matchQuery =
+        name.toLowerCase().includes(search.toLowerCase()) ||
+        nim.toLowerCase().includes(search.toLowerCase()) ||
+        evTitle.toLowerCase().includes(search.toLowerCase())
+      const matchStatus = statusFilter === 'all' || r.status === statusFilter
+      return matchQuery && matchStatus
+    })
+  }, [rows, search, statusFilter])
+
+  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize)
+
+  async function updateRegistrationStatus(reg: RegistrationRow, nextStatus: RegistrationRow['status']) {
+    if (!supabase) return
+    const attended_at = nextStatus === 'attended' ? new Date().toISOString() : null
+
+    await supabase
+      .from('registration')
+      .update({ status: nextStatus, attended_at })
+      .eq('id', reg.id)
+
+    // Kirim notifikasi otomatis ke peserta (Bonus-G)
+    const labelMap: Record<RegistrationRow['status'], string> = {
+      pending: 'Menunggu Verifikasi',
+      accepted: 'Diterima (E-Ticket Aktif)',
+      rejected: 'Ditolak',
+      attended: 'Hadir (Sertifikat Siap Diproses)',
+    }
+    await supabase.from('notifications').insert({
+      user_id: reg.participant_id,
+      title: `Status Pendaftaran: ${labelMap[nextStatus]}`,
+      message: `Pendaftaran Anda pada kegiatan "${reg.events?.title || ''}" kini berstatus ${labelMap[nextStatus]}.`,
+    })
+
+    loadRegistrations()
+  }
+
+  async function verifyPayment(reg: RegistrationRow, nextPayStatus: 'verified' | 'rejected') {
+    if (!supabase) return
+    await supabase
+      .from('registration')
+      .update({
+        payment_status: nextPayStatus,
+        payment_verified_at: nextPayStatus === 'verified' ? new Date().toISOString() : null,
+        status: nextPayStatus === 'verified' && reg.status === 'pending' ? 'accepted' : reg.status,
+      })
+      .eq('id', reg.id)
+
+    await supabase.from('notifications').insert({
+      user_id: reg.participant_id,
+      title: nextPayStatus === 'verified' ? 'Pembayaran Terverifikasi' : 'Bukti Pembayaran Ditolak',
+      message:
+        nextPayStatus === 'verified'
+          ? `Bukti pembayaran untuk "${reg.events?.title}" telah disetujui panitia.`
+          : `Bukti pembayaran untuk "${reg.events?.title}" ditolak. Silakan unggah ulang bukti yang valid.`,
+    })
+
+    setInspectReg(null)
+    loadRegistrations()
+  }
+
+  // Ekspor data peserta ke format Excel (.xls HTML table agar terbaca rapi di MS Excel) [Bonus-M]
+  function handleExportExcel() {
+    const header = [
+      'No',
+      'Nama Lengkap',
+      'NIM / NIP',
+      'Email',
+      'No. Telepon',
+      'Institusi',
+      'Kegiatan',
+      'Status Pendaftaran',
+      'Status Pembayaran',
+      'Judul Makalah',
+    ]
+    const bodyRows = filtered.map((r, idx) => [
+      idx + 1,
+      r.profiles?.full_name || '-',
+      r.profiles?.student_or_employee_number || '-',
+      r.profiles?.email || '-',
+      r.profiles?.phone || '-',
+      r.profiles?.institution || '-',
+      r.events?.title || '-',
+      r.status.toUpperCase(),
+      r.payment_status.toUpperCase(),
+      r.papers?.title || '-',
+    ])
+
+    const tableHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8" /></head>
+      <body>
+        <table border="1">
+          <thead><tr>${header.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${bodyRows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `
+    const blob = new Blob([tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `Data_Peserta_SeminarHub_${new Date().toISOString().slice(0, 10)}.xls`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / PESERTA</p>
-      <h1 className="workspace-title">Pendaftaran</h1>
-      <p className="muted-copy">Tinjau status peserta, verifikasi pendaftaran, dan catat kehadiran.</p>
-      <div className="table-placeholder"><span className="placeholder-mark" aria-hidden="true">◎</span><strong>Belum ada pendaftaran</strong><span>Pendaftaran peserta akan tampil di sini untuk diverifikasi.</span></div>
+      <p className="eyebrow">ADMIN / PENDAFTARAN & VERIFIKASI</p>
+      <div className="page-heading-row">
+        <div>
+          <h1 className="workspace-title">Data peserta & verifikasi</h1>
+          <p className="muted-copy">
+            Verifikasi pendaftaran, validasi bukti pembayaran, periksa makalah PDF konferensi, dan ekspor Excel.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportExcel}
+          className="primary-button inline-flex cursor-pointer items-center gap-2"
+        >
+          <Download className="h-3.5 w-3.5 text-[#d9f36a]" /> Ekspor ke Excel (.xls)
+        </button>
+      </div>
+
+      {/* Pencarian & Filter Status */}
+      <div className="mt-7 grid grid-cols-1 gap-3 border border-[#e6eae3] bg-white p-4 sm:grid-cols-3">
+        <div className="relative sm:col-span-2">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#89928c]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            placeholder="Cari nama peserta, NIM/NIP, atau judul kegiatan..."
+            className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value)
+            setPage(1)
+          }}
+          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none"
+        >
+          <option value="all">Semua Status Pendaftaran</option>
+          <option value="pending">Menunggu Verifikasi (Pending)</option>
+          <option value="accepted">Diterima (Accepted)</option>
+          <option value="attended">Hadir (Attended)</option>
+          <option value="rejected">Ditolak (Rejected)</option>
+        </select>
+      </div>
+
+      <div className="mt-5 overflow-x-auto border border-[#e6eae3] bg-white">
+        <table className="w-full border-collapse text-left text-xs">
+          <thead>
+            <tr className="border-b border-[#e6eae3] bg-[#f7f8f6] text-[10px] font-bold uppercase tracking-wider text-[#647068]">
+              <th className="p-3.5">Peserta (NIM/NIP)</th>
+              <th className="p-3.5">Kegiatan</th>
+              <th className="p-3.5">Pembayaran & Makalah</th>
+              <th className="p-3.5">Status Pendaftaran</th>
+              <th className="p-3.5 text-right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#edf0eb]">
+            {loading ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-[#78827c]">
+                  Memuat data pendaftaran...
+                </td>
+              </tr>
+            ) : paginated.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-[#78827c]">
+                  Belum ada data pendaftaran peserta.
+                </td>
+              </tr>
+            ) : (
+              paginated.map((reg) => (
+                <tr key={reg.id} className="hover:bg-[#fafbf9]">
+                  <td className="p-3.5">
+                    <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
+                    <span className="text-[11px] text-[#78827c]">
+                      {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
+                    </span>
+                  </td>
+                  <td className="p-3.5">
+                    <span className="font-medium text-[#182321]">{reg.events?.title || '-'}</span>
+                    <span className="block text-[10px] text-[#89928c]">{reg.profiles?.email}</span>
+                  </td>
+                  <td className="p-3.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setInspectReg(reg)}
+                        className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-[#f7f8f6] px-2 py-1 text-[10px] font-semibold text-[#263a30]"
+                      >
+                        <Receipt className="h-3 w-3" /> Bayar: {reg.payment_status}
+                      </button>
+                      {reg.papers && (
+                        <button
+                          type="button"
+                          onClick={() => setInspectReg(reg)}
+                          className="inline-flex items-center gap-1 border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128]"
+                        >
+                          <FileText className="h-3 w-3" /> Makalah PDF
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                  <td className="p-3.5">
+                    <select
+                      value={reg.status}
+                      onChange={(e) =>
+                        updateRegistrationStatus(reg, e.target.value as RegistrationRow['status'])
+                      }
+                      className="border border-[#dfe5dc] bg-white px-2 py-1 text-[11px] font-semibold text-[#263a30]"
+                    >
+                      <option value="pending">Menunggu Verifikasi</option>
+                      <option value="accepted">Diterima</option>
+                      <option value="attended">Hadir (Selesai)</option>
+                      <option value="rejected">Ditolak</option>
+                    </select>
+                  </td>
+                  <td className="p-3.5 text-right">
+                    <div className="inline-flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => updateRegistrationStatus(reg, 'accepted')}
+                        title="Terima Pendaftaran"
+                        className="border border-[#c5d695] bg-[#eff3e8] p-1.5 text-[#3c5128]"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateRegistrationStatus(reg, 'rejected')}
+                        title="Tolak Pendaftaran"
+                        className="border border-[#efd4cf] bg-[#fff8f6] p-1.5 text-[#9b453a]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <PaginationBar page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+
+      {/* Modal Pemeriksaan Bukti Pembayaran & Makalah Konferensi */}
+      <AdminModal
+        open={Boolean(inspectReg)}
+        title="Verifikasi Bukti Pembayaran & Dokumen Makalah"
+        subtitle={inspectReg?.profiles?.full_name}
+        onClose={() => setInspectReg(null)}
+      >
+        {inspectReg && (
+          <div className="space-y-4 text-xs">
+            <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
+              <strong className="block text-[#182321]">1. Status Pembayaran</strong>
+              <p className="mt-1 text-[#647068]">
+                Biaya Kegiatan: Rp {Number(inspectReg.events?.registration_fee || 0).toLocaleString('id-ID')} • Status:{' '}
+                <strong className="uppercase">{inspectReg.payment_status}</strong>
+              </p>
+              {inspectReg.payment_proof_path ? (
+                <a
+                  href={inspectReg.payment_proof_path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-link mt-2 inline-block"
+                >
+                  Buka file bukti pembayaran →
+                </a>
+              ) : (
+                <p className="mt-1 text-[11px] text-[#89928c]">Tidak ada berkas bukti pembayaran yang diunggah.</p>
+              )}
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => verifyPayment(inspectReg, 'verified')}
+                  className="bg-[#263a30] px-3 py-1.5 font-medium text-white"
+                >
+                  Verifikasi Valid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => verifyPayment(inspectReg, 'rejected')}
+                  className="border border-[#efd4cf] bg-[#fff8f6] px-3 py-1.5 font-medium text-[#9b453a]"
+                >
+                  Tolak Bukti Bayar
+                </button>
+              </div>
+            </div>
+
+            {inspectReg.papers && (
+              <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
+                <strong className="block text-[#182321]">2. Makalah Ilmiah Konferensi (PDF)</strong>
+                <p className="mt-1 font-semibold text-[#263a30]">{inspectReg.papers.title}</p>
+                {inspectReg.papers.abstract && (
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#647068]">
+                    {inspectReg.papers.abstract}
+                  </p>
+                )}
+                <a
+                  href={inspectReg.papers.file_path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-link mt-2 inline-block"
+                >
+                  Unduh / Baca PDF Makalah →
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </AdminModal>
     </section>
   )
 }

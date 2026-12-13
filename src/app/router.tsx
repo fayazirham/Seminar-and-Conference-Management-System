@@ -7,13 +7,17 @@ import { DashboardPage } from '../features/dashboard/pages/DashboardPage'
 import { EventsPage } from '../features/events/pages/EventsPage'
 import { AdminDashboardPage } from '../features/admin/dashboard/pages/AdminDashboardPage'
 import { AdminEventsPage } from '../features/admin/events/pages/AdminEventsPage'
+import { AdminSpeakersPage } from '../features/admin/speakers/pages/AdminSpeakersPage'
 import { AdminRegistrationsPage } from '../features/admin/registrations/pages/AdminRegistrationsPage'
+import { AdminCertificatesPage } from '../features/admin/certificates/pages/AdminCertificatesPage'
+import { AdminReportsPage } from '../features/admin/reports/pages/AdminReportsPage'
 import { ParticipantDashboardPage } from '../features/participant/dashboard/pages/ParticipantDashboardPage'
 import { ParticipantEventsPage } from '../features/participant/events/pages/ParticipantEventsPage'
 import { ParticipantCertificatesPage } from '../features/participant/certificates/pages/ParticipantCertificatesPage'
 import { AuthPage } from '../features/auth/pages/AuthPage'
 import { RequireAuth } from '../features/auth/components/RequireAuth'
 import { NotFoundPage } from '../features/misc/pages/NotFoundPage'
+import { AdminRundownPage } from '../features/admin/rundown/pages/AdminRundownPage'
 
 function LandingRedirect() {
   useEffect(() => {
@@ -47,8 +51,11 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <AdminDashboardPage /> },
           { path: 'events', element: <AdminEventsPage /> },
+          { path: 'rundown', element: <AdminRundownPage /> },
+          { path: 'speakers', element: <AdminSpeakersPage /> },
           { path: 'registrations', element: <AdminRegistrationsPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: 'certificates', element: <AdminCertificatesPage /> },
+          { path: 'reports', element: <AdminReportsPage /> },
         ],
       },
     ],

@@ -15,8 +15,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../features/auth/context/auth-context'
 import { supabase } from '../../lib/supabase/client'
-import type { AdminLang } from '../../features/admin/types'
-import { adminDict, getStoredAdminLang } from '../../features/admin/i18n'
+import { useLanguage } from '../../shared/i18n/language-context'
+import { LanguageToggle } from '../../shared/i18n/LanguageToggle'
 import { SpecChecklistModal } from '../../features/admin/components/SpecChecklistModal'
 
 interface NotifItem {
@@ -30,15 +30,13 @@ interface NotifItem {
 export function AdminLayout() {
   const { profile } = useAuth()
   const location = useLocation()
-  const [lang, setLang] = useState<AdminLang>(getStoredAdminLang)
+  const { t } = useLanguage()
   const [showSpecs, setShowSpecs] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [checklistOpen, setChecklistOpen] = useState(false)
   const [notifications, setNotifications] = useState<NotifItem[]>([])
   const [counts, setCounts] = useState({ events: 0, speakers: 0, pending: 0 })
-
-  const t = adminDict[lang]
 
   useEffect(() => {
     document.body.classList.toggle('hide-specs', !showSpecs)
@@ -73,20 +71,15 @@ export function AdminLayout() {
     await supabase?.auth.signOut()
   }
 
-  const toggleLanguage = (next: AdminLang) => {
-    setLang(next)
-    localStorage.setItem('seminarhub_admin_lang', next)
-  }
-
   const getPageTitle = () => {
     const p = location.pathname
-    if (p.includes('/events')) return t.navEvents
-    if (p.includes('/rundown')) return t.navRundown
-    if (p.includes('/speakers')) return t.navSpeakers
-    if (p.includes('/registrations')) return t.navRegistrations
-    if (p.includes('/certificates')) return t.navCertificates
-    if (p.includes('/reports')) return t.navReports
-    return t.navDashboard
+    if (p.includes('/events')) return t('admin.shell.navEvents')
+    if (p.includes('/rundown')) return t('admin.shell.navRundown')
+    if (p.includes('/speakers')) return t('admin.shell.navSpeakers')
+    if (p.includes('/registrations')) return t('admin.shell.navRegistrations')
+    if (p.includes('/certificates')) return t('admin.shell.navCertificates')
+    if (p.includes('/reports')) return t('admin.shell.navReports')
+    return t('admin.shell.navDashboard')
   }
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -140,7 +133,7 @@ export function AdminLayout() {
 
         {/* Role Indicator Badge [Utama-K] */}
         <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-3 text-xs">
-          <span className="font-mono text-[11px] text-slate-400">{t.roleLabel}</span>
+          <span className="font-mono text-[11px] text-slate-400">{t('admin.shell.roleLabel')}</span>
           <div className="flex items-center gap-1.5">
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
               Admin / Panitia
@@ -152,13 +145,13 @@ export function AdminLayout() {
         {/* 7 Navigation Menu Items */}
         <nav className="flex-1 space-y-1 overflow-y-auto p-3.5 text-xs font-medium">
           <div className="px-3 pb-2 pt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-            {t.menuGroupMain}
+            {t('admin.shell.menuGroupMain')}
           </div>
 
           <NavLink to="/admin" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
             <span className="flex items-center gap-2.5">
               <Home className="h-4 w-4 shrink-0" />
-              <span>{t.navDashboard}</span>
+              <span>{t('admin.shell.navDashboard')}</span>
             </span>
             <span className="rounded bg-blue-900/80 px-1.5 py-0.5 font-mono text-[10px] text-blue-200">
               KPI
@@ -168,7 +161,7 @@ export function AdminLayout() {
           <NavLink to="/admin/events" className={navLinkClass} onClick={() => setMobileOpen(false)}>
             <span className="flex items-center gap-2.5">
               <Calendar className="h-4 w-4 shrink-0" />
-              <span>{t.navEvents}</span>
+              <span>{t('admin.shell.navEvents')}</span>
             </span>
             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {counts.events}
@@ -178,14 +171,14 @@ export function AdminLayout() {
           <NavLink to="/admin/rundown" className={navLinkClass} onClick={() => setMobileOpen(false)}>
             <span className="flex items-center gap-2.5">
               <Clock className="h-4 w-4 shrink-0" />
-              <span>{t.navRundown}</span>
+              <span>{t('admin.shell.navRundown')}</span>
             </span>
           </NavLink>
 
           <NavLink to="/admin/speakers" className={navLinkClass} onClick={() => setMobileOpen(false)}>
             <span className="flex items-center gap-2.5">
               <Mic className="h-4 w-4 shrink-0" />
-              <span>{t.navSpeakers}</span>
+              <span>{t('admin.shell.navSpeakers')}</span>
             </span>
             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {counts.speakers}
@@ -199,7 +192,7 @@ export function AdminLayout() {
           >
             <span className="flex items-center gap-2.5">
               <Users className="h-4 w-4 shrink-0" />
-              <span>{t.navRegistrations}</span>
+              <span>{t('admin.shell.navRegistrations')}</span>
             </span>
             <span className="rounded-full bg-amber-500 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-950">
               {counts.pending}
@@ -207,7 +200,7 @@ export function AdminLayout() {
           </NavLink>
 
           <div className="px-3 pb-2 pt-4 font-mono text-[10px] uppercase tracking-wider text-slate-500">
-            {t.menuGroupOutput}
+            {t('admin.shell.menuGroupOutput')}
           </div>
 
           <NavLink
@@ -217,14 +210,14 @@ export function AdminLayout() {
           >
             <span className="flex items-center gap-2.5">
               <Award className="h-4 w-4 shrink-0" />
-              <span>{t.navCertificates}</span>
+              <span>{t('admin.shell.navCertificates')}</span>
             </span>
           </NavLink>
 
           <NavLink to="/admin/reports" className={navLinkClass} onClick={() => setMobileOpen(false)}>
             <span className="flex items-center gap-2.5">
               <FileBarChart2 className="h-4 w-4 shrink-0" />
-              <span>{t.navReports}</span>
+              <span>{t('admin.shell.navReports')}</span>
             </span>
           </NavLink>
         </nav>
@@ -263,7 +256,7 @@ export function AdminLayout() {
                     / Fakultas Sains dan Teknologi
                   </span>
                 </div>
-                <p className="hidden text-xs text-slate-500 sm:block">{t.topbarSub}</p>
+                <p className="hidden text-xs text-slate-500 sm:block">{t('admin.shell.topbarSub')}</p>
               </div>
             </div>
 
@@ -278,7 +271,7 @@ export function AdminLayout() {
                   className="rounded accent-blue-700"
                 />
                 <span className="hidden font-mono text-[11px] font-semibold text-slate-700 md:inline">
-                  {t.specMode}
+                  {t('admin.shell.specMode')}
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-slate-700 md:hidden">
                   Spec
@@ -287,26 +280,7 @@ export function AdminLayout() {
 
               {/* Language Switcher [Utama-L] */}
               <div className="flex items-center gap-1">
-                <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-slate-100 p-0.5 font-mono text-xs">
-                  <button
-                    type="button"
-                    onClick={() => toggleLanguage('id')}
-                    className={`rounded-md px-2 py-1 font-bold transition ${
-                      lang === 'id' ? 'bg-blue-700 text-white' : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    ID
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleLanguage('en')}
-                    className={`rounded-md px-2 py-1 font-bold transition ${
-                      lang === 'en' ? 'bg-blue-700 text-white' : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    EN
-                  </button>
-                </div>
+                <LanguageToggle />
                 <span className="spec-badge spec-utama hidden sm:inline-flex">[Utama-L]</span>
               </div>
 
@@ -330,7 +304,7 @@ export function AdminLayout() {
                 {notifOpen && (
                   <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl sm:w-96">
                     <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2.5">
-                      <span className="text-xs font-bold text-slate-800">{t.notifHeader}</span>
+                      <span className="text-xs font-bold text-slate-800">{t('admin.notifications.title')}</span>
                       <button
                         type="button"
                         onClick={() => setNotifOpen(false)}
@@ -377,7 +351,7 @@ export function AdminLayout() {
                   type="button"
                   onClick={handleSignOut}
                   className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
-                  title={t.signOut}
+                  title={t('nav.signOut')}
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -389,7 +363,7 @@ export function AdminLayout() {
 
         {/* Dynamic Workspace Container */}
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
-          <Outlet context={{ lang }} />
+          <Outlet />
         </main>
       </div>
 

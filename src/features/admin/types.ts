@@ -1,7 +1,5 @@
 import type { EventReviewRow } from '../../shared/types/db'
 
-export type AdminLang = 'id' | 'en'
-
 export type {
   CategoryRow,
   CertificateRow,

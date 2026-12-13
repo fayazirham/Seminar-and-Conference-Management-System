@@ -852,6 +852,9 @@
 
     function setLanguage(lang) {
       currentLang = lang;
+      try {
+        localStorage.setItem("seminarhub.language", lang);
+      } catch (err) {}
       const dict = i18nStrings[lang];
 
       const btnId = document.getElementById("lang-btn-id");
@@ -1846,6 +1849,13 @@
        7. INISIALISASI HALAMAN
        ===================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedLanguage = localStorage.getItem("seminarhub.language");
+        if (savedLanguage === "en" || savedLanguage === "id") {
+          setLanguage(savedLanguage);
+        }
+      } catch (err) {}
+
       initHorizontalMarquee();
       buildOrbitalBubbles();
       startOrbitAnimationLoop();

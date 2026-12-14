@@ -16,6 +16,7 @@ export interface ParticipantEventRow {
   location: string
   registration_fee: number
   capacity: number | null
+  image_url: string | null
   category_id: string
   categories?: Pick<CategoryRow, 'id' | 'name' | 'slug'> | null
 }

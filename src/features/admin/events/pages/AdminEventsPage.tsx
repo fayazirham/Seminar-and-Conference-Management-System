@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarPlus, FolderPlus, ListOrdered, Pencil, Search, Trash2 } from 'lucide-react'
+import { CalendarPlus, FolderPlus, ImagePlus, ListOrdered, Pencil, Search, Trash2 } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import type { CategoryRow, EventRow, ScheduleRow, SpeakerRow } from '../../types'
@@ -23,6 +23,8 @@ export function AdminEventsPage() {
   // Modal Form Kegiatan
   const [eventModalOpen, setEventModalOpen] = useState(false)
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null)
+  const [eventImageFile, setEventImageFile] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [eventForm, setEventForm] = useState({
     title: '',
     theme: '',
@@ -90,6 +92,8 @@ export function AdminEventsPage() {
 
   function openCreateEvent() {
     setEditingEvent(null)
+    setEventImageFile(null)
+    setImagePreview(null)
     setEventForm({
       title: '',
       theme: '',
@@ -107,6 +111,8 @@ export function AdminEventsPage() {
 
   function openEditEvent(ev: EventRow) {
     setEditingEvent(ev)
+    setEventImageFile(null)
+    setImagePreview(ev.image_url)
     setEventForm({
       title: ev.title,
       theme: ev.theme || '',
@@ -126,6 +132,18 @@ export function AdminEventsPage() {
     e.preventDefault()
     if (!supabase || !user) return
 
+    if (eventImageFile) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+      if (!allowedTypes.includes(eventImageFile.type)) {
+        window.alert('Format gambar harus JPG, PNG, atau WebP.')
+        return
+      }
+      if (eventImageFile.size > 5 * 1024 * 1024) {
+        window.alert('Ukuran gambar maksimal 5 MB.')
+        return
+      }
+    }
+
     const payload = {
       title: eventForm.title.trim(),
       theme: eventForm.theme.trim() || null,
@@ -139,10 +157,44 @@ export function AdminEventsPage() {
       status: eventForm.status,
     }
 
+    let eventId = editingEvent?.id
     if (editingEvent) {
-      await supabase.from('events').update(payload).eq('id', editingEvent.id)
+      const { error } = await supabase.from('events').update(payload).eq('id', editingEvent.id)
+      if (error) {
+        window.alert(`Gagal menyimpan kegiatan: ${error.message}`)
+        return
+      }
     } else {
-      await supabase.from('events').insert({ ...payload, created_by: user.id })
+      const { data, error } = await supabase
+        .from('events')
+        .insert({ ...payload, created_by: user.id })
+        .select('id')
+        .single()
+      if (error || !data) {
+        window.alert(`Gagal membuat kegiatan: ${error?.message || 'ID kegiatan tidak tersedia.'}`)
+        return
+      }
+      eventId = data.id
+    }
+
+    if (eventImageFile && eventId) {
+      const extension = eventImageFile.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const path = `${eventId}/${crypto.randomUUID()}.${extension}`
+      const { error: uploadError } = await supabase.storage
+        .from('event-images')
+        .upload(path, eventImageFile, { upsert: true, contentType: eventImageFile.type })
+      if (uploadError) {
+        window.alert(`Kegiatan tersimpan, tetapi gambar gagal diunggah: ${uploadError.message}`)
+      } else {
+        const { data: publicUrl } = supabase.storage.from('event-images').getPublicUrl(path)
+        const { error: imageUpdateError } = await supabase
+          .from('events')
+          .update({ image_url: publicUrl.publicUrl })
+          .eq('id', eventId)
+        if (imageUpdateError) {
+          window.alert(`Gambar berhasil diunggah, tetapi metadata gagal disimpan: ${imageUpdateError.message}`)
+        }
+      }
     }
 
     setEventModalOpen(false)
@@ -312,8 +364,17 @@ export function AdminEventsPage() {
             ) : (
               paginatedEvents.map((ev) => (
                 <tr key={ev.id} className="hover:bg-[#fafbf9]">
-                  <td className="p-3.5">
-                    <strong className="block text-sm font-semibold text-[#182321]">{ev.title}</strong>
+                    <td className="p-3.5">
+                      <div className="flex items-center gap-3">
+                        {ev.image_url ? (
+                          <img src={ev.image_url} alt="" className="h-12 w-16 rounded object-cover" />
+                        ) : (
+                          <div className="flex h-12 w-16 items-center justify-center rounded bg-[#eff3e8] text-[#6f8b21]">
+                            <ImagePlus className="h-4 w-4" />
+                          </div>
+                        )}
+                        <strong className="block text-sm font-semibold text-[#182321]">{ev.title}</strong>
+                      </div>
                     {ev.theme && <span className="text-[11px] text-[#78827c]">{ev.theme}</span>}
                   </td>
                   <td className="p-3.5">
@@ -417,6 +478,24 @@ export function AdminEventsPage() {
               className="border border-[#dfe5dc] p-2"
             />
           </label>
+
+          <div className="grid gap-2 rounded border border-dashed border-[#c5d695] bg-[#f7fbf0] p-3 font-semibold text-[#4b5850]">
+            <span>Gambar Kegiatan</span>
+            {imagePreview && (
+              <img src={imagePreview} alt="Pratinjau gambar kegiatan" className="h-40 w-full rounded object-cover" />
+            )}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => {
+                const file = event.target.files?.[0] || null
+                setEventImageFile(file)
+                setImagePreview(file ? URL.createObjectURL(file) : editingEvent?.image_url || null)
+              }}
+              className="w-full text-xs file:mr-3 file:rounded file:border-0 file:bg-[#263a30] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            />
+            <span className="text-[10px] font-normal text-[#78827c]">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
+          </div>
 
           <label className="grid gap-1 font-semibold text-[#4b5850]">
             Deskripsi Lengkap *

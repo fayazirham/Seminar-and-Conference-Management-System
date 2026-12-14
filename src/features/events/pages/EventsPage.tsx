@@ -12,6 +12,7 @@ interface PublicEventItem {
   location: string
   registration_fee: number
   capacity: number
+  image_url: string | null
   categories?: { name: string } | null
 }
 
@@ -79,6 +80,13 @@ export function EventsPage() {
               className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <div className="space-y-2">
+                {ev.image_url && (
+                  <img
+                    src={ev.image_url}
+                    alt={ev.title}
+                    className="mb-3 h-40 w-full rounded-lg object-cover"
+                  />
+                )}
                 <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700">
                   {ev.categories?.name || 'Kegiatan FST'}
                 </span>

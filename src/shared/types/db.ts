@@ -37,6 +37,7 @@ export interface EventRow {
   registration_fee: number
   capacity: number | null
   status: EventStatus
+  image_url: string | null
   created_at: string
   categories?: { id: string; name: string; slug: string } | null
 }

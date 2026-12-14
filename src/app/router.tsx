@@ -19,6 +19,7 @@ import { NotFoundPage } from '../features/misc/pages/NotFoundPage'
 import { AdminRundownPage } from '../features/admin/rundown/pages/AdminRundownPage'
 import { ParticipantHistoryPage } from '../features/participant/history/pages/ParticipantHistoryPage'
 import { ParticipantProfilePage } from '../features/participant/profile/pages/ParticipantProfilePage'
+import { VerifyCertificatePage } from '../features/certificates/pages/VerifyCertificatePage'
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { path: 'events', element: <EventsPage /> },
       { path: 'login', element: <AuthPage key="login" mode="login" /> },
       { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
+      { path: 'verify/:code', element: <VerifyCertificatePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

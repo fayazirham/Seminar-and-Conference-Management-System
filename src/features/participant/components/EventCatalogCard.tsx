@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ParticipantEventRow } from '../types'
 
 interface EventCatalogCardProps {
@@ -79,6 +80,34 @@ function getStatusStyle(startsAt: string, endsAt?: string | null, rawStatus?: st
   return { label: 'Selesai', bg: '#E2E8F0' }
 }
 
+const FALLBACK_DOMINANT_COLOR = '29, 59, 139'
+
+function getDominantColor(image: HTMLImageElement) {
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) return FALLBACK_DOMINANT_COLOR
+
+  canvas.width = 24
+  canvas.height = 24
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+  const colorCounts = new Map<string, number>()
+
+  for (let index = 0; index < pixels.length; index += 4) {
+    if (pixels[index + 3] < 160) continue
+
+    // Quantizing reduces noise so nearby shades count as one dominant color.
+    const red = Math.round(pixels[index] / 32) * 32
+    const green = Math.round(pixels[index + 1] / 32) * 32
+    const blue = Math.round(pixels[index + 2] / 32) * 32
+    const key = `${red}, ${green}, ${blue}`
+    colorCounts.set(key, (colorCounts.get(key) || 0) + 1)
+  }
+
+  return [...colorCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || FALLBACK_DOMINANT_COLOR
+}
+
 export function EventCatalogCard({
   event,
   remainingQuota,
@@ -89,6 +118,7 @@ export function EventCatalogCard({
   const status = getStatusStyle(event.starts_at, event.ends_at, event.status)
   const { dateText, timeText } = formatEventSchedule(event.starts_at, event.ends_at)
   const previewImg = event.banner_url || event.image_url || null
+  const [dominantColor, setDominantColor] = useState(FALLBACK_DOMINANT_COLOR)
   const categoryName = event.categories?.name || 'Workshop'
   const isFull = remainingQuota <= 0
   const isClosed = isFull || status.label === 'Selesai' || status.label === 'Dibatalkan'
@@ -103,6 +133,16 @@ export function EventCatalogCard({
           <img
             src={previewImg}
             alt={event.title}
+            crossOrigin="anonymous"
+            onError={() => setDominantColor(FALLBACK_DOMINANT_COLOR)}
+            onLoad={(imageEvent) => {
+              try {
+                setDominantColor(getDominantColor(imageEvent.currentTarget))
+              } catch {
+                // External images may reject canvas pixel access because of CORS.
+                setDominantColor(FALLBACK_DOMINANT_COLOR)
+              }
+            }}
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
         ) : (
@@ -119,10 +159,9 @@ export function EventCatalogCard({
         )}
 
         <div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
           style={{
-            background:
-              'linear-gradient(to bottom, rgba(12, 33, 38, 0.85) 0%, rgba(12, 33, 38, 0.35) 45%, rgba(12, 33, 38, 0) 100%)',
+            background: `linear-gradient(to bottom, rgba(${dominantColor}, 0.6) 0%, rgba(${dominantColor}, 0) 100%)`,
           }}
         />
 

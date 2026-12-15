@@ -284,7 +284,7 @@ export function AdminEventsPage() {
             onClick={() => setCatModalOpen(true)}
             className="inline-flex items-center gap-2 rounded border border-[#263a30] bg-white px-3.5 py-2.5 text-xs font-medium text-[#263a30] hover:bg-[#eff3e8]"
           >
-            <FolderPlus className="h-3.5 w-3.5" /> Kategori ({categories.length})
+            <FolderPlus className="h-3.5 w-3.5" /> Kategori Acara ({categories.length})
           </button>
           <button
             type="button"
@@ -412,9 +412,9 @@ export function AdminEventsPage() {
                         type="button"
                         onClick={() => setCategoryEvent(ev)}
                         title="Kategori Pendaftaran"
-                        className="border border-[#dfe5dc] px-2 py-1 text-[11px] text-[#263a30] hover:bg-[#eff3e8]"
+                        className="whitespace-nowrap border border-[#dfe5dc] px-2 py-1 text-[11px] text-[#263a30] hover:bg-[#eff3e8]"
                       >
-                        Kategori
+                        Kategori Pendaftaran
                       </button>
                       <button
                         type="button"

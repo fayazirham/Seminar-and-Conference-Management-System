@@ -52,6 +52,8 @@ export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Pr
 
   useEffect(() => {
     void loadCategories()
+    setSelectedCategoryId(null)
+    setRequirements([])
   }, [loadCategories])
 
   async function handleAddCategory(event: FormEvent) {
@@ -101,7 +103,13 @@ export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Pr
     if (!supabase || !window.confirm(`Hapus kategori "${category.name}"?`)) return
     const { error } = await supabase.from('event_registration_categories').delete().eq('id', category.id)
     if (error) window.alert(`Kategori tidak dapat dihapus: ${error.message}`)
-    else loadCategories()
+    else {
+      if (selectedCategoryId === category.id) {
+        setSelectedCategoryId(null)
+        setRequirements([])
+      }
+      loadCategories()
+    }
   }
 
   async function addRequirement(event: FormEvent) {
@@ -154,23 +162,42 @@ export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Pr
             <button className="inline-flex items-center justify-center gap-1 bg-[#263a30] px-3 py-2 font-semibold text-white"><Plus className="h-3.5 w-3.5" /> Tambah kategori</button>
           </form>
 
-          {loading ? <p className="text-xs text-[#78827c]">Memuat kategori...</p> : categories.map((category) => (
-            <div key={category.id} className="flex items-start justify-between gap-3 border border-[#dfe5dc] bg-white p-3 text-xs">
-              <button type="button" className="text-left" onClick={() => { setSelectedCategoryId(category.id); loadRequirements(category.id) }}>
+          {loading ? <p className="text-xs text-[#78827c]">Memuat kategori...</p> : categories.map((category) => {
+            const isSelected = selectedCategoryId === category.id
+            return (
+            <div
+              key={category.id}
+              className={`flex items-start justify-between gap-3 border p-3 text-xs transition ${
+                isSelected
+                  ? 'border-[#82984c] bg-[#eff3e8] ring-1 ring-[#82984c]'
+                  : 'border-[#dfe5dc] bg-white hover:border-[#82984c]/60'
+              }`}
+            >
+              <button type="button" aria-pressed={isSelected} className="text-left" onClick={() => { setSelectedCategoryId(category.id); loadRequirements(category.id) }}>
                 <strong className="block text-[#182321]">{category.name}</strong>
                 <span className="text-[#78827c]">{category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · Kuota {category.capacity ?? 'tanpa batas'}</span>
-                <span className="mt-1 block text-[10px] text-[#78827c]">Klik untuk mengatur dokumen · {category.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                <span className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-[#78827c]">
+                  {isSelected && (
+                    <span className="rounded bg-[#263a30] px-1.5 py-0.5 font-semibold text-[#d9f36a]">Sedang diedit</span>
+                  )}
+                  <span>Klik untuk mengatur dokumen · {category.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                </span>
               </button>
               <div className="flex shrink-0 gap-1">
-                <button type="button" onClick={() => toggleCategory(category)} className="border border-[#dfe5dc] px-2 py-1 text-[10px]">{category.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-                <button type="button" onClick={() => deleteCategory(category)} className="p-1 text-[#9b453a]"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => toggleCategory(category)} className="border border-[#dfe5dc] bg-white px-2 py-1 text-[10px]">{category.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                <button type="button" onClick={() => deleteCategory(category)} className="bg-white p-1 text-[#9b453a]"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
 
         <div className="rounded border border-[#dfe5dc] bg-[#fafbf9] p-4 text-xs">
-          <strong className="block text-[#182321]">Persyaratan dokumen</strong>
+          <strong className="block text-[#182321]">
+            Persyaratan dokumen{selectedCategoryId && categories.find((category) => category.id === selectedCategoryId)
+              ? ` — ${categories.find((category) => category.id === selectedCategoryId)?.name}`
+              : ''}
+          </strong>
           {!selectedCategoryId ? (
             <p className="mt-3 text-[#78827c]">Pilih kategori di sebelah kiri.</p>
           ) : (

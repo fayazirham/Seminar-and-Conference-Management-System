@@ -13,6 +13,17 @@ import type {
   RegistrationRequirementRow,
 } from '../../types'
 
+interface EventRegistrationCount {
+  event_id: string
+  registration_category_id: string | null
+  active_count: number
+}
+
+interface CategoryCount {
+  used: number
+  total: number
+}
+
 export function ParticipantEventsPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
@@ -21,8 +32,11 @@ export function ParticipantEventsPage() {
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
   const [speakers, setSpeakers] = useState<ParticipantSpeakerRow[]>([])
   const [schedules, setSchedules] = useState<ParticipantScheduleRow[]>([])
+  const [registrationCategoryMap, setRegistrationCategoryMap] = useState<
+    Record<string, EventRegistrationCategoryRow[]>
+  >({})
+  const [registrationCountList, setRegistrationCountList] = useState<EventRegistrationCount[]>([])
   const [myRegMap, setMyRegMap] = useState<Record<string, { id: string; status: string }>>({})
-  const [regCounts, setRegCounts] = useState<Record<string, number>>({})
 
   // Multi-filter [Bonus-B]
   const [searchTitle, setSearchTitle] = useState('')
@@ -51,10 +65,10 @@ export function ParticipantEventsPage() {
   const loadCatalogData = useCallback(async () => {
     if (!supabase) return
 
-    const [evRes, catRes, spRes, scRes, allRegRes] = await Promise.all([
+    const [evRes, catRes, spRes, scRes, allRegRes, countRes] = await Promise.all([
       supabase
         .from('events')
-        .select('*, categories(id, name, slug)')
+        .select('*, categories(id, name, slug), event_registration_categories(*)')
         .order('starts_at', { ascending: true }),
       supabase.from('categories').select('id, name').order('name'),
       supabase.from('speaker').select('*').order('full_name'),
@@ -63,12 +77,25 @@ export function ParticipantEventsPage() {
         .select('*, speaker:speaker_id(id, full_name)')
         .order('starts_at', { ascending: true }),
       supabase.from('registration').select('id, event_id, participant_id, status'),
+      supabase.rpc('event_registration_counts'),
     ])
 
-    setEvents((evRes.data as unknown as ParticipantEventRow[]) || [])
+    const eventRows = (evRes.data as unknown as Array<
+      ParticipantEventRow & {
+        event_registration_categories?: EventRegistrationCategoryRow[] | null
+      }
+    >) || []
+    setEvents(eventRows)
     setCategories((catRes.data as Array<{ id: string; name: string }>) || [])
     setSpeakers((spRes.data as ParticipantSpeakerRow[]) || [])
     setSchedules((scRes.data as unknown as ParticipantScheduleRow[]) || [])
+
+    const categoryMap: Record<string, EventRegistrationCategoryRow[]> = {}
+    for (const ev of eventRows) {
+      categoryMap[ev.id] = ev.event_registration_categories || []
+    }
+    setRegistrationCategoryMap(categoryMap)
+    setRegistrationCountList((countRes.data as EventRegistrationCount[]) || [])
 
     const allRegs =
       (allRegRes.data as Array<{
@@ -78,19 +105,54 @@ export function ParticipantEventsPage() {
         status: string
       }>) || []
 
-    const countMap: Record<string, number> = {}
     const mineMap: Record<string, { id: string; status: string }> = {}
     for (const r of allRegs) {
-      if (r.status !== 'rejected') {
-        countMap[r.event_id] = (countMap[r.event_id] || 0) + 1
-      }
       if (profile?.id && r.participant_id === profile.id) {
         mineMap[r.event_id] = { id: r.id, status: r.status }
       }
     }
-    setRegCounts(countMap)
     setMyRegMap(mineMap)
   }, [profile?.id])
+
+  function getEventCategoryStats(eventId: string) {
+    const eventCategories = registrationCategoryMap[eventId] || []
+    const activeCategories = eventCategories.filter((category) => category.is_active)
+    const usedByCategory = new Map<string, number>()
+    let usedTotal = 0
+    for (const row of registrationCountList) {
+      if (row.event_id !== eventId) continue
+      usedTotal += Number(row.active_count)
+      if (row.registration_category_id) {
+        usedByCategory.set(row.registration_category_id, Number(row.active_count))
+      }
+    }
+    const priceList = activeCategories.map((category) => Number(category.price) || 0)
+    const minPrice = priceList.length ? Math.min(...priceList) : null
+    const maxPrice = priceList.length ? Math.max(...priceList) : null
+    const allFree = priceList.length > 0 && priceList.every((price) => price === 0)
+    const priceLabel =
+      activeCategories.length === 0
+        ? 'Kategori belum dibuka'
+        : allFree
+          ? 'Gratis'
+          : minPrice === maxPrice
+            ? `Rp ${(minPrice ?? 0).toLocaleString('id-ID')}`
+            : `Mulai Rp ${(minPrice ?? 0).toLocaleString('id-ID')}`
+    const capacity = null
+    return { activeCategories, usedTotal, usedByCategory, priceLabel, capacity }
+  }
+
+  function getCategoryCounts(eventId: string): Record<string, CategoryCount> {
+    const { activeCategories, usedByCategory } = getEventCategoryStats(eventId)
+    const counts: Record<string, CategoryCount> = {}
+    for (const category of activeCategories) {
+      counts[category.id] = {
+        used: usedByCategory.get(category.id) || 0,
+        total: category.capacity ?? 0,
+      }
+    }
+    return counts
+  }
 
   useEffect(() => {
     loadCatalogData()
@@ -448,14 +510,19 @@ export function ParticipantEventsPage() {
           </div>
         ) : (
           paginatedEvents.map((ev) => {
-            const usedQuota = regCounts[ev.id] || 0
-            const remaining = Math.max(0, (ev.capacity || 100) - usedQuota)
+            const { activeCategories, usedTotal, priceLabel } = getEventCategoryStats(ev.id)
+            const isFull = ev.capacity !== null && usedTotal >= ev.capacity
+            const remaining =
+              ev.capacity === null ? null : Math.max(0, ev.capacity - usedTotal)
 
             return (
               <EventCatalogCard
                 key={ev.id}
                 event={ev}
+                categoryCount={activeCategories.length}
+                priceLabel={priceLabel}
                 remainingQuota={remaining}
+                isFull={isFull}
                 isRegistered={Boolean(myRegMap[ev.id])}
                 onOpenDetail={() => setDetailEvent(ev)}
                 onOpenRegister={() => openRegisterForm(ev)}
@@ -498,12 +565,22 @@ export function ParticipantEventsPage() {
                 <b>{detailEvent.location}</b>
               </div>
               <div>
-                <span className="block text-slate-500">Biaya Pendaftaran:</span>
+                <span className="block text-slate-500">Kategori Pendaftaran:</span>
                 <b className="text-blue-700">
-                  {Number(detailEvent.registration_fee) === 0
-                    ? 'Gratis (Rp 0)'
-                    : `Rp ${Number(detailEvent.registration_fee).toLocaleString('id-ID')}`}
+                  {getEventCategoryStats(detailEvent.id).activeCategories.length === 0
+                    ? 'Belum dibuka'
+                    : getEventCategoryStats(detailEvent.id).priceLabel}
                 </b>
+                {getEventCategoryStats(detailEvent.id).activeCategories.length > 1 && (
+                  <span className="mt-1 block text-[10px] font-normal text-slate-500">
+                    {getEventCategoryStats(detailEvent.id)
+                      .activeCategories.map(
+                        (category) =>
+                          `${category.name}: ${Number(category.price) === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`}`
+                      )
+                      .join(' • ')}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -602,12 +679,8 @@ export function ParticipantEventsPage() {
             <div className="space-y-1 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
               <div className="font-bold text-slate-900">{registerEvent.title}</div>
               <div className="font-mono text-[11px] text-slate-700">
-                📅 {new Date(registerEvent.starts_at).toLocaleDateString('id-ID')} • 💳 Biaya:{' '}
-                <b>
-                  {Number(registerEvent.registration_fee) === 0
-                    ? 'GRATIS'
-                    : `Rp ${Number(registerEvent.registration_fee).toLocaleString('id-ID')}`}
-                </b>
+                📅 {new Date(registerEvent.starts_at).toLocaleDateString('id-ID')} • 💳 Biaya mengikuti
+                kategori pendaftaran
               </div>
             </div>
 
@@ -647,11 +720,19 @@ export function ParticipantEventsPage() {
                   className="border border-slate-300 bg-white p-2 font-normal"
                 >
                   <option value="">-- Pilih kategori --</option>
-                  {registrationCategories.map((category) => (
+                  {registrationCategories.map((category) => {
+                    const counts = getCategoryCounts(registerEvent.id)
+                    const categoryCount = counts[category.id]
+                    const remainingText =
+                      category.capacity === null
+                        ? 'Tanpa batas'
+                        : `${Math.max(0, category.capacity - (categoryCount?.used || 0))} sisa`
+                    return (
                     <option key={category.id} value={category.id}>
-                      {category.name} · {category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · Kuota {category.capacity ?? 'tanpa batas'}
+                      {category.name} · {category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · {remainingText}
                     </option>
-                  ))}
+                    )
+                  })}
                 </select>
               </label>
               {registrationCategories.length === 0 && (

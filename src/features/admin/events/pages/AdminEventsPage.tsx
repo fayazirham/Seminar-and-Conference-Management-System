@@ -390,8 +390,8 @@ export function AdminEventsPage() {
                   </td>
                   <td className="p-3.5 font-medium">
                     {Number(ev.registration_fee) === 0
-                      ? 'Gratis'
-                      : `Rp ${Number(ev.registration_fee).toLocaleString('id-ID')}`}
+                      ? 'Gratis (default)'
+                      : `Rp ${Number(ev.registration_fee).toLocaleString('id-ID')} (default)`}
                   </td>
                   <td className="p-3.5">
                     <span className="border border-[#dfe5dc] px-2 py-0.5 text-[10px] font-semibold uppercase">
@@ -447,7 +447,7 @@ export function AdminEventsPage() {
       <AdminModal
         open={eventModalOpen}
         title={editingEvent ? 'Edit Kegiatan Akademik' : 'Buat Kegiatan Baru'}
-        subtitle="Pastikan kategori Konferensi menggunakan slug berawalan 'konferensi' agar fitur unggah makalah aktif."
+        subtitle="Biaya di bawah menjadi harga kategori default (Peserta Umum). Kategori lain diatur lewat tombol Kategori Pendaftaran."
         onClose={() => setEventModalOpen(false)}
         maxWidthClass="max-w-2xl"
       >
@@ -552,7 +552,7 @@ export function AdminEventsPage() {
               />
             </label>
             <label className="grid gap-1 font-semibold text-[#4b5850]">
-              Biaya Pendaftaran (Rp)
+              Biaya Default — Peserta Umum (Rp)
               <input
                 type="number"
                 min={0}

@@ -7,7 +7,10 @@ interface EventCatalogCardProps {
     banner_url?: string | null
     image_url?: string | null
   }
-  remainingQuota: number
+  categoryCount: number
+  priceLabel: string
+  remainingQuota: number | null
+  isFull: boolean
   isRegistered: boolean
   onOpenDetail: () => void
   onOpenRegister: () => void
@@ -110,7 +113,10 @@ function getDominantColor(image: HTMLImageElement) {
 
 export function EventCatalogCard({
   event,
+  categoryCount,
+  priceLabel,
   remainingQuota,
+  isFull,
   isRegistered,
   onOpenDetail,
   onOpenRegister,
@@ -120,7 +126,12 @@ export function EventCatalogCard({
   const previewImg = event.banner_url || event.image_url || null
   const [dominantColor, setDominantColor] = useState(FALLBACK_DOMINANT_COLOR)
   const categoryName = event.categories?.name || 'Workshop'
-  const isFull = remainingQuota <= 0
+  const quotaLabel =
+    isFull
+      ? 'Kuota Penuh'
+      : remainingQuota === null
+        ? 'Pendaftaran Dibuka'
+        : `Tersisa ${remainingQuota} Kuota`
   const isClosed = isFull || status.label === 'Selesai' || status.label === 'Dibatalkan'
 
   return (
@@ -197,11 +208,20 @@ export function EventCatalogCard({
               isFull ? 'text-rose-600' : 'text-slate-900'
             }`}
           >
-            {isFull ? 'Kuota Penuh' : `Tersisa ${remainingQuota} Kuota`}
+            {quotaLabel}
           </div>
 
           <div className="w-full rounded-full bg-[#e8f3ea] py-1.5 text-xs font-bold text-[#0C2126]">
             {categoryName}
+          </div>
+
+          <div className="text-[11px] font-bold text-slate-700">
+            {priceLabel}
+            {categoryCount > 1 && (
+              <span className="ml-1 font-medium font-normal text-slate-500">
+                ({categoryCount} kategori)
+              </span>
+            )}
           </div>
 
           <div

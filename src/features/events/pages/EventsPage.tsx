@@ -14,6 +14,24 @@ interface PublicEventItem {
   capacity: number
   image_url: string | null
   categories?: { name: string } | null
+  event_registration_categories?: Array<{
+    price: number
+    is_active: boolean
+  }> | null
+}
+
+function getPriceLabel(event: PublicEventItem) {
+  const prices = (event.event_registration_categories || [])
+    .filter((category) => category.is_active)
+    .map((category) => Number(category.price) || 0)
+  if (prices.length === 0) {
+    return Number(event.registration_fee) === 0 ? 'Gratis' : `Rp ${Number(event.registration_fee).toLocaleString('id-ID')}`
+  }
+  const min = Math.min(...prices)
+  const max = Math.max(...prices)
+  if (max === 0) return 'Gratis'
+  if (min === max) return `Rp ${min.toLocaleString('id-ID')}`
+  return `Mulai Rp ${min.toLocaleString('id-ID')}`
 }
 
 export function EventsPage() {
@@ -29,7 +47,7 @@ export function EventsPage() {
       }
       const { data } = await supabase
         .from('events')
-        .select('*, categories(name)')
+        .select('*, categories(name), event_registration_categories(price, is_active)')
         .order('starts_at', { ascending: true })
 
       setEvents((data as unknown as PublicEventItem[]) || [])
@@ -102,9 +120,7 @@ export function EventsPage() {
 
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                 <span className="font-mono text-xs font-bold text-slate-800">
-                  {Number(ev.registration_fee) === 0
-                    ? 'GRATIS'
-                    : `Rp ${Number(ev.registration_fee).toLocaleString('id-ID')}`}
+                  {getPriceLabel(ev)}
                 </span>
                 <Link
                   to="/login"

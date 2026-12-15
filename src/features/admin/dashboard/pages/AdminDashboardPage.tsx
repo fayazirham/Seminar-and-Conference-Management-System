@@ -5,7 +5,7 @@ import { supabase } from '../../../../lib/supabase/client'
 interface EventChartItem {
   id: string
   title: string
-  quota: number
+  quota: number | null
   total: number
   accepted: number
   pending: number
@@ -15,6 +15,7 @@ interface PendingRegItem {
   id: string
   participant_id: string
   payment_status: string
+  registration_price?: number | null
   profiles?: { full_name: string } | null
   events?: { id: string; title: string; registration_fee: number } | null
 }
@@ -65,16 +66,20 @@ export function AdminDashboardPage() {
       PendingRegItem & { event_id: string; status: string }
     >) || []
 
+    const activeRegs = regs.filter((r) => r.status !== 'rejected')
     const acceptedRegs = regs.filter((r) => r.status === 'accepted' || r.status === 'attended')
     const pendingRegs = regs.filter((r) => r.status === 'pending')
     const verifiedRevenue = regs
       .filter((r) => r.payment_status === 'verified')
-      .reduce((sum, r) => sum + Number(r.events?.registration_fee || 0), 0)
+      .reduce(
+        (sum, r) => sum + Number(r.registration_price ?? r.events?.registration_fee ?? 0),
+        0
+      )
 
     setKpis({
       events: events.length,
       categories: catRes.count || 0,
-      participants: regs.length,
+      participants: activeRegs.length,
       accepted: acceptedRegs.length,
       speakers: spRes.count || 0,
       verifiedRevenue,
@@ -83,11 +88,11 @@ export function AdminDashboardPage() {
 
     setChartRows(
       events.slice(0, 6).map((ev) => {
-        const evRegs = regs.filter((r) => r.event_id === ev.id)
+        const evRegs = regs.filter((r) => r.event_id === ev.id && r.status !== 'rejected')
         return {
           id: ev.id,
           title: ev.title,
-          quota: ev.capacity || 150,
+          quota: ev.capacity,
           total: evRegs.length,
           accepted: evRegs.filter((r) => r.status === 'accepted' || r.status === 'attended').length,
           pending: evRegs.filter((r) => r.status === 'pending').length,
@@ -110,6 +115,8 @@ export function AdminDashboardPage() {
       .update({
         status: decision,
         payment_status: decision === 'accepted' ? 'verified' : 'rejected',
+        payment_verified_at: decision === 'accepted' ? new Date().toISOString() : null,
+        attended_at: null,
       })
       .eq('id', item.id)
 
@@ -270,7 +277,10 @@ export function AdminDashboardPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate font-medium text-slate-800">{d.title}</span>
                         <span className="shrink-0 font-mono font-bold text-slate-900">
-                          {val} <span className="font-normal text-slate-400">/ {d.quota}</span>
+                          {val}{' '}
+                          <span className="font-normal text-slate-400">
+                            / {d.quota ?? '∞'}
+                          </span>
                         </span>
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-full border border-slate-200/80 bg-slate-100">
@@ -334,7 +344,7 @@ export function AdminDashboardPage() {
                         </div>
                       </div>
                       <span className="font-mono text-[11px] font-bold text-amber-800">
-                        Rp {Number(p.events?.registration_fee || 0).toLocaleString('id-ID')}
+                        Rp {Number(p.registration_price ?? p.events?.registration_fee ?? 0).toLocaleString('id-ID')}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-1">

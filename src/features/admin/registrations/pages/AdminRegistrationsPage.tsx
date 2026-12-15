@@ -13,9 +13,17 @@ interface RegistrationEventOption {
   categories?: { name: string } | null
 }
 
+interface RegistrationCategoryOption {
+  id: string
+  name: string
+  price: number
+  is_active: boolean
+}
+
 export function AdminRegistrationsPage() {
   const [rows, setRows] = useState<RegistrationRow[]>([])
   const [events, setEvents] = useState<RegistrationEventOption[]>([])
+  const [eventCategories, setEventCategories] = useState<RegistrationCategoryOption[]>([])
   const [selectedEventId, setSelectedEventId] = useState('')
   const [loading, setLoading] = useState(true)
   const [bulkProcessing, setBulkProcessing] = useState(false)
@@ -63,8 +71,35 @@ export function AdminRegistrationsPage() {
     loadRegistrations()
   }, [])
 
+  useEffect(() => {
+    async function loadEventCategories() {
+      if (!supabase || !selectedEventId) {
+        setEventCategories([])
+        return
+      }
+      const { data } = await supabase
+        .from('event_registration_categories')
+        .select('id, name, price, is_active')
+        .eq('event_id', selectedEventId)
+        .order('sort_order')
+      setEventCategories((data as RegistrationCategoryOption[]) || [])
+    }
+    void loadEventCategories()
+  }, [selectedEventId])
+
   const selectedEvent = events.find((event) => event.id === selectedEventId) || null
   const eventRows = useMemo(() => rows.filter((row) => row.event_id === selectedEventId), [rows, selectedEventId])
+  const activeCategories = eventCategories.filter((category) => category.is_active)
+  const hasPaidActiveCategory = activeCategories.some((category) => Number(category.price) > 0)
+  const minActivePrice = activeCategories.length
+    ? Math.min(...activeCategories.map((category) => Number(category.price)))
+    : null
+  const eventPriceLabel =
+    activeCategories.length === 0
+      ? null
+      : !hasPaidActiveCategory
+        ? 'Gratis'
+        : `Berbayar (mulai Rp ${minActivePrice?.toLocaleString('id-ID')})`
 
   const filtered = useMemo(() => {
     return eventRows.filter((r) => {
@@ -84,10 +119,10 @@ export function AdminRegistrationsPage() {
   const pendingRows = eventRows.filter((row) => row.status === 'pending')
 
   async function acceptAllPendingForFreeEvent() {
-    if (!supabase || !selectedEvent || Number(selectedEvent.registration_fee) !== 0 || pendingRows.length === 0) return
+    if (!supabase || !selectedEvent || hasPaidActiveCategory || pendingRows.length === 0) return
 
     const confirmed = window.confirm(
-      `Terima ${pendingRows.length} peserta yang masih pending untuk event gratis "${selectedEvent.title}"?`
+      `Terima ${pendingRows.length} peserta yang masih pending untuk "${selectedEvent.title}" (semua kategori aktif gratis)?`
     )
     if (!confirmed) return
 
@@ -297,7 +332,7 @@ export function AdminRegistrationsPage() {
             <option value="">-- Pilih event --</option>
             {events.map((event) => (
               <option key={event.id} value={event.id}>
-                {event.title} · {event.categories?.name || 'Tanpa kategori'} · {Number(event.registration_fee) === 0 ? 'Gratis' : `Rp ${Number(event.registration_fee).toLocaleString('id-ID')}`}
+                {event.title} · {event.categories?.name || 'Tanpa kategori'}
               </option>
             ))}
           </select>
@@ -308,13 +343,14 @@ export function AdminRegistrationsPage() {
             <div>
               <h2 className="text-sm font-bold text-[#182321]">{selectedEvent.title}</h2>
               <p className="mt-1 text-[11px] text-[#78827c]">
-                {selectedEvent.categories?.name || 'Tanpa kategori'} · {new Date(selectedEvent.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} · {Number(selectedEvent.registration_fee) === 0 ? 'Gratis' : `Rp ${Number(selectedEvent.registration_fee).toLocaleString('id-ID')}`}
+                {selectedEvent.categories?.name || 'Tanpa kategori'} · {new Date(selectedEvent.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                {eventPriceLabel ? ` · ${eventPriceLabel}` : ''}
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
               <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Total: {eventRows.length}</span>
               <span className="border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-800">Pending: {pendingRows.length}</span>
-              {Number(selectedEvent.registration_fee) === 0 && (
+              {!hasPaidActiveCategory && (
                 <button
                   type="button"
                   disabled={pendingRows.length === 0 || bulkProcessing || loading}
@@ -433,6 +469,9 @@ export function AdminRegistrationsPage() {
                     </td>
                     <td className="p-3.5">
                       <span className="font-medium text-[#182321]">{reg.events?.title || '-'}</span>
+                      <span className="block text-[10px] text-[#89928c]">
+                        {reg.registration_category_name || 'Peserta Umum'} · Rp {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0).toLocaleString('id-ID')}
+                      </span>
                       <span className="block text-[10px] text-[#89928c]">{reg.profiles?.email}</span>
                     </td>
                     <td className="p-3.5">
@@ -515,7 +554,8 @@ export function AdminRegistrationsPage() {
             <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
               <strong className="block text-[#182321]">1. Status Pembayaran</strong>
               <p className="mt-1 text-[#647068]">
-                Biaya Kegiatan: Rp {Number(inspectReg.events?.registration_fee || 0).toLocaleString('id-ID')} • Status:{' '}
+                Kategori: <strong>{inspectReg.registration_category_name || 'Peserta Umum'}</strong> • Biaya:{' '}
+                Rp {Number(inspectReg.registration_price ?? inspectReg.events?.registration_fee ?? 0).toLocaleString('id-ID')} • Status:{' '}
                 <strong className="uppercase">{inspectReg.payment_status}</strong>
               </p>
               {inspectReg.payment_proof_url ? (

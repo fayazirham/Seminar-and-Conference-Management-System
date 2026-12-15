@@ -16,7 +16,7 @@ export function ParticipantRegistrationsPage() {
     const { data } = await supabase
       .from('registration')
       .select(
-        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at)'
+        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), registration_category:registration_category_id(id, name, registration_requirements(requirement_type, is_required)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at)'
       )
       .eq('participant_id', profile.id)
       .order('registered_at', { ascending: false })
@@ -120,9 +120,11 @@ export function ParticipantRegistrationsPage() {
           <div className="space-y-4">
             {registrations.map((reg) => {
               const isApproved = reg.status === 'accepted' || reg.status === 'attended'
-              const isConference = (reg.events?.categories?.name || '')
-                .toLowerCase()
-                .includes('konferensi')
+              const isPaperRegistration = Boolean(
+                reg.registration_category?.registration_requirements?.some(
+                  (requirement) => requirement.requirement_type === 'paper' && requirement.is_required
+                )
+              )
               const statusLabel = isApproved
                 ? 'Diterima'
                 : reg.status === 'rejected'
@@ -151,7 +153,7 @@ export function ParticipantRegistrationsPage() {
                           {statusLabel}
                         </span>
                         <span className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] text-slate-700">
-                          {reg.events?.categories?.name || 'Acara'}
+                          {reg.registration_category_name || reg.events?.categories?.name || 'Acara'}
                         </span>
                       </div>
                       <h3 className="text-sm font-bold text-slate-900">
@@ -189,7 +191,7 @@ export function ParticipantRegistrationsPage() {
                       <div>
                         <div className="text-[11px] text-slate-500">Status Pembayaran:</div>
                         <div className="font-semibold text-slate-800">
-                          {Number(reg.events?.registration_fee || 0) === 0
+                          {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) === 0
                             ? 'Gratis (Otomatis Terverifikasi)'
                             : reg.payment_status === 'verified'
                               ? 'Terverifikasi'
@@ -209,7 +211,7 @@ export function ParticipantRegistrationsPage() {
                         )}
                       </div>
 
-                      {Number(reg.events?.registration_fee || 0) > 0 && !isApproved && (
+                      {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) > 0 && !isApproved && (
                         <label className="cursor-pointer rounded-md border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-50">
                           Ganti Bukti Bayar
                           <input
@@ -241,12 +243,12 @@ export function ParticipantRegistrationsPage() {
                           </a>
                         ) : (
                           <div className="font-mono text-[11px] text-slate-400">
-                            {isConference ? 'Belum diunggah' : 'Tidak diwajibkan'}
+                            {isPaperRegistration ? 'Belum diunggah' : 'Tidak diwajibkan'}
                           </div>
                         )}
                       </div>
 
-                      {isConference && (
+                      {isPaperRegistration && (
                         <label className="cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100">
                           Revisi PDF
                           <input

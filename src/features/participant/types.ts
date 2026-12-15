@@ -54,6 +54,13 @@ export interface ParticipantRegistrationRow {
   status: RegistrationStatus
   payment_status: PaymentStatus
   payment_proof_url: string | null
+  registration_category_name: string | null
+  registration_price: number | null
+  registration_category?: {
+    id: string
+    name: string
+    registration_requirements?: Array<{ requirement_type: string; is_required: boolean }>
+  } | null
   registered_at: string
   events?: {
     id: string

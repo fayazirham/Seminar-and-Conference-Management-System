@@ -15,6 +15,7 @@ Database schema migrations are stored in `migrations/`.
    - `007_event_images.sql` — kolom `events.image_url` dan bucket publik `event-images`; upload/hapus dibatasi untuk admin, file JPEG/PNG/WebP maksimal 5 MB.
    - `008_registration_categories.sql` — kategori pendaftaran per event, kuota kategori, aturan NIM/NIP/kartu mahasiswa, dan snapshot kategori pada `registration`.
    - `009_registration_documents.sql` — persyaratan dokumen berlabel, tabel dokumen pendaftaran, bucket privat `registration-documents`, dan RLS peserta/admin.
+   - `010_register_for_category.sql` — RPC transactional untuk validasi event/kategori, duplikasi, kuota total/kategori, pembayaran, NIM/NIP, paper, dan dokumen.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:

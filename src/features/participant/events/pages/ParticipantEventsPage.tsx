@@ -6,9 +6,11 @@ import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { EventCatalogCard } from '../../components/EventCatalogCard'
 import type {
+  EventRegistrationCategoryRow,
   ParticipantEventRow,
   ParticipantScheduleRow,
   ParticipantSpeakerRow,
+  RegistrationRequirementRow,
 } from '../../types'
 
 export function ParticipantEventsPage() {
@@ -33,6 +35,11 @@ export function ParticipantEventsPage() {
   // Modals
   const [detailEvent, setDetailEvent] = useState<ParticipantEventRow | null>(null)
   const [registerEvent, setRegisterEvent] = useState<ParticipantEventRow | null>(null)
+  const [registrationCategories, setRegistrationCategories] = useState<EventRegistrationCategoryRow[]>([])
+  const [selectedRegistrationCategoryId, setSelectedRegistrationCategoryId] = useState('')
+  const [registrationRequirements, setRegistrationRequirements] = useState<RegistrationRequirementRow[]>([])
+  const [studentNumber, setStudentNumber] = useState('')
+  const [documentFiles, setDocumentFiles] = useState<Record<string, File>>({})
 
   // Registration Form State
   const [paymentFile, setPaymentFile] = useState<File | null>(null)
@@ -113,11 +120,46 @@ export function ParticipantEventsPage() {
     (r) => r.status === 'accepted' || r.status === 'attended'
   ).length
 
-  function openRegisterForm(ev: ParticipantEventRow) {
+  async function openRegisterForm(ev: ParticipantEventRow) {
     setPaymentFile(null)
     setPaperTitle('')
     setPaperFile(null)
+    setDocumentFiles({})
+    setStudentNumber(profile?.student_or_employee_number || '')
     setRegisterEvent(ev)
+    if (!supabase) return
+    const { data } = await supabase
+      .from('event_registration_categories')
+      .select('*')
+      .eq('event_id', ev.id)
+      .eq('is_active', true)
+      .order('sort_order')
+    const available = (data as EventRegistrationCategoryRow[]) || []
+    setRegistrationCategories(available)
+    const first = available[0]
+    setSelectedRegistrationCategoryId(first?.id || '')
+    if (first) {
+      const { data: requirements } = await supabase
+        .from('registration_requirements')
+        .select('*')
+        .eq('registration_category_id', first.id)
+        .order('sort_order')
+      setRegistrationRequirements((requirements as RegistrationRequirementRow[]) || [])
+    } else {
+      setRegistrationRequirements([])
+    }
+  }
+
+  async function selectRegistrationCategory(categoryId: string) {
+    setSelectedRegistrationCategoryId(categoryId)
+    setDocumentFiles({})
+    if (!supabase || !categoryId) return
+    const { data } = await supabase
+      .from('registration_requirements')
+      .select('*')
+      .eq('registration_category_id', categoryId)
+      .order('sort_order')
+    setRegistrationRequirements((data as RegistrationRequirementRow[]) || [])
   }
 
   async function handleSubmitRegistration(e: FormEvent) {
@@ -126,10 +168,28 @@ export function ParticipantEventsPage() {
 
     setSubmitting(true)
     try {
+      const selectedCategory = registrationCategories.find((item) => item.id === selectedRegistrationCategoryId)
+      if (!selectedCategory) throw new Error('Pilih kategori pendaftaran terlebih dahulu.')
+      if (selectedCategory.requires_student_number && !studentNumber.trim()) {
+        throw new Error('NIM/NIP wajib diisi untuk kategori ini.')
+      }
+
+      for (const requirement of registrationRequirements) {
+        if (requirement.is_required && requirement.requirement_type !== 'paper' && !documentFiles[requirement.id]) {
+          throw new Error(`Dokumen wajib belum dipilih: ${requirement.label}`)
+        }
+      }
+
+      const paperRequirement = registrationRequirements.find((item) => item.requirement_type === 'paper')
+      const isPaperRequired = Boolean(paperRequirement?.is_required)
+      if (isPaperRequired && (!paperFile || !paperTitle.trim())) {
+        throw new Error('Judul dan file makalah wajib diisi untuk kategori ini.')
+      }
+
       let paymentProofUrl: string | null = null
       let paperUrl: string | null = null
 
-      if (registerEvent.registration_fee > 0 && paymentFile) {
+      if (selectedCategory.price > 0 && paymentFile) {
         try {
           const ext = paymentFile.name.split('.').pop() || 'jpg'
           const path = `${profile.id}/${registerEvent.id}-pay-${Date.now()}.${ext}`
@@ -140,21 +200,14 @@ export function ParticipantEventsPage() {
             const { data: pubUrl } = supabase.storage.from('payment-proofs').getPublicUrl(path)
             paymentProofUrl = pubUrl.publicUrl
           } else {
-            paymentProofUrl = `uploaded:${paymentFile.name}`
+            throw new Error(`Gagal mengunggah bukti pembayaran: ${upErr.message}`)
           }
         } catch {
-          paymentProofUrl = `uploaded:${paymentFile.name}`
+          throw new Error('Gagal mengunggah bukti pembayaran.')
         }
       }
 
-      const isConference = (
-        registerEvent.categories?.slug ||
-        registerEvent.categories?.name ||
-        ''
-      )
-        .toLowerCase()
-        .includes('konferensi')
-      if (isConference && paperFile) {
+      if (isPaperRequired && paperFile) {
         try {
           const path = `${profile.id}/${registerEvent.id}-paper-${Date.now()}.pdf`
           const { error: paperErr } = await supabase.storage
@@ -164,43 +217,60 @@ export function ParticipantEventsPage() {
             const { data: pubPaper } = supabase.storage.from('conference-papers').getPublicUrl(path)
             paperUrl = pubPaper.publicUrl
           } else {
-            paperUrl = `uploaded:${paperFile.name}`
+            throw new Error(`Gagal mengunggah makalah: ${paperErr.message}`)
           }
         } catch {
-          paperUrl = `uploaded:${paperFile.name}`
+          throw new Error('Gagal mengunggah makalah.')
         }
       }
 
-      const isFree = Number(registerEvent.registration_fee) === 0
-      const { data: newReg, error: insErr } = await supabase
-        .from('registration')
-        .insert({
-          event_id: registerEvent.id,
-          participant_id: profile.id,
-          status: 'pending',
-          payment_status: isFree ? 'verified' : 'pending',
-          payment_proof_url: paymentProofUrl,
+      if (selectedCategory.price > 0 && !paymentProofUrl) {
+        throw new Error('Bukti pembayaran wajib diunggah untuk kategori berbayar.')
+      }
+
+      const documents = registrationRequirements
+        .filter((requirement) => requirement.requirement_type !== 'paper')
+        .map((requirement) => {
+          const file = documentFiles[requirement.id]
+          if (!file) return null
+          const path = `${profile.id}/${registerEvent.id}-${requirement.id}-${Date.now()}-${file.name}`
+          return {
+            requirement,
+            file,
+            path,
+          }
         })
-        .select('id')
-        .single()
+        .filter((item): item is { requirement: RegistrationRequirementRow; file: File; path: string } => Boolean(item))
+
+      for (const { file, path } of documents) {
+        const { error: uploadError } = await supabase.storage
+          .from('registration-documents')
+          .upload(path, file, { upsert: true, contentType: file.type })
+        if (uploadError) throw new Error(`Gagal mengunggah dokumen: ${uploadError.message}`)
+      }
+
+      const { data: newRegId, error: insErr } = await supabase.rpc('register_for_category', {
+        p_event_id: registerEvent.id,
+        p_category_id: selectedCategory.id,
+        p_participant_id: profile.id,
+        p_payment_proof_url: paymentProofUrl,
+        p_student_number: studentNumber.trim() || null,
+        p_paper_title: isPaperRequired ? paperTitle.trim() : null,
+        p_paper_file_path: isPaperRequired ? paperUrl : null,
+        p_documents: documents.map(({ requirement, file, path }) => ({
+          requirement_id: requirement.id,
+          file_path: path,
+          original_name: file.name,
+          mime_type: file.type,
+          file_size: file.size,
+        })),
+      })
 
       if (insErr) {
         throw new Error(insErr.message)
       }
 
-      if (isConference && paperUrl && newReg) {
-        const { error: paperInsErr } = await supabase.from('papers').insert({
-          registration_id: newReg.id,
-          title: paperTitle.trim() || 'Makalah Konferensi',
-          file_path: paperUrl,
-        })
-
-        if (paperInsErr) {
-          throw new Error(
-            `Pendaftaran tersimpan, tetapi makalah gagal disimpan: ${paperInsErr.message}`
-          )
-        }
-      }
+      if (!newRegId) throw new Error('Pendaftaran tidak mengembalikan ID.')
 
       await supabase.from('notifications').insert({
         user_id: profile.id,
@@ -567,7 +637,42 @@ export function ParticipantEventsPage() {
               </div>
             </div>
 
-            {Number(registerEvent.registration_fee) > 0 && (
+            <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/50 p-3.5">
+              <label className="grid gap-1 font-bold text-slate-800">
+                Kategori Pendaftaran *
+                <select
+                  required
+                  value={selectedRegistrationCategoryId}
+                  onChange={(e) => selectRegistrationCategory(e.target.value)}
+                  className="border border-slate-300 bg-white p-2 font-normal"
+                >
+                  <option value="">-- Pilih kategori --</option>
+                  {registrationCategories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name} · {category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · Kuota {category.capacity ?? 'tanpa batas'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {registrationCategories.length === 0 && (
+                <p className="text-[11px] text-amber-700">Belum ada kategori pendaftaran aktif untuk event ini.</p>
+              )}
+            </div>
+
+            {registrationCategories.find((item) => item.id === selectedRegistrationCategoryId)?.requires_student_number && (
+              <label className="grid gap-1 rounded-xl border border-slate-200 bg-white p-3.5 font-bold text-slate-800">
+                NIM/NIP *
+                <input
+                  required
+                  value={studentNumber}
+                  onChange={(e) => setStudentNumber(e.target.value)}
+                  placeholder="Masukkan NIM/NIP"
+                  className="border border-slate-300 p-2 font-normal"
+                />
+              </label>
+            )}
+
+            {(registrationCategories.find((item) => item.id === selectedRegistrationCategoryId)?.price || 0) > 0 && (
               <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/40 p-3.5">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-slate-800">
@@ -589,7 +694,7 @@ export function ParticipantEventsPage() {
               </div>
             )}
 
-            {(registerEvent.categories?.name || '').toLowerCase().includes('konferensi') && (
+            {registrationRequirements.some((requirement) => requirement.requirement_type === 'paper' && requirement.is_required) && (
               <div className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-indigo-950">
@@ -624,6 +729,24 @@ export function ParticipantEventsPage() {
                 </div>
               </div>
             )}
+
+            {registrationRequirements.filter((requirement) => requirement.requirement_type !== 'paper').map((requirement) => (
+              <div key={requirement.id} className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
+                <label className="font-bold text-slate-800">
+                  {requirement.label} {requirement.is_required ? '*' : '(Opsional)'}
+                </label>
+                <input
+                  type="file"
+                  required={requirement.is_required}
+                  accept={requirement.allowed_mime_types.join(',')}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) setDocumentFiles((current) => ({ ...current, [requirement.id]: file }))
+                  }}
+                  className="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                />
+              </div>
+            ))}
 
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
               <button

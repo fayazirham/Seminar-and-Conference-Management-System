@@ -5,6 +5,7 @@ import { useAuth } from '../../../auth/context/auth-context'
 import type { CategoryRow, EventRow, ScheduleRow, SpeakerRow } from '../../types'
 import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
+import { RegistrationCategoryManager } from '../../components/RegistrationCategoryManager'
 
 export function AdminEventsPage() {
   const { user } = useAuth()
@@ -44,6 +45,7 @@ export function AdminEventsPage() {
 
   // Modal Rundown (Utama-H)
   const [rundownEvent, setRundownEvent] = useState<EventRow | null>(null)
+  const [categoryEvent, setCategoryEvent] = useState<EventRow | null>(null)
   const [schedules, setSchedules] = useState<ScheduleRow[]>([])
   const [scheduleForm, setScheduleForm] = useState({
     title: '',
@@ -408,6 +410,14 @@ export function AdminEventsPage() {
                       </button>
                       <button
                         type="button"
+                        onClick={() => setCategoryEvent(ev)}
+                        title="Kategori Pendaftaran"
+                        className="border border-[#dfe5dc] px-2 py-1 text-[11px] text-[#263a30] hover:bg-[#eff3e8]"
+                      >
+                        Kategori
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => openEditEvent(ev)}
                         title="Edit Kegiatan"
                         className="border border-[#dfe5dc] p-1.5 text-[#4b5850] hover:bg-[#f2f5ef]"
@@ -582,6 +592,12 @@ export function AdminEventsPage() {
           </div>
         </form>
       </AdminModal>
+
+      <RegistrationCategoryManager
+        eventId={categoryEvent?.id || null}
+        eventTitle={categoryEvent?.title}
+        onClose={() => setCategoryEvent(null)}
+      />
 
       {/* Modal Kelola Kategori (Utama-G) */}
       <AdminModal

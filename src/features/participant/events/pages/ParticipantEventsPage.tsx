@@ -583,7 +583,7 @@ export function ParticipantEventsPage() {
               <img
                 src={detailEvent.image_url}
                 alt={detailEvent.title}
-                className="h-52 w-full rounded-xl border border-slate-200 object-cover sm:h-64"
+                className="block h-auto w-full rounded-xl border border-slate-200"
               />
             )}
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] sm:grid-cols-3">

@@ -186,6 +186,7 @@ export const en: Dictionary = {
   'certificate.verify.issuedAt': 'Issue date',
   'certificate.verify.participant': 'Participant name',
   'certificate.verify.event': 'Event name',
+  'certificate.verify.category': 'Registration category',
   'certificate.verify.invalidTitle': 'Certificate not found',
   'certificate.verify.invalidDescription': 'The verification code does not match a recorded certificate.',
   'certificate.verify.errorTitle': 'Verification unavailable',

@@ -16,7 +16,7 @@ export function ParticipantRegistrationsPage() {
     const { data } = await supabase
       .from('registration')
       .select(
-        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), registration_category:registration_category_id(id, name, registration_requirements(requirement_type, is_required)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at)'
+        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), registration_category:registration_category_id(id, name, registration_requirements(id, label, requirement_type, is_required, is_active)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at), registration_documents(*)'
       )
       .eq('participant_id', profile.id)
       .order('registered_at', { ascending: false })
@@ -77,6 +77,61 @@ export function ParticipantRegistrationsPage() {
     loadMyRegistrations()
   }
 
+  async function openDocumentFile(path: string) {
+    if (!supabase) return
+    const { data, error } = await supabase.storage
+      .from('registration-documents')
+      .createSignedUrl(path, 60)
+    if (error || !data) {
+      setToastMsg(`Gagal membuka dokumen: ${error?.message || 'URL tidak tersedia.'}`)
+      return
+    }
+    window.open(data.signedUrl, '_blank', 'noopener')
+  }
+
+  async function handleReuploadDocument(
+    reg: ParticipantRegistrationRow,
+    requirementId: string,
+    file: File
+  ) {
+    if (!supabase || !profile?.id) return
+    const path = `${profile.id}/${reg.event_id}-${requirementId}-${Date.now()}-${file.name}`
+    const { error } = await supabase.storage
+      .from('registration-documents')
+      .upload(path, file, { upsert: true, contentType: file.type })
+    if (error) {
+      setToastMsg(`Gagal mengunggah dokumen: ${error.message}`)
+      return
+    }
+    const requirement = reg.registration_category?.registration_requirements?.find(
+      (item) => item.id === requirementId
+    )
+    const { error: documentError } = await supabase
+      .from('registration_documents')
+      .upsert(
+        {
+          registration_id: reg.id,
+          requirement_id: requirementId,
+          label_snapshot: requirement?.label || 'Dokumen',
+          file_path: path,
+          original_name: file.name,
+          mime_type: file.type,
+          file_size: file.size,
+          review_status: 'pending',
+          reviewed_at: null,
+          reviewer_notes: null,
+        },
+        { onConflict: 'registration_id,requirement_id' }
+      )
+    if (documentError) {
+      setToastMsg(`Gagal menyimpan dokumen: ${documentError.message}`)
+      return
+    }
+
+    setToastMsg('Dokumen berhasil diperbarui dan menunggu verifikasi ulang.')
+    loadMyRegistrations()
+  }
+
   return (
     <section className="space-y-6">
       {toastMsg && (
@@ -122,9 +177,25 @@ export function ParticipantRegistrationsPage() {
               const isApproved = reg.status === 'accepted' || reg.status === 'attended'
               const isPaperRegistration = Boolean(
                 reg.registration_category?.registration_requirements?.some(
-                  (requirement) => requirement.requirement_type === 'paper' && requirement.is_required
+                  (requirement) =>
+                    requirement.requirement_type === 'paper' &&
+                    requirement.is_required &&
+                    requirement.is_active
                 )
               )
+              const documentRequirements = (
+                reg.registration_category?.registration_requirements || []
+              ).filter(
+                (requirement) =>
+                  requirement.is_active && requirement.requirement_type !== 'paper'
+              )
+              const documents = reg.registration_documents || []
+              const missingDocuments = documentRequirements.filter(
+                (requirement) =>
+                  requirement.is_required &&
+                  !documents.some((document) => document.requirement_id === requirement.id)
+              )
+              const canEditDocuments = reg.status === 'pending'
               const statusLabel = isApproved
                 ? 'Diterima'
                 : reg.status === 'rejected'
@@ -264,6 +335,75 @@ export function ParticipantRegistrationsPage() {
                       )}
                     </div>
                   </div>
+
+                  {(documentRequirements.length > 0 || missingDocuments.length > 0) && (
+                    <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-[11px] font-semibold text-slate-700">
+                          Dokumen Pendaftaran
+                        </div>
+                        {missingDocuments.length > 0 && (
+                          <span className="rounded bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-800">
+                            Wajib belum lengkap: {missingDocuments.map((d) => d.label).join(', ')}
+                          </span>
+                        )}
+                      </div>
+                      <ul className="space-y-2">
+                        {documentRequirements.map((requirement) => {
+                          const document = documents.find(
+                            (item) => item.requirement_id === requirement.id
+                          )
+                          const canReplace =
+                            canEditDocuments && document?.review_status !== 'verified'
+                          return (
+                            <li
+                              key={requirement.id}
+                              className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"
+                            >
+                              <div>
+                                <span className="font-semibold text-slate-800">
+                                  {requirement.label}
+                                  {requirement.is_required ? ' *' : ' (opsional)'}
+                                </span>
+                                <p className="text-[10px] text-slate-500">
+                                  {document
+                                    ? `${document.original_name} · status ${document.review_status}${document.reviewer_notes ? ` — ${document.reviewer_notes}` : ''}`
+                                    : 'Belum diunggah'}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {document && (
+                                  <button
+                                    type="button"
+                                    onClick={() => openDocumentFile(document.file_path)}
+                                    className="rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    Lihat
+                                  </button>
+                                )}
+                                {canReplace && (
+                                  <label className="cursor-pointer rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">
+                                    {document ? 'Ganti' : 'Unggah'}
+                                    <input
+                                      type="file"
+                                      accept=".pdf,.jpg,.jpeg,.png"
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0]
+                                        if (file) {
+                                          handleReuploadDocument(reg, requirement.id, file)
+                                        }
+                                      }}
+                                    />
+                                  </label>
+                                )}
+                              </div>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )
             })}
@@ -285,6 +425,7 @@ export function ParticipantRegistrationsPage() {
               : '-'
           }
           eventLocation={ticketTarget.events?.location || '-'}
+          registrationCategory={ticketTarget.registration_category_name}
         />
       )}
     </section>

@@ -43,6 +43,11 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
         {registration.profiles?.institution && (
           <p className="mt-1 text-xs font-medium text-[#647068]">{registration.profiles.institution}</p>
         )}
+        {registration.registration_category_name && (
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[#3c5128]">
+            Kategori: {registration.registration_category_name}
+          </p>
+        )}
 
         <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-[#4b5850]">
           Atas partisipasi aktif sebagai <strong>PESERTA</strong> dalam kegiatan akademik{' '}

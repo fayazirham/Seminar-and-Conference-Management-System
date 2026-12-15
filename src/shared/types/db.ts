@@ -120,6 +120,7 @@ export interface RegistrationRow {
   } | null
   papers?: PaperRow | null
   certificates?: CertificateRow | null
+  registration_documents?: RegistrationDocumentRow[] | null
 }
 
 export interface EventRegistrationCategoryRow {
@@ -143,11 +144,14 @@ export interface RegistrationRequirementRow {
   label: string
   requirement_type: RegistrationRequirementType
   is_required: boolean
+  is_active: boolean
   allowed_mime_types: string[]
   max_file_size: number
   sort_order: number
   created_at: string
 }
+
+export type RegistrationDocumentReviewStatus = 'pending' | 'verified' | 'rejected'
 
 export interface RegistrationDocumentRow {
   id: string
@@ -158,6 +162,9 @@ export interface RegistrationDocumentRow {
   original_name: string
   mime_type: string
   file_size: number
+  review_status: RegistrationDocumentReviewStatus
+  reviewed_at: string | null
+  reviewer_notes: string | null
   uploaded_at: string
 }
 

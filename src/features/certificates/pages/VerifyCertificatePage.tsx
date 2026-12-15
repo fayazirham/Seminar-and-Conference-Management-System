@@ -9,6 +9,7 @@ interface VerificationResult {
   issued_at: string
   participant_name: string
   event_title: string
+  category_name: string | null
 }
 
 type VerificationState = 'loading' | 'valid' | 'invalid' | 'error'
@@ -104,6 +105,12 @@ export function VerifyCertificatePage() {
                 <dt className="text-xs font-medium text-slate-500">{t('certificate.verify.event')}</dt>
                 <dd className="mt-1 font-semibold text-slate-900">{certificate.event_title}</dd>
               </div>
+              {certificate.category_name && (
+                <div>
+                  <dt className="text-xs font-medium text-slate-500">{t('certificate.verify.category')}</dt>
+                  <dd className="mt-1 font-semibold text-slate-900">{certificate.category_name}</dd>
+                </div>
+              )}
             </dl>
           </>
         ) : (

@@ -9,6 +9,7 @@ interface ETicketModalProps {
   eventTitle: string
   eventDate: string
   eventLocation: string
+  registrationCategory?: string | null
 }
 
 export function ETicketModal({
@@ -20,6 +21,7 @@ export function ETicketModal({
   eventTitle,
   eventDate,
   eventLocation,
+  registrationCategory,
 }: ETicketModalProps) {
   const ticketCode = `TKT-${registrationId.slice(0, 8).toUpperCase()}`
 
@@ -65,6 +67,14 @@ export function ETicketModal({
                   <span className="font-bold text-blue-700">{ticketCode}</span>
                 </div>
               </div>
+              {registrationCategory && (
+                <div>
+                  <span className="block font-mono text-[10px] uppercase text-slate-400">
+                    Kategori Pendaftaran
+                  </span>
+                  <span className="font-semibold text-slate-800">{registrationCategory}</span>
+                </div>
+              )}
               <div>
                 <span className="block font-mono text-[10px] uppercase text-slate-400">
                   Kegiatan Akademik

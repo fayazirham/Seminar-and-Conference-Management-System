@@ -184,6 +184,7 @@ export const id = {
   'certificate.verify.issuedAt': 'Tanggal diterbitkan',
   'certificate.verify.participant': 'Nama peserta',
   'certificate.verify.event': 'Nama kegiatan',
+  'certificate.verify.category': 'Kategori pendaftaran',
   'certificate.verify.invalidTitle': 'Sertifikat tidak ditemukan',
   'certificate.verify.invalidDescription': 'Kode verifikasi tidak cocok dengan sertifikat yang tercatat.',
   'certificate.verify.errorTitle': 'Verifikasi tidak tersedia',

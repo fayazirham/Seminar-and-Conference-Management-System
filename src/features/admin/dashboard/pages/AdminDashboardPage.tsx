@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../../../lib/supabase/client'
+import { getMissingRequiredDocuments } from '../../utils/registration-status'
 
 interface EventChartItem {
   id: string
@@ -15,6 +16,7 @@ interface PendingRegItem {
   id: string
   participant_id: string
   payment_status: string
+  registration_category_id?: string | null
   registration_price?: number | null
   profiles?: { full_name: string } | null
   events?: { id: string; title: string; registration_fee: number } | null
@@ -52,7 +54,7 @@ export function AdminDashboardPage() {
       supabase.from('speaker').select('id', { count: 'exact', head: true }),
       supabase
         .from('registration')
-        .select('id, event_id, participant_id, status, payment_status, profiles:participant_id(full_name), events:event_id(id, title, registration_fee)')
+        .select('id, event_id, participant_id, status, payment_status, registration_category_id, registration_price, profiles:participant_id(full_name), events:event_id(id, title, registration_fee)')
         .order('registered_at', { ascending: false }),
       supabase
         .from('event_reviews')
@@ -110,6 +112,18 @@ export function AdminDashboardPage() {
 
   async function handleQuickAction(item: PendingRegItem, decision: 'accepted' | 'rejected') {
     if (!supabase) return
+
+    if (decision === 'accepted') {
+      const missing = await getMissingRequiredDocuments({
+        id: item.id,
+        registration_category_id: item.registration_category_id ?? null,
+      })
+      if (missing.length > 0) {
+        window.alert(`Dokumen wajib belum lengkap: ${missing.join(', ')}.`)
+        return
+      }
+    }
+
     await supabase
       .from('registration')
       .update({

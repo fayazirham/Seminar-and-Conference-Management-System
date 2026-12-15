@@ -3,6 +3,7 @@ import type {
   CertificateRow,
   PaperRow,
   PaymentStatus,
+  RegistrationDocumentRow,
   RegistrationStatus,
 } from '../../shared/types/db'
 
@@ -59,8 +60,15 @@ export interface ParticipantRegistrationRow {
   registration_category?: {
     id: string
     name: string
-    registration_requirements?: Array<{ requirement_type: string; is_required: boolean }>
+    registration_requirements?: Array<{
+      id: string
+      label: string
+      requirement_type: string
+      is_required: boolean
+      is_active: boolean
+    }>
   } | null
+  registration_documents?: RegistrationDocumentRow[] | null
   registered_at: string
   events?: {
     id: string

@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, FileText, Receipt, Search } from 'lucide-react'
+import { Download, ExternalLink, FileText, Receipt, Search } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
-import type { RegistrationRow } from '../../types'
+import type { RegistrationDocumentRow, RegistrationRow } from '../../types'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { AdminModal } from '../../../../shared/components/AdminModal'
+import {
+  buildFreeAcceptUpdate,
+  buildPaymentVerificationUpdate,
+  buildStatusUpdate,
+  getMissingRequiredDocuments,
+  getMissingRequiredDocumentsMap,
+  getRegistrationStatusLabel,
+} from '../../utils/registration-status'
 
 interface RegistrationEventOption {
   id: string
@@ -33,6 +41,8 @@ export function AdminRegistrationsPage() {
   const pageSize = 8
 
   const [inspectReg, setInspectReg] = useState<RegistrationRow | null>(null)
+  const [inspectMissingDocs, setInspectMissingDocs] = useState<string[]>([])
+  const [documentBusyId, setDocumentBusyId] = useState<string | null>(null)
   const [draftStatus, setDraftStatus] = useState<Record<string, RegistrationRow['status']>>({})
   const [savingId, setSavingId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -49,7 +59,8 @@ export function AdminRegistrationsPage() {
           profiles:participant_id(id, full_name, student_or_employee_number, email, phone, institution),
           events:event_id(id, title, starts_at, location, registration_fee, categories(name, slug)),
           papers(*),
-          certificates(*)
+          certificates(*),
+          registration_documents(*)
         `)
         .order('registered_at', { ascending: false }),
       supabase
@@ -130,19 +141,22 @@ export function AdminRegistrationsPage() {
     setActionError(null)
     setActionNotice(null)
 
+    const missingMap = await getMissingRequiredDocumentsMap(pendingRows)
+    const eligibleRows = pendingRows.filter((row) => !missingMap.has(row.id))
+    const skippedForDocuments = pendingRows.length - eligibleRows.length
+    if (eligibleRows.length === 0) {
+      setActionError('Semua peserta pending masih memiliki dokumen wajib yang belum diunggah.')
+      setBulkProcessing(false)
+      return
+    }
+
     const participantByRegistrationId = new Map(
-      pendingRows.map((row) => [row.id, row.participant_id])
+      eligibleRows.map((row) => [row.id, row.participant_id])
     )
     const registrationIds = [...participantByRegistrationId.keys()]
-    const verifiedAt = new Date().toISOString()
     const { data: updatedRows, error } = await supabase
       .from('registration')
-      .update({
-        status: 'accepted',
-        payment_status: 'verified',
-        payment_verified_at: verifiedAt,
-        attended_at: null,
-      })
+      .update(buildFreeAcceptUpdate())
       .in('id', registrationIds)
       .eq('status', 'pending')
       .select('id')
@@ -165,7 +179,18 @@ export function AdminRegistrationsPage() {
 
     setDraftStatus({})
     setActionNotice(
-      `${updatedIds.length} peserta diterima.${pendingRows.length - updatedIds.length > 0 ? ` ${pendingRows.length - updatedIds.length} pendaftaran tidak lagi pending dan dilewati.` : ''}${notificationError ? ' Status berhasil diubah, tetapi notifikasi gagal dikirim.' : ''}`
+      [
+        `${updatedIds.length} peserta diterima.`,
+        skippedForDocuments > 0
+          ? `${skippedForDocuments} peserta dilewati karena dokumen wajib belum lengkap.`
+          : '',
+        updatedIds.length < eligibleRows.length
+          ? `${eligibleRows.length - updatedIds.length} pendaftaran tidak lagi pending dan dilewati.`
+          : '',
+        notificationError ? 'Status berhasil diubah, tetapi notifikasi gagal dikirim.' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
     )
     await loadRegistrations()
     setBulkProcessing(false)
@@ -175,13 +200,20 @@ export function AdminRegistrationsPage() {
     if (!supabase) return
     setActionError(null)
     setActionNotice(null)
-    setSavingId(reg.id)
 
-    const attended_at = nextStatus === 'attended' ? new Date().toISOString() : null
+    if (nextStatus === 'accepted') {
+      const missing = await getMissingRequiredDocuments(reg)
+      if (missing.length > 0) {
+        setActionError(`Dokumen wajib belum lengkap: ${missing.join(', ')}.`)
+        return
+      }
+    }
+
+    setSavingId(reg.id)
 
     const { error } = await supabase
       .from('registration')
-      .update({ status: nextStatus, attended_at })
+      .update(buildStatusUpdate(nextStatus))
       .eq('id', reg.id)
 
     if (error) {
@@ -190,17 +222,11 @@ export function AdminRegistrationsPage() {
       return
     }
 
-    // Kirim notifikasi otomatis ke peserta (Bonus-G)
-    const labelMap: Record<RegistrationRow['status'], string> = {
-      pending: 'Menunggu Verifikasi',
-      accepted: 'Diterima (E-Ticket Aktif)',
-      rejected: 'Ditolak',
-      attended: 'Hadir (Sertifikat Siap Diproses)',
-    }
+    const statusLabel = getRegistrationStatusLabel(nextStatus)
     await supabase.from('notifications').insert({
       user_id: reg.participant_id,
-      title: `Status Pendaftaran: ${labelMap[nextStatus]}`,
-      message: `Pendaftaran Anda pada kegiatan "${reg.events?.title || ''}" kini berstatus ${labelMap[nextStatus]}.`,
+      title: `Status Pendaftaran: ${statusLabel}`,
+      message: `Pendaftaran Anda pada kegiatan "${reg.events?.title || ''}" kini berstatus ${statusLabel}.`,
     })
 
     setDraftStatus((prev) => {
@@ -209,7 +235,7 @@ export function AdminRegistrationsPage() {
       return next
     })
     setActionNotice(
-      `Status ${reg.profiles?.full_name || 'peserta'} diubah menjadi ${labelMap[nextStatus]}.`
+      `Status ${reg.profiles?.full_name || 'peserta'} diubah menjadi ${statusLabel}.`
     )
     await loadRegistrations()
     setSavingId(null)
@@ -217,13 +243,18 @@ export function AdminRegistrationsPage() {
 
   async function verifyPayment(reg: RegistrationRow, nextPayStatus: 'verified' | 'rejected') {
     if (!supabase) return
+
+    if (nextPayStatus === 'verified' && reg.status === 'pending') {
+      const missing = await getMissingRequiredDocuments(reg)
+      if (missing.length > 0) {
+        setActionError(`Dokumen wajib belum lengkap: ${missing.join(', ')}.`)
+        return
+      }
+    }
+
     const { error } = await supabase
       .from('registration')
-      .update({
-        payment_status: nextPayStatus,
-        payment_verified_at: nextPayStatus === 'verified' ? new Date().toISOString() : null,
-        status: nextPayStatus === 'verified' && reg.status === 'pending' ? 'accepted' : reg.status,
-      })
+      .update(buildPaymentVerificationUpdate(nextPayStatus, reg.status))
       .eq('id', reg.id)
 
     if (error) {
@@ -242,6 +273,94 @@ export function AdminRegistrationsPage() {
 
     setInspectReg(null)
     loadRegistrations()
+  }
+
+  async function openInspect(reg: RegistrationRow) {
+    setInspectReg(reg)
+    setInspectMissingDocs(await getMissingRequiredDocuments(reg))
+  }
+
+  async function openDocumentFile(path: string) {
+    if (!supabase) return
+    const { data, error } = await supabase.storage
+      .from('registration-documents')
+      .createSignedUrl(path, 60)
+    if (error || !data) {
+      setActionError(`Gagal membuka dokumen: ${error?.message || 'URL tidak tersedia.'}`)
+      return
+    }
+    window.open(data.signedUrl, '_blank', 'noopener')
+  }
+
+  function patchInspectDocument(
+    documentId: string,
+    patch: Partial<RegistrationDocumentRow>
+  ) {
+    setInspectReg((prev) =>
+      prev
+        ? {
+            ...prev,
+            registration_documents: (prev.registration_documents || []).map((document) =>
+              document.id === documentId ? { ...document, ...patch } : document
+            ),
+          }
+        : prev
+    )
+  }
+
+  async function reviewDocument(
+    document: RegistrationDocumentRow,
+    decision: RegistrationDocumentRow['review_status']
+  ) {
+    if (!supabase) return
+    const notes = window.prompt('Catatan reviewer (opsional):') || ''
+    setDocumentBusyId(document.id)
+    const { error } = await supabase
+      .from('registration_documents')
+      .update({
+        review_status: decision,
+        reviewer_notes: notes.trim() || null,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq('id', document.id)
+    setDocumentBusyId(null)
+    if (error) {
+      setActionError(`Gagal memperbarui dokumen: ${error.message}`)
+      return
+    }
+    patchInspectDocument(document.id, {
+      review_status: decision,
+      reviewer_notes: notes.trim() || null,
+      reviewed_at: new Date().toISOString(),
+    })
+  }
+
+  async function reviewPaper(
+    reg: RegistrationRow,
+    decision: 'under_review' | 'accepted' | 'rejected'
+  ) {
+    if (!supabase || !reg.papers) return
+    const notes = window.prompt('Catatan reviewer makalah (opsional):') || ''
+    const { error } = await supabase
+      .from('papers')
+      .update({ review_status: decision, reviewer_notes: notes.trim() || null })
+      .eq('id', reg.papers.id)
+    if (error) {
+      setActionError(`Gagal memperbarui makalah: ${error.message}`)
+      return
+    }
+    setInspectReg((prev) =>
+      prev && prev.papers
+        ? {
+            ...prev,
+            papers: {
+              ...prev.papers,
+              review_status: decision,
+              reviewer_notes: notes.trim() || null,
+            },
+          }
+        : prev
+    )
   }
 
   // Ekspor data peserta ke format Excel (.xls HTML table agar terbaca rapi di MS Excel) [Bonus-M]
@@ -478,7 +597,7 @@ export function AdminRegistrationsPage() {
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setInspectReg(reg)}
+                          onClick={() => openInspect(reg)}
                           className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-[#f7f8f6] px-2 py-1 text-[10px] font-semibold text-[#263a30]"
                         >
                           <Receipt className="h-3 w-3" /> Bayar: {reg.payment_status}
@@ -486,7 +605,7 @@ export function AdminRegistrationsPage() {
                         {reg.papers && (
                           <button
                             type="button"
-                            onClick={() => setInspectReg(reg)}
+                            onClick={() => openInspect(reg)}
                             className="inline-flex items-center gap-1 border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128]"
                           >
                             <FileText className="h-3 w-3" /> Makalah PDF
@@ -551,6 +670,11 @@ export function AdminRegistrationsPage() {
       >
         {inspectReg && (
           <div className="space-y-4 text-xs">
+            {inspectMissingDocs.length > 0 && (
+              <div className="border border-[#efd4cf] bg-[#fff8f6] p-3 text-[#9b453a]">
+                <strong>Dokumen wajib belum lengkap:</strong> {inspectMissingDocs.join(', ')}
+              </div>
+            )}
             <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
               <strong className="block text-[#182321]">1. Status Pembayaran</strong>
               <p className="mt-1 text-[#647068]">
@@ -605,6 +729,82 @@ export function AdminRegistrationsPage() {
                 >
                   Unduh / Baca PDF Makalah →
                 </a>
+                <p className="mt-2 text-[11px] text-[#78827c]">
+                  Status review: <strong className="uppercase">{inspectReg.papers.review_status}</strong>
+                  {inspectReg.papers.reviewer_notes ? ` — ${inspectReg.papers.reviewer_notes}` : ''}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => reviewPaper(inspectReg, 'under_review')}
+                    className="border border-[#dfe5dc] bg-white px-3 py-1.5 font-medium text-[#263a30]"
+                  >
+                    Tandai Direview
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => reviewPaper(inspectReg, 'accepted')}
+                    className="bg-[#263a30] px-3 py-1.5 font-medium text-white"
+                  >
+                    Terima Makalah
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => reviewPaper(inspectReg, 'rejected')}
+                    className="border border-[#efd4cf] bg-[#fff8f6] px-3 py-1.5 font-medium text-[#9b453a]"
+                  >
+                    Tolak Makalah
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {inspectReg.registration_documents && inspectReg.registration_documents.length > 0 && (
+              <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
+                <strong className="block text-[#182321]">3. Dokumen Pendaftaran</strong>
+                <ul className="mt-2 space-y-3">
+                  {inspectReg.registration_documents.map((document) => (
+                    <li key={document.id} className="border-b border-[#edf0eb] pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="font-semibold text-[#182321]">{document.label_snapshot}</span>
+                          <span className="ml-2 text-[10px] uppercase text-[#78827c]">
+                            {document.review_status}
+                          </span>
+                          <p className="text-[10px] text-[#78827c]">
+                            {document.original_name} · {(document.file_size / 1024).toFixed(0)} KB
+                            {document.reviewer_notes ? ` — ${document.reviewer_notes}` : ''}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openDocumentFile(document.file_path)}
+                          className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-white px-2 py-1 text-[10px] font-semibold text-[#263a30]"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Buka dokumen
+                        </button>
+                      </div>
+                      <div className="mt-1.5 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={documentBusyId === document.id}
+                          onClick={() => reviewDocument(document, 'verified')}
+                          className="border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128] disabled:opacity-50"
+                        >
+                          Verifikasi
+                        </button>
+                        <button
+                          type="button"
+                          disabled={documentBusyId === document.id}
+                          onClick={() => reviewDocument(document, 'rejected')}
+                          className="border border-[#efd4cf] bg-[#fff8f6] px-2 py-1 text-[10px] font-semibold text-[#9b453a] disabled:opacity-50"
+                        >
+                          Tolak
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>

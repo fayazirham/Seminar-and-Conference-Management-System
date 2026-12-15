@@ -13,6 +13,7 @@ export type {
   ProfileRow,
   RegistrationRow,
   RegistrationDocumentRow,
+  RegistrationDocumentReviewStatus,
   RegistrationRequirementRow,
   RegistrationRequirementType,
   RegistrationStatus,

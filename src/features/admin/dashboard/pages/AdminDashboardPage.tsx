@@ -68,11 +68,11 @@ export function AdminDashboardPage() {
       PendingRegItem & { event_id: string; status: string }
     >) || []
 
-    const activeRegs = regs.filter((r) => r.status !== 'rejected')
+    const activeRegs = regs.filter((r) => r.status !== 'rejected' && r.status !== 'cancelled')
     const acceptedRegs = regs.filter((r) => r.status === 'accepted' || r.status === 'attended')
     const pendingRegs = regs.filter((r) => r.status === 'pending')
     const verifiedRevenue = regs
-      .filter((r) => r.payment_status === 'verified')
+      .filter((r) => r.payment_status === 'verified' && r.status !== 'cancelled')
       .reduce(
         (sum, r) => sum + Number(r.registration_price ?? r.events?.registration_fee ?? 0),
         0
@@ -90,7 +90,9 @@ export function AdminDashboardPage() {
 
     setChartRows(
       events.slice(0, 6).map((ev) => {
-        const evRegs = regs.filter((r) => r.event_id === ev.id && r.status !== 'rejected')
+        const evRegs = regs.filter(
+          (r) => r.event_id === ev.id && r.status !== 'rejected' && r.status !== 'cancelled'
+        )
         return {
           id: ev.id,
           title: ev.title,

@@ -1,7 +1,7 @@
 export type UserRole = 'admin' | 'participant'
 
 export type EventStatus = 'draft' | 'published' | 'cancelled' | 'completed'
-export type RegistrationStatus = 'pending' | 'accepted' | 'rejected' | 'attended'
+export type RegistrationStatus = 'pending' | 'accepted' | 'rejected' | 'attended' | 'cancelled'
 export type PaperReviewStatus = 'submitted' | 'under_review' | 'accepted' | 'rejected'
 export type PaymentStatus = 'pending' | 'verified' | 'rejected'
 export type RegistrationRequirementType = 'student_card' | 'paper' | 'custom'
@@ -94,6 +94,7 @@ export interface RegistrationRow {
   status: RegistrationStatus
   registered_at: string
   attended_at: string | null
+  cancelled_at: string | null
   payment_status: PaymentStatus
   payment_proof_url: string | null
   payment_verified_at: string | null

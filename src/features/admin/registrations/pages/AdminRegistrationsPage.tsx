@@ -128,6 +128,10 @@ export function AdminRegistrationsPage() {
 
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize)
   const pendingRows = eventRows.filter((row) => row.status === 'pending')
+  const cancelledCount = eventRows.filter((row) => row.status === 'cancelled').length
+  const activeEventRows = eventRows.filter(
+    (row) => row.status !== 'cancelled' && row.status !== 'rejected'
+  )
 
   async function acceptAllPendingForFreeEvent() {
     if (!supabase || !selectedEvent || hasPaidActiveCategory || pendingRows.length === 0) return
@@ -243,6 +247,10 @@ export function AdminRegistrationsPage() {
 
   async function verifyPayment(reg: RegistrationRow, nextPayStatus: 'verified' | 'rejected') {
     if (!supabase) return
+    if (reg.status === 'cancelled') {
+      setActionError('Pendaftaran sudah dibatalkan; status tidak dapat diubah.')
+      return
+    }
 
     if (nextPayStatus === 'verified' && reg.status === 'pending') {
       const missing = await getMissingRequiredDocuments(reg)
@@ -467,8 +475,9 @@ export function AdminRegistrationsPage() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
-              <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Total: {eventRows.length}</span>
+              <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Aktif: {activeEventRows.length}</span>
               <span className="border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-800">Pending: {pendingRows.length}</span>
+              <span className="border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-slate-600">Dibatalkan: {cancelledCount}</span>
               {!hasPaidActiveCategory && (
                 <button
                   type="button"
@@ -545,6 +554,7 @@ export function AdminRegistrationsPage() {
           <option value="accepted">Diterima (Accepted)</option>
           <option value="attended">Hadir (Attended)</option>
           <option value="rejected">Ditolak (Rejected)</option>
+          <option value="cancelled">Dibatalkan (Cancelled)</option>
         </select>
       </div>
 
@@ -614,40 +624,52 @@ export function AdminRegistrationsPage() {
                       </div>
                     </td>
                     <td className="p-3.5">
-                      <select
-                        value={draft ?? reg.status}
-                        onChange={(e) =>
-                          setDraftStatus((prev) => ({
-                            ...prev,
-                            [reg.id]: e.target.value as RegistrationRow['status'],
-                          }))
-                        }
-                        className={`border px-2 py-1 text-[11px] font-semibold ${
-                          isDirty
-                            ? 'border-amber-400 bg-amber-50 text-amber-900'
-                            : 'border-[#dfe5dc] bg-white text-[#263a30]'
-                        }`}
-                      >
-                        <option value="pending">Menunggu Verifikasi</option>
-                        <option value="accepted">Diterima</option>
-                        <option value="attended">Hadir (Selesai)</option>
-                        <option value="rejected">Ditolak</option>
-                      </select>
-                      {isDirty && (
-                        <span className="mt-1 block text-[10px] font-semibold text-amber-700">
-                          Belum disimpan
+                      {reg.status === 'cancelled' ? (
+                        <span className="border border-slate-300 bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
+                          Dibatalkan
                         </span>
+                      ) : (
+                        <>
+                          <select
+                            value={draft ?? reg.status}
+                            onChange={(e) =>
+                              setDraftStatus((prev) => ({
+                                ...prev,
+                                [reg.id]: e.target.value as RegistrationRow['status'],
+                              }))
+                            }
+                            className={`border px-2 py-1 text-[11px] font-semibold ${
+                              isDirty
+                                ? 'border-amber-400 bg-amber-50 text-amber-900'
+                                : 'border-[#dfe5dc] bg-white text-[#263a30]'
+                            }`}
+                          >
+                            <option value="pending">Menunggu Verifikasi</option>
+                            <option value="accepted">Diterima</option>
+                            <option value="attended">Hadir (Selesai)</option>
+                            <option value="rejected">Ditolak</option>
+                          </select>
+                          {isDirty && (
+                            <span className="mt-1 block text-[10px] font-semibold text-amber-700">
+                              Belum disimpan
+                            </span>
+                          )}
+                        </>
                       )}
                     </td>
                     <td className="p-3.5 text-right">
-                      <button
-                        type="button"
-                        disabled={!isDirty || isSaving}
-                        onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
-                        className="border border-[#263a30] bg-[#263a30] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:border-[#dfe5dc] disabled:bg-[#f2f5ef] disabled:text-[#a3aba5]"
-                      >
-                        {isSaving ? 'Menyimpan...' : 'Terapkan'}
-                      </button>
+                      {reg.status === 'cancelled' ? (
+                        <span className="text-[10px] text-[#89928c]">Read-only</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!isDirty || isSaving}
+                          onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
+                          className="border border-[#263a30] bg-[#263a30] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:border-[#dfe5dc] disabled:bg-[#f2f5ef] disabled:text-[#a3aba5]"
+                        >
+                          {isSaving ? 'Menyimpan...' : 'Terapkan'}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 )

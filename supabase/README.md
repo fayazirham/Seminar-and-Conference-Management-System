@@ -18,6 +18,7 @@ Database schema migrations are stored in `migrations/`.
    - `010_register_for_category.sql` — RPC transactional untuk validasi event/kategori, duplikasi, kuota total/kategori, pembayaran, NIM/NIP, paper, dan dokumen.
    - `011_batch1_alignment.sql` — trigger kategori default `Peserta Umum` untuk event baru (plus backfill), RPC agregat `event_registration_counts()`, dan policy insert makalah yang mendukung kategori pendaftaran berbasis requirement.
    - `012_document_review_and_requirements.sql` — `is_active` dan unique index requirement, status review dokumen, sinkronisasi flag kartu mahasiswa, RPC pendaftaran berbasis requirement aktif, serta kategori pada `verify_certificate`.
+   - `013_registration_cancellation.sql` — status `cancelled`, `cancelled_at`, unique index pendaftaran aktif, RPC `cancel_registration`, kuota mengabaikan baris batal, dan cooldown daftar ulang 1 jam.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:

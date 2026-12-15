@@ -12,6 +12,7 @@ interface EventCatalogCardProps {
   remainingQuota: number | null
   isFull: boolean
   isRegistered: boolean
+  cooldownLabel?: string | null
   onOpenDetail: () => void
   onOpenRegister: () => void
 }
@@ -118,6 +119,7 @@ export function EventCatalogCard({
   remainingQuota,
   isFull,
   isRegistered,
+  cooldownLabel,
   onOpenDetail,
   onOpenRegister,
 }: EventCatalogCardProps) {
@@ -238,6 +240,10 @@ export function EventCatalogCard({
             {isRegistered ? (
               <span className="flex-1 rounded-full bg-emerald-100 py-1.5 text-[11px] font-bold text-emerald-900">
                 ✓ Terdaftar
+              </span>
+            ) : cooldownLabel ? (
+              <span className="flex-1 rounded-full bg-slate-100 py-1.5 text-[11px] font-semibold text-slate-500">
+                {cooldownLabel}
               </span>
             ) : (
               <button

@@ -11,6 +11,7 @@ export function getRegistrationStatusLabel(status: RegistrationRow['status']) {
     accepted: 'Diterima (E-Ticket Aktif)',
     rejected: 'Ditolak',
     attended: 'Hadir (Sertifikat Siap Diproses)',
+    cancelled: 'Dibatalkan',
   }
   return labels[status]
 }

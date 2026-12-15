@@ -37,6 +37,7 @@ export function ParticipantEventsPage() {
   >({})
   const [registrationCountList, setRegistrationCountList] = useState<EventRegistrationCount[]>([])
   const [myRegMap, setMyRegMap] = useState<Record<string, { id: string; status: string }>>({})
+  const [myCancelMap, setMyCancelMap] = useState<Record<string, string>>({})
 
   // Multi-filter [Bonus-B]
   const [searchTitle, setSearchTitle] = useState('')
@@ -76,7 +77,7 @@ export function ParticipantEventsPage() {
         .from('schedule')
         .select('*, speaker:speaker_id(id, full_name)')
         .order('starts_at', { ascending: true }),
-      supabase.from('registration').select('id, event_id, participant_id, status'),
+      supabase.from('registration').select('id, event_id, participant_id, status, cancelled_at'),
       supabase.rpc('event_registration_counts'),
     ])
 
@@ -103,16 +104,38 @@ export function ParticipantEventsPage() {
         event_id: string
         participant_id: string
         status: string
+        cancelled_at: string | null
       }>) || []
 
     const mineMap: Record<string, { id: string; status: string }> = {}
+    const cancelMap: Record<string, string> = {}
     for (const r of allRegs) {
-      if (profile?.id && r.participant_id === profile.id) {
-        mineMap[r.event_id] = { id: r.id, status: r.status }
+      if (!profile?.id || r.participant_id !== profile.id) continue
+      if (r.status === 'cancelled') {
+        if (r.cancelled_at) {
+          const current = cancelMap[r.event_id]
+          if (!current || new Date(r.cancelled_at) > new Date(current)) {
+            cancelMap[r.event_id] = r.cancelled_at
+          }
+        }
+        continue
       }
+      if (r.status === 'rejected') continue
+      mineMap[r.event_id] = { id: r.id, status: r.status }
     }
     setMyRegMap(mineMap)
+    setMyCancelMap(cancelMap)
   }, [profile?.id])
+
+  const COOLDOWN_MS = 60 * 60 * 1000
+
+  function getCooldownLabel(eventId: string) {
+    const cancelledAt = myCancelMap[eventId]
+    if (!cancelledAt) return null
+    const remainingMs = new Date(cancelledAt).getTime() + COOLDOWN_MS - Date.now()
+    if (remainingMs <= 0) return null
+    return `Tersedia dalam ${Math.ceil(remainingMs / 60000)} mnt`
+  }
 
   function getEventCategoryStats(eventId: string) {
     const eventCategories = registrationCategoryMap[eventId] || []
@@ -524,6 +547,7 @@ export function ParticipantEventsPage() {
                 remainingQuota={remaining}
                 isFull={isFull}
                 isRegistered={Boolean(myRegMap[ev.id])}
+                cooldownLabel={getCooldownLabel(ev.id)}
                 onOpenDetail={() => setDetailEvent(ev)}
                 onOpenRegister={() => openRegisterForm(ev)}
               />
@@ -555,6 +579,13 @@ export function ParticipantEventsPage() {
       >
         {detailEvent && (
           <div className="space-y-5 text-xs">
+            {detailEvent.image_url && (
+              <img
+                src={detailEvent.image_url}
+                alt={detailEvent.title}
+                className="h-52 w-full rounded-xl border border-slate-200 object-cover sm:h-64"
+              />
+            )}
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] sm:grid-cols-3">
               <div>
                 <span className="block text-slate-500">Tanggal Pelaksanaan:</span>
@@ -651,6 +682,7 @@ export function ParticipantEventsPage() {
               {!myRegMap[detailEvent.id] && (
                 <button
                   type="button"
+                  disabled={Boolean(getCooldownLabel(detailEvent.id))}
                   onClick={() => {
                     const target = detailEvent
                     setDetailEvent(null)
@@ -658,7 +690,7 @@ export function ParticipantEventsPage() {
                   }}
                   className="rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white hover:bg-blue-800"
                 >
-                  Lanjut Pendaftaran Online →
+                  {getCooldownLabel(detailEvent.id) || 'Lanjut Pendaftaran Online →'}
                 </button>
               )}
             </div>

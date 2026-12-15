@@ -77,6 +77,31 @@ export function ParticipantRegistrationsPage() {
     loadMyRegistrations()
   }
 
+  async function handleCancelRegistration(reg: ParticipantRegistrationRow) {
+    if (!supabase) return
+    const confirmed = window.confirm(
+      `Batalkan pendaftaran pada "${reg.events?.title || 'kegiatan ini'}"? Pendaftaran tidak dapat dikembalikan.`
+    )
+    if (!confirmed) return
+
+    const { error } = await supabase.rpc('cancel_registration', {
+      p_registration_id: reg.id,
+    })
+    if (error) {
+      setToastMsg(`Gagal membatalkan pendaftaran: ${error.message}`)
+      return
+    }
+
+    await supabase.from('notifications').insert({
+      user_id: reg.participant_id,
+      title: 'Pendaftaran Dibatalkan',
+      message: `Pendaftaran Anda pada kegiatan "${reg.events?.title || ''}" telah dibatalkan. Anda dapat mendaftar ulang setelah 1 jam.`,
+    })
+
+    setToastMsg('Pendaftaran berhasil dibatalkan. Anda dapat mendaftar ulang setelah 1 jam.')
+    loadMyRegistrations()
+  }
+
   async function openDocumentFile(path: string) {
     if (!supabase) return
     const { data, error } = await supabase.storage
@@ -196,16 +221,22 @@ export function ParticipantRegistrationsPage() {
                   !documents.some((document) => document.requirement_id === requirement.id)
               )
               const canEditDocuments = reg.status === 'pending'
-              const statusLabel = isApproved
-                ? 'Diterima'
-                : reg.status === 'rejected'
-                  ? 'Ditolak'
-                  : 'Menunggu Verifikasi'
-              const badgeCls = isApproved
-                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                : reg.status === 'rejected'
-                  ? 'bg-rose-50 text-rose-800 border-rose-300'
-                  : 'bg-amber-50 text-amber-800 border-amber-300'
+              const statusLabel =
+                reg.status === 'cancelled'
+                  ? 'Dibatalkan'
+                  : isApproved
+                    ? 'Diterima'
+                    : reg.status === 'rejected'
+                      ? 'Ditolak'
+                      : 'Menunggu Verifikasi'
+              const badgeCls =
+                reg.status === 'cancelled'
+                  ? 'bg-slate-100 text-slate-600 border-slate-300'
+                  : isApproved
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    : reg.status === 'rejected'
+                      ? 'bg-rose-50 text-rose-800 border-rose-300'
+                      : 'bg-amber-50 text-amber-800 border-amber-300'
 
               return (
                 <div
@@ -240,18 +271,35 @@ export function ParticipantRegistrationsPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {isApproved ? (
-                        <button
-                          type="button"
-                          onClick={() => setTicketTarget(reg)}
-                          className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
-                        >
-                          🎫 Cetak Kartu Peserta / E-Ticket
-                        </button>
-                      ) : (
-                        <span className="rounded-lg bg-amber-100/70 px-3 py-1.5 font-mono text-[11px] text-amber-900">
-                          Menunggu Validasi Panitia
+                      {reg.status === 'cancelled' ? (
+                        <span className="rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-[11px] text-slate-600">
+                          Pendaftaran dibatalkan
                         </span>
+                      ) : (
+                        <>
+                          {isApproved ? (
+                            <button
+                              type="button"
+                              onClick={() => setTicketTarget(reg)}
+                              className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
+                            >
+                              🎫 Cetak Kartu Peserta / E-Ticket
+                            </button>
+                          ) : (
+                            <span className="rounded-lg bg-amber-100/70 px-3 py-1.5 font-mono text-[11px] text-amber-900">
+                              Menunggu Validasi Panitia
+                            </span>
+                          )}
+                          {(reg.status === 'pending' || reg.status === 'accepted') && (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelRegistration(reg)}
+                              className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800 transition hover:bg-rose-100"
+                            >
+                              Batalkan Pendaftaran
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
@@ -282,7 +330,7 @@ export function ParticipantRegistrationsPage() {
                         )}
                       </div>
 
-                      {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) > 0 && !isApproved && (
+                      {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) > 0 && !isApproved && reg.status !== 'cancelled' && (
                         <label className="cursor-pointer rounded-md border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-50">
                           Ganti Bukti Bayar
                           <input
@@ -319,7 +367,7 @@ export function ParticipantRegistrationsPage() {
                         )}
                       </div>
 
-                      {isPaperRegistration && (
+                      {isPaperRegistration && reg.status !== 'cancelled' && (
                         <label className="cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100">
                           Revisi PDF
                           <input

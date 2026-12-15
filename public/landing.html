@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio — Seminar &amp; Conference Management System</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Instrument Serif -->
+  <!-- Google Fonts: Plus Jakarta Sans, JetBrains Mono & Instrument Serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,9 +21,38 @@
       overflow-x: hidden;
     }
 
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
     .font-serif-italic {
       font-family: 'Instrument Serif', serif;
       font-style: italic;
+    }
+
+    /* =========================================================
+       SECTION 1: SPACE HERO ANIMATIONS
+       ========================================================= */
+    .space-hero-bg {
+      background: radial-gradient(ellipse at 50% 42%, #0A1638 0%, #050B21 55%, #020510 100%);
+    }
+
+    @keyframes logoEntrance {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes gentleHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .animate-logo-in {
+      animation: logoEntrance 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-gentle-hover {
+      animation: gentleHover 5.5s ease-in-out infinite;
     }
 
     /* =========================================================
@@ -35,12 +64,8 @@
     }
 
     @keyframes marqueeHorizontal {
-      0% {
-        transform: translate3d(0%, 0, 0);
-      }
-      100% {
-        transform: translate3d(-50%, 0, 0);
-      }
+      0% { transform: translate3d(0%, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
 
     .animate-horizontal-marquee {
@@ -63,14 +88,8 @@
     }
 
     @keyframes modalPopIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.92) translateY(12px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .animate-modal-pop {
@@ -86,12 +105,8 @@
     }
 
     @keyframes marqueeVerticalDown {
-      0% {
-        transform: translate3d(0, -50%, 0);
-      }
-      100% {
-        transform: translate3d(0, 0%, 0);
-      }
+      0% { transform: translate3d(0, -50%, 0); }
+      100% { transform: translate3d(0, 0%, 0); }
     }
 
     .animate-vertical-down {
@@ -140,43 +155,40 @@
 <body class="antialiased selection:bg-[#14532D] selection:text-white">
 
   <!-- =====================================================================
-       STICKY PILL NAVBAR
+       FIXED PILL NAVBAR (ADAPTIF: DARK SPACE DI HERO -> LIGHT GLASS SAAT SCROLL)
        ===================================================================== -->
-  <header class="sticky top-4 z-40 px-4 sm:px-6 lg:px-10">
-    <nav class="max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-white/95 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_30px_rgba(13,43,34,0.06)] border border-slate-200/80">
+  <header class="fixed top-4 inset-x-0 z-40 px-4 sm:px-8 transition-all duration-300">
+    <nav id="main-navbar" class="max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-2.5 border border-sky-400/20 shadow-[0_10px_30px_rgba(0,0,0,0.65)] transition-all duration-300">
       
       <!-- Logo & Brand -->
       <a href="#hero" class="flex items-center gap-3 shrink-0 group">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D2B22] text-[#A2D2B1] shadow-xs transition-transform duration-200 group-hover:scale-105">
-          <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 6H23V10H10V13H20V17H10V23H5V6Z" fill="currentColor"/>
-            <circle cx="21" cy="20" r="2.5" fill="#14532D"/>
-          </svg>
+        <div id="nav-logo-box" class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 font-mono-code text-sm font-extrabold text-white ring-1 ring-sky-300/40 transition-all duration-300 group-hover:scale-105">
+          F
         </div>
         <div class="leading-tight">
-          <span class="block font-extrabold text-base sm:text-lg text-[#0D2B22] tracking-tight">Folio</span>
-          <span class="block text-[10px] font-bold uppercase tracking-widest text-[#14532D]">ACADEMIC HUB</span>
+          <span id="nav-brand-title" class="block font-extrabold text-base text-white tracking-tight transition-colors duration-300">Folio</span>
+          <span id="nav-brand-sub" class="block font-mono-code text-[9px] font-bold uppercase tracking-widest text-sky-400 transition-colors duration-300">ACADEMIC SPACE HUB</span>
         </div>
       </a>
 
       <!-- Navigation Links -->
-      <ul class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
-        <li><a href="#hero" data-i18n="navHome" class="hover:text-[#0D2B22] transition">Home</a></li>
-        <li><a href="#platform" data-i18n="navPlatform" class="hover:text-[#0D2B22] transition">Platform</a></li>
-        <li><a href="#fitur" data-i18n="navFitur" class="hover:text-[#0D2B22] transition">Fitur</a></li>
-        <li><a href="#pembina" data-i18n="navPembina" class="hover:text-[#0D2B22] transition">Pembina</a></li>
-        <li><a href="#testimoni" data-i18n="navTestimoni" class="hover:text-[#0D2B22] transition">Testimoni</a></li>
+      <ul id="nav-links-list" class="hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-300 transition-colors duration-300">
+        <li><a href="#hero" data-i18n="navHome" class="nav-item-link text-white hover:text-sky-300 transition">Home</a></li>
+        <li><a href="#platform" data-i18n="navPlatform" class="nav-item-link hover:text-sky-300 transition">Platform</a></li>
+        <li><a href="#fitur" data-i18n="navFitur" class="nav-item-link hover:text-sky-300 transition">Fitur</a></li>
+        <li><a href="#pembina" data-i18n="navPembina" class="nav-item-link hover:text-sky-300 transition">Pembina</a></li>
+        <li><a href="#testimoni" data-i18n="navTestimoni" class="nav-item-link hover:text-sky-300 transition">Testimoni</a></li>
       </ul>
 
       <!-- Right Controls: Language Switcher + Auth Links -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- ID / EN Language Switcher -->
-        <div class="inline-flex items-center rounded-full bg-slate-100 p-1 border border-slate-200/80" role="group" aria-label="Language Switcher">
+        <div id="lang-switcher-box" class="inline-flex items-center rounded-full bg-slate-900/90 p-1 border border-sky-400/25 transition-colors duration-300" role="group" aria-label="Language Switcher">
           <button
             type="button"
             id="lang-btn-id"
             onclick="setLanguage('id')"
-            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer"
           >
             ID
           </button>
@@ -184,24 +196,26 @@
             type="button"
             id="lang-btn-en"
             onclick="setLanguage('en')"
-            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer"
           >
             EN
           </button>
         </div>
 
         <a
+          id="nav-signin-btn"
           href="/login"
           data-i18n="navSignIn"
-          class="px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-[#0D2B22] hover:bg-slate-100 transition"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 hover:bg-white/10 transition"
         >
           Sign In
         </a>
 
         <a
+          id="nav-signup-btn"
           href="/signup"
           data-i18n="navRegister"
-          class="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#14532D] hover:bg-[#0D2B22] text-white shadow-sm transition"
+          class="px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 transition"
         >
           Daftar
         </a>
@@ -210,116 +224,117 @@
   </header>
 
   <!-- =====================================================================
-       SECTION 1: HERO SPLIT-SCREEN SHOWCASE (#hero)
+       SECTION 1: SPACE HERO SHOWCASE (#hero) — FULL 100VH VIEWPORT
        ===================================================================== -->
-  <section id="hero" class="pt-6 pb-16 lg:pt-8 lg:pb-24">
-    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-      
-      <div class="rounded-[2rem] overflow-hidden shadow-xl shadow-emerald-950/10 border border-[#0D2B22]/10 grid grid-cols-1 lg:grid-cols-12 bg-[#A2D2B1]">
+  <section id="hero" class="relative w-full h-screen min-h-[620px] space-hero-bg text-white overflow-hidden select-none">
+
+    <!-- LAYER 0 (z-0): BINTANG KERLAP-KERLIP MENGORBIT KE KANAN + FALLING STARS -->
+    <canvas id="twinkling-stars-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Pendar Nebula Halus di Tengah -->
+    <div class="pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[340px] rounded-full bg-blue-600/15 blur-[130px] z-0"></div>
+
+    <!-- LAYER 0.5 (z-[5]): ROKET KECIL MENGORBIT PLANET DI BACKGROUND -->
+    <canvas id="orbit-rocket-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]"></canvas>
+
+    <!-- LAYER 3 (z-30): KICKER BADGE ATAS -->
+    <div class="absolute top-[13vh] left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/75 border border-sky-400/25 text-sky-200 font-mono-code text-[10px] sm:text-xs font-bold tracking-widest uppercase backdrop-blur-md">
+        <span class="h-1.5 w-1.5 rounded-full bg-sky-400 animate-ping"></span>
+        <span data-i18n="heroKickerBadge">SEMINAR &amp; CONFERENCE MANAGEMENT SYSTEM</span>
+      </div>
+    </div>
+
+    <!-- LAYER 3 (z-30): TEKS KECIL RATA KIRI & KANAN (SEJAJAR DI TENGAH LOGO) -->
+    <div class="absolute inset-x-0 top-[48vh] -translate-y-1/2 z-30 pointer-events-none px-6 sm:px-10 lg:px-14">
+      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
         
-        <!-- Left Half (50% / 6 Cols): Editorial Speaker Photo + Monogram Badge -->
-        <div class="lg:col-span-6 relative min-h-[380px] sm:min-h-[460px] lg:min-h-[580px] overflow-hidden bg-[#0D2B22]">
-          <img
-            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85"
-            alt="Pembicara Forum Akademik Folio"
-            onerror="this.src='https://placehold.co/800x700/0D2B22/A2D2B1?text=Folio+Academic+Forum'"
-            class="w-full h-full object-cover object-center"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0D2B22]/75 via-[#0D2B22]/15 to-transparent"></div>
-
-          <!-- Top-Left Geometric Monogram Badge -->
-          <div class="absolute top-6 left-6 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-[#0D2B22]/85 backdrop-blur-md border border-white/15 text-white shadow-lg">
-            <svg class="w-5 h-5 text-[#A2D2B1]" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 6H23V10H10V13H20V17H10V23H5V6Z" fill="currentColor"/>
-              <circle cx="21" cy="20" r="2.5" fill="#ffffff"/>
-            </svg>
-            <span class="text-xs font-extrabold tracking-wider uppercase">FOLIO • FST</span>
+        <!-- Teks Kiri: Rata Kiri -->
+        <div class="hidden lg:block max-w-[265px] text-left">
+          <div data-i18n="heroLeftEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
+            ✦ MISI EKSPLORASI
           </div>
-
-          <!-- Bottom-Left Live Symposium Pill -->
-          <div class="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md text-[#0D2B22] text-xs font-extrabold shadow-md">
-              <span class="h-2.5 w-2.5 rounded-full bg-[#14532D] animate-pulse"></span>
-              <span data-i18n="heroLiveBadge">Live Symposium &amp; Conference 2026</span>
-            </div>
-          </div>
+          <h1 data-i18n="heroLeftTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
+            Raih Ilmu Setinggi Angkasa!
+          </h1>
+          <p data-i18n="heroLeftDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
+            Melampaui batas ruang kelas melalui forum ilmiah, seminar nasional, dan pertukaran gagasan tanpa batas.
+          </p>
         </div>
 
-        <!-- Right Half (50% / 6 Cols): Sage-Mint Content Panel -->
-        <div class="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/25 blur-3xl pointer-events-none"></div>
+        <!-- Spacer Tengah untuk Logo -->
+        <div class="hidden lg:block flex-1"></div>
 
-          <div class="relative z-10">
-            <!-- Organization Pill -->
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 backdrop-blur-xs border border-[#0D2B22]/10 text-[#0D2B22] text-xs font-extrabold tracking-wide mb-6">
-              <span>Folio — Forum &amp; Lecture Information Organizer</span>
-            </div>
-
-            <!-- H1 Headline -->
-            <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#0D2B22] tracking-tight leading-[1.1] mb-5">
-              Ruang Temu Gagasan <span class="font-serif-italic font-normal text-[44px] sm:text-[54px] lg:text-[58px]">dan</span> Pengembangan Riset
-            </h1>
-
-            <!-- Tagline Subtext -->
-            <div class="flex items-start gap-3 mb-8 max-w-xl">
-              <span class="mt-1.5 h-2.5 w-2.5 rounded-full bg-[#14532D] shrink-0"></span>
-              <p data-i18n="heroSubtitle" class="text-base sm:text-lg text-[#0D2B22]/90 leading-relaxed font-medium">
-                Kembangkan Gagasan Kritis menjadi Solusi Nyata melalui Forum Akademik, Webinar, dan Pertemuan Ilmiah Terpercaya.
-              </p>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap items-center gap-3.5 mb-10">
-              <a
-                href="/signup"
-                class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#14532D] hover:bg-[#0D2B22] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/20 transition-all duration-200 hover:-translate-y-0.5"
-              >
-                <span data-i18n="heroCtaPrimary">Mulai Sekarang</span>
-                <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
-              </a>
-
-              <a
-                href="#fitur"
-                data-i18n="heroCtaSecondary"
-                class="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-white/85 hover:bg-white text-[#0D2B22] font-bold text-sm sm:text-base border border-[#0D2B22]/15 transition-all duration-200 hover:-translate-y-0.5"
-              >
-                Eksplorasi Fitur Sistem
-              </a>
-            </div>
+        <!-- Teks Kanan: Rata Kanan -->
+        <div class="hidden lg:block max-w-[265px] text-right">
+          <div data-i18n="heroRightEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
+            ORBIT PENGETAHUAN ✦
           </div>
-
-          <!-- Live Stat Counters -->
-          <div class="relative z-10 pt-6 border-t border-[#0D2B22]/15 grid grid-cols-2 gap-6 max-w-md">
-            <div class="flex items-start gap-3">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-[#14532D] shrink-0 shadow-xs">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-[#0D2B22] leading-none">127</div>
-                <div data-i18n="statForums" class="text-xs font-bold text-[#0D2B22]/75 mt-1">Total Forum Dibuat</div>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3 border-l border-[#0D2B22]/15 pl-6">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/80 text-[#14532D] shrink-0 shadow-xs">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-[#0D2B22] leading-none">12.7k</div>
-                <div data-i18n="statParticipants" class="text-xs font-bold text-[#0D2B22]/75 mt-1">Total Peserta Terdaftar</div>
-              </div>
-            </div>
-          </div>
-
+          <h2 data-i18n="heroRightTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
+            Satu Cakrawala Riset
+          </h2>
+          <p data-i18n="heroRightDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
+            Menghubungkan peneliti, akademisi, dan mahasiswa dalam ekosistem konferensi terpadu yang menginspirasi.
+          </p>
         </div>
 
       </div>
-
     </div>
+
+    <!-- LAYER 1 (z-10): LOGO FOLIO BESAR -->
+    <div id="logo-fixed-wrapper" class="absolute left-1/2 bottom-[calc(18vh+10px)] sm:bottom-[calc(17vh+14px)] lg:bottom-[calc(16vh+16px)] -translate-x-1/2 z-10 pointer-events-none w-[76vw] max-w-[350px] sm:max-w-[510px] lg:max-w-[620px]">
+      <div class="animate-logo-in">
+        <div class="animate-gentle-hover">
+          <svg viewBox="0 0 860 510" class="w-full h-auto drop-shadow-[0_14px_38px_rgba(56,189,248,0.28)]" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Folio">
+            <defs>
+              <linearGradient id="folioLogoGrad" x1="120" y1="20" x2="760" y2="490" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="68%" stop-color="#F0F9FF" />
+                <stop offset="100%" stop-color="#BAE6FD" />
+              </linearGradient>
+            </defs>
+
+            <!-- Huruf F Besar -->
+            <path d="M135 28 H835 V62 C835 81 820 96 801 96 H202 V190 H528 V244 H202 V432 C202 456 183 475 159 475 H24 V442 C24 423 39 408 58 408 H118 V76 C118 49 140 28 167 28 Z" fill="url(#folioLogoGrad)" />
+
+            <!-- Huruf O Pertama -->
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M332 252 C382 252 414 300 414 364 C414 428 382 476 332 476 C282 476 250 428 250 364 C250 300 282 252 332 252 Z M332 280 C298 280 278 316 278 364 C278 412 298 448 332 448 C366 448 386 412 386 364 C386 316 366 280 332 280 Z" fill="url(#folioLogoGrad)" />
+
+            <!-- Huruf L -->
+            <path d="M442 254 H478 V396 H550 V456 H442 V254 Z" fill="url(#folioLogoGrad)" />
+
+            <!-- Huruf i berbentuk Pensil -->
+            <rect x="574" y="138" width="66" height="32" rx="3" fill="url(#folioLogoGrad)" />
+            <rect x="574" y="184" width="66" height="190" fill="url(#folioLogoGrad)" />
+            <polygon points="574,378 640,378 607,430" fill="#7DD3FC" />
+
+            <!-- Bar Horizontal di Atas O Kedua -->
+            <rect x="684" y="182" width="150" height="54" rx="3" fill="url(#folioLogoGrad)" />
+
+            <!-- Huruf O Kedua (Paling Kanan) -->
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M760 268 C810 268 842 316 842 382 C842 448 810 496 760 496 C710 496 678 448 678 382 C678 316 710 268 760 268 Z M760 296 C726 296 706 332 706 382 C706 432 726 468 760 468 C794 468 814 432 814 382 C814 332 794 296 760 296 Z" fill="url(#folioLogoGrad)" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYER 2 (z-20): PLANET HORIZON -->
+    <div class="absolute left-1/2 top-[70vh] sm:top-[69vh] lg:top-[68vh] -translate-x-1/2 z-20 pointer-events-none w-[980px] sm:w-[1400px] lg:w-[1720px] h-[980px] sm:h-[1400px] lg:h-[1720px]">
+      <div class="absolute inset-0 rounded-full bg-sky-400/25 blur-3xl scale-[1.03]"></div>
+      <canvas id="textured-planet-canvas" class="w-full h-full rounded-full block"></canvas>
+    </div>
+
+    <!-- LAYER 3 (z-30): CTA BUTTON DI ATAS PERMUKAAN PLANET MENUJU SECTION BERIKUTNYA -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30">
+      <a
+        href="#platform"
+        class="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold border border-sky-300/35 backdrop-blur-md shadow-[0_8px_28px_rgba(2,6,23,0.8)] transition-all duration-200 hover:-translate-y-0.5"
+      >
+        <span data-i18n="heroCtaScroll">Raih Ilmu Setinggi Angkasa</span>
+        <span class="text-sky-300 transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
+      </a>
+    </div>
+
   </section>
 
   <!-- =====================================================================
@@ -407,7 +422,7 @@
             </p>
           </div>
 
-          <!-- LAPISAN 6 BUBBLE BERPUTAR (Ukuran Besar + Tegak Lurus 0deg + Kedalaman 3D) -->
+          <!-- LAPISAN 6 BUBBLE BERPUTAR -->
           <div id="orbit-bubbles-layer" class="absolute inset-0 pointer-events-none">
             <!-- Dirender & dianimasikan via requestAnimationFrame -->
           </div>
@@ -497,7 +512,7 @@
           </div>
         </div>
 
-        <!-- Sisi Kanan (lg:col-span-5): Kolom Vertikal Foto Bergerak Turun di Semua Layar -->
+        <!-- Sisi Kanan (lg:col-span-5): Kolom Vertikal Foto Bergerak Turun -->
         <div class="relative z-10 lg:col-span-5 flex flex-col items-center">
           
           <div class="w-full max-w-sm flex justify-end mb-3">
@@ -757,6 +772,535 @@
 
   <script>
     /* =====================================================================
+       0. ADAPTIVE NAVBAR ON SCROLL (SPACE THEME DI HERO -> LIGHT DI SECTION 2+)
+       ===================================================================== */
+    let isScrolledPastHero = false;
+
+    function updateNavbarAppearance() {
+      const heroEl = document.getElementById("hero");
+      const navbar = document.getElementById("main-navbar");
+      const logoBox = document.getElementById("nav-logo-box");
+      const brandTitle = document.getElementById("nav-brand-title");
+      const brandSub = document.getElementById("nav-brand-sub");
+      const linksList = document.getElementById("nav-links-list");
+      const langBox = document.getElementById("lang-switcher-box");
+      const signInBtn = document.getElementById("nav-signin-btn");
+      const signUpBtn = document.getElementById("nav-signup-btn");
+
+      if (!heroEl || !navbar) return;
+
+      const threshold = heroEl.offsetHeight * 0.72;
+      const past = window.scrollY > threshold;
+      isScrolledPastHero = past;
+
+      if (past) {
+        navbar.className = "max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-white/95 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_30px_rgba(13,43,34,0.08)] border border-slate-200/80 transition-all duration-300";
+        logoBox.className = "flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D2B22] font-mono-code text-sm font-extrabold text-[#A2D2B1] shadow-xs transition-all duration-300 group-hover:scale-105";
+        brandTitle.className = "block font-extrabold text-base text-[#0D2B22] tracking-tight transition-colors duration-300";
+        brandSub.className = "block font-mono-code text-[9px] font-bold uppercase tracking-widest text-[#14532D] transition-colors duration-300";
+        linksList.className = "hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-600 transition-colors duration-300";
+        linksList.querySelectorAll(".nav-item-link").forEach((a) => {
+          a.className = "nav-item-link hover:text-[#0D2B22] transition";
+        });
+        langBox.className = "inline-flex items-center rounded-full bg-slate-100 p-1 border border-slate-200/80 transition-colors duration-300";
+        signInBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold text-[#0D2B22] hover:bg-slate-100 transition";
+        signUpBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-[#14532D] hover:bg-[#0D2B22] text-white shadow-sm transition";
+      } else {
+        navbar.className = "max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-2.5 border border-sky-400/20 shadow-[0_10px_30px_rgba(0,0,0,0.65)] transition-all duration-300";
+        logoBox.className = "flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 font-mono-code text-sm font-extrabold text-white ring-1 ring-sky-300/40 transition-all duration-300 group-hover:scale-105";
+        brandTitle.className = "block font-extrabold text-base text-white tracking-tight transition-colors duration-300";
+        brandSub.className = "block font-mono-code text-[9px] font-bold uppercase tracking-widest text-sky-400 transition-colors duration-300";
+        linksList.className = "hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-300 transition-colors duration-300";
+        linksList.querySelectorAll(".nav-item-link").forEach((a, idx) => {
+          a.className = idx === 0
+            ? "nav-item-link text-white hover:text-sky-300 transition"
+            : "nav-item-link hover:text-sky-300 transition";
+        });
+        langBox.className = "inline-flex items-center rounded-full bg-slate-900/90 p-1 border border-sky-400/25 transition-colors duration-300";
+        signInBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 hover:bg-white/10 transition";
+        signUpBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 transition";
+      }
+
+      updateLangButtonsStyle();
+    }
+
+    window.addEventListener("scroll", updateNavbarAppearance, { passive: true });
+
+    /* =====================================================================
+       0.5 SPACE HERO ANIMATIONS (ORBITING STARS, METEORS, ROCKET & PLANET)
+       ===================================================================== */
+    function initOrbitingStarsAndMeteors() {
+      const canvas = document.getElementById("twinkling-stars-canvas");
+      const heroEl = document.getElementById("hero");
+      if (!canvas || !heroEl) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let orbitCx = 0;
+      let orbitCy = 0;
+      let stars = [];
+      let fallingStars = [];
+      let nextMeteorAt = 1600;
+
+      function populateStars() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = heroEl.offsetWidth || window.innerWidth;
+        height = heroEl.offsetHeight || window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const planetDomW = width < 640 ? 980 : width < 1024 ? 1400 : 1720;
+        const planetTopY = (width < 640 ? 0.70 : width < 1024 ? 0.69 : 0.68) * height;
+        const visualRadius = planetDomW * 0.468;
+        orbitCx = width * 0.5;
+        orbitCy = planetTopY + visualRadius;
+
+        const minR = visualRadius * 0.96;
+        const maxR = Math.hypot(width * 0.65, orbitCy) + 80;
+        const starCount = 240;
+        stars = [];
+
+        for (let i = 0; i < starCount; i++) {
+          const t = i / starCount;
+          const orbitR = minR + Math.pow(Math.random(), 0.92) * (maxR - minR);
+          const angle = t * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+          const size = Math.random() * 1.15 + 0.35;
+
+          stars.push({
+            orbitR,
+            angle,
+            angularSpeed: (0.00014 + (size * 0.00016)),
+            r: size,
+            baseAlpha: Math.random() * 0.5 + 0.25,
+            twinkleSpeed: Math.random() * 2.4 + 0.9,
+            phase: Math.random() * Math.PI * 2,
+            tint: Math.random() > 0.72 ? "186, 230, 253" : "255, 255, 255"
+          });
+        }
+      }
+
+      function spawnFallingStar() {
+        const startX = Math.random() * width * 0.85;
+        const startY = Math.random() * height * 0.36;
+        const angle = (Math.PI / 7) + Math.random() * (Math.PI / 8);
+        const speed = 7.5 + Math.random() * 4.5;
+
+        fallingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 42 + Math.random() * 38,
+          life: 0,
+          maxLife: 38 + Math.random() * 22
+        });
+      }
+
+      populateStars();
+      window.addEventListener("resize", populateStars);
+
+      function drawSky(timeMs) {
+        ctx.clearRect(0, 0, width, height);
+        const t = timeMs * 0.001;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.angle += s.angularSpeed;
+
+          const x = orbitCx + s.orbitR * Math.cos(s.angle);
+          const y = orbitCy + s.orbitR * Math.sin(s.angle);
+
+          if (x < -12 || x > width + 12 || y < -12 || y > height * 0.82) continue;
+
+          const twinkle = Math.sin(t * s.twinkleSpeed + s.phase);
+          const alpha = Math.max(0.08, Math.min(0.95, s.baseAlpha + twinkle * 0.4));
+
+          ctx.beginPath();
+          ctx.arc(x, y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+
+          if (twinkle > 0.86 && s.r > 0.95) {
+            ctx.strokeStyle = `rgba(${s.tint}, ${(alpha * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.65;
+            ctx.beginPath();
+            ctx.moveTo(x - s.r * 2.5, y);
+            ctx.lineTo(x + s.r * 2.5, y);
+            ctx.moveTo(x, y - s.r * 2.5);
+            ctx.lineTo(x, y + s.r * 2.5);
+            ctx.stroke();
+          }
+        }
+
+        if (timeMs >= nextMeteorAt) {
+          spawnFallingStar();
+          nextMeteorAt = timeMs + 2800 + Math.random() * 2700;
+        }
+
+        for (let i = fallingStars.length - 1; i >= 0; i--) {
+          const m = fallingStars[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life++;
+
+          const progress = m.life / m.maxLife;
+          const opacity = Math.sin(progress * Math.PI) * 0.85;
+
+          const norm = Math.hypot(m.vx, m.vy);
+          const tailX = m.x - (m.vx / norm) * m.len;
+          const tailY = m.y - (m.vy / norm) * m.len;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${opacity.toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(186, 230, 253, ${(opacity * 0.55).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.25;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 1.3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
+          ctx.fill();
+
+          if (m.life >= m.maxLife) {
+            fallingStars.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(drawSky);
+      }
+
+      requestAnimationFrame(drawSky);
+    }
+
+    function initOrbitingRocket() {
+      const canvas = document.getElementById("orbit-rocket-canvas");
+      const heroEl = document.getElementById("hero");
+      if (!canvas || !heroEl) return;
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+
+      function resizeOrbitCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = heroEl.offsetWidth || window.innerWidth;
+        height = heroEl.offsetHeight || window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeOrbitCanvas();
+      window.addEventListener("resize", resizeOrbitCanvas);
+
+      let angle = Math.PI + 0.35;
+      const trail = [];
+      const maxTrail = 28;
+
+      function renderOrbit(timeMs) {
+        ctx.clearRect(0, 0, width, height);
+
+        const planetDomW = width < 640 ? 980 : width < 1024 ? 1400 : 1720;
+        const planetTopY = (width < 640 ? 0.70 : width < 1024 ? 0.69 : 0.68) * height;
+        const visualRadius = planetDomW * 0.468;
+        const orbitCx = width * 0.5;
+        const orbitCy = planetTopY + visualRadius;
+
+        const rx = Math.min(width * 0.46, visualRadius * 1.16);
+        const ry = visualRadius * 1.13;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(orbitCx, orbitCy, rx, ry, 0, Math.PI * 1.06, Math.PI * 1.94);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 6]);
+        ctx.stroke();
+        ctx.restore();
+
+        angle += 0.0022;
+        if (angle > Math.PI * 2.02) {
+          angle = Math.PI * 0.98;
+          trail.length = 0;
+        }
+
+        const x = orbitCx + rx * Math.cos(angle);
+        const y = orbitCy + ry * Math.sin(angle);
+
+        const dx = -rx * Math.sin(angle);
+        const dy = ry * Math.cos(angle);
+        const heading = Math.atan2(dy, dx);
+
+        if (y < height + 30) {
+          trail.push({ x, y });
+          if (trail.length > maxTrail) trail.shift();
+        }
+
+        for (let i = 0; i < trail.length; i++) {
+          const ratio = i / trail.length;
+          const pt = trail[i];
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 0.5 + ratio * 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(125, 211, 252, ${(ratio * 0.34).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        const flicker = 0.85 + Math.sin(timeMs * 0.03) * 0.25;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(heading);
+
+        const aura = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
+        aura.addColorStop(0, "rgba(186, 230, 253, 0.45)");
+        aura.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-7, -2.2);
+        ctx.lineTo(-15 * flicker, 0);
+        ctx.lineTo(-7, 2.2);
+        ctx.closePath();
+        ctx.fillStyle = "#38BDF8";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-7, -1.2);
+        ctx.lineTo(-11 * flicker, 0);
+        ctx.lineTo(-7, 1.2);
+        ctx.closePath();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+
+        ctx.fillStyle = "#0284C7";
+        ctx.beginPath();
+        ctx.moveTo(-4, -3);
+        ctx.lineTo(-8, -6.5);
+        ctx.lineTo(-1, -3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-4, 3);
+        ctx.lineTo(-8, 6.5);
+        ctx.lineTo(-1, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.quadraticCurveTo(4, -3.6, -7, -3);
+        ctx.lineTo(-7, 3);
+        ctx.quadraticCurveTo(4, 3.6, 10, 0);
+        ctx.closePath();
+        ctx.fillStyle = "#F0F9FF";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.quadraticCurveTo(7.5, -2.1, 5.2, -2.3);
+        ctx.lineTo(5.2, 2.3);
+        ctx.quadraticCurveTo(7.5, 2.1, 10, 0);
+        ctx.closePath();
+        ctx.fillStyle = "#38BDF8";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(1.2, 0, 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0F172A";
+        ctx.fill();
+
+        ctx.restore();
+
+        requestAnimationFrame(renderOrbit);
+      }
+
+      requestAnimationFrame(renderOrbit);
+    }
+
+    function initTexturedPlanet() {
+      const canvas = document.getElementById("textured-planet-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const size = 1000;
+      canvas.width = size;
+      canvas.height = size;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 468;
+
+      const texW = 1400;
+      const texH = 700;
+      const texCanvas = document.createElement("canvas");
+      texCanvas.width = texW;
+      texCanvas.height = texH;
+      const tCtx = texCanvas.getContext("2d");
+
+      const oceanGrad = tCtx.createLinearGradient(0, 0, 0, texH);
+      oceanGrad.addColorStop(0, "#0284C7");
+      oceanGrad.addColorStop(0.22, "#0369A1");
+      oceanGrad.addColorStop(0.5, "#1E3A8A");
+      oceanGrad.addColorStop(0.85, "#0F172A");
+      oceanGrad.addColorStop(1, "#020617");
+      tCtx.fillStyle = oceanGrad;
+      tCtx.fillRect(0, 0, texW, texH);
+
+      function drawWrapped(drawFn) {
+        [-texW, 0, texW].forEach((offsetX) => {
+          tCtx.save();
+          tCtx.translate(offsetX, 0);
+          drawFn(tCtx);
+          tCtx.restore();
+        });
+      }
+
+      const continents = [
+        { x: 160, y: 120, pts: [[0,0],[95,-28],[185,12],[210,75],[130,115],[45,95],[-25,45]], color: "#38BDF8", edge: "#BAE6FD" },
+        { x: 480, y: 95, pts: [[0,15],[120,-20],[230,25],[260,90],[175,135],[70,110],[-15,65]], color: "#0EA5E9", edge: "#E0F2FE" },
+        { x: 840, y: 135, pts: [[10,-15],[135,-35],[220,20],[195,95],[105,125],[20,85]], color: "#38BDF8", edge: "#BAE6FD" },
+        { x: 1160, y: 105, pts: [[0,0],[110,-25],[195,18],[180,88],[90,112],[-10,60]], color: "#0284C7", edge: "#7DD3FC" },
+        { x: 310, y: 235, pts: [[0,0],[150,-30],[275,20],[250,115],[140,145],[25,95]], color: "#2563EB", edge: "#93C5FD" },
+        { x: 690, y: 250, pts: [[10,-10],[140,-25],[245,35],[210,120],[95,130],[-15,75]], color: "#0EA5E9", edge: "#BAE6FD" },
+        { x: 1030, y: 225, pts: [[0,10],[160,-20],[260,30],[230,115],[115,135],[-20,80]], color: "#1D4ED8", edge: "#7DD3FC" }
+      ];
+
+      drawWrapped((c) => {
+        continents.forEach((land) => {
+          c.beginPath();
+          land.pts.forEach(([px, py], i) => {
+            if (i === 0) c.moveTo(land.x + px, land.y + py);
+            else c.lineTo(land.x + px, land.y + py);
+          });
+          c.closePath();
+          c.fillStyle = land.color;
+          c.globalAlpha = 0.55;
+          c.fill();
+
+          c.lineWidth = 3.5;
+          c.strokeStyle = land.edge;
+          c.globalAlpha = 0.48;
+          c.stroke();
+        });
+        c.globalAlpha = 1;
+      });
+
+      const craters = [
+        { x: 110, y: 85, r: 22 }, { x: 265, y: 155, r: 16 }, { x: 390, y: 78, r: 26 },
+        { x: 560, y: 165, r: 20 }, { x: 650, y: 92, r: 14 }, { x: 790, y: 185, r: 28 },
+        { x: 945, y: 110, r: 19 }, { x: 1090, y: 170, r: 24 }, { x: 1275, y: 88, r: 18 },
+        { x: 210, y: 245, r: 30 }, { x: 470, y: 270, r: 22 }, { x: 880, y: 265, r: 25 },
+        { x: 1210, y: 245, r: 27 }
+      ];
+
+      drawWrapped((c) => {
+        craters.forEach((cr) => {
+          c.beginPath();
+          c.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+          c.fillStyle = "rgba(7, 18, 46, 0.36)";
+          c.fill();
+
+          c.beginPath();
+          c.arc(cr.x + 2, cr.y + 2, cr.r, Math.PI * 0.9, Math.PI * 1.9);
+          c.strokeStyle = "rgba(224, 242, 254, 0.44)";
+          c.lineWidth = 2.2;
+          c.stroke();
+        });
+      });
+
+      drawWrapped((c) => {
+        c.lineCap = "round";
+        for (let i = 0; i < 65; i++) {
+          const wx = (i * 83) % texW;
+          const wy = 24 + ((i * 47) % 340);
+          const len = 70 + (i % 5) * 38;
+
+          c.strokeStyle = i % 2 === 0
+            ? "rgba(240, 249, 255, 0.42)"
+            : "rgba(125, 211, 252, 0.34)";
+          c.lineWidth = 2.5 + (i % 3) * 2.2;
+
+          c.beginPath();
+          c.moveTo(wx, wy);
+          c.bezierCurveTo(
+            wx + len * 0.32, wy - 14,
+            wx + len * 0.68, wy + 16,
+            wx + len, wy - 4
+          );
+          c.stroke();
+        }
+      });
+
+      let rotationPx = 0;
+
+      function renderPlanetFrame() {
+        ctx.clearRect(0, 0, size, size);
+
+        const outerCorona = ctx.createRadialGradient(cx, cy, radius * 0.95, cx, cy, radius * 1.07);
+        outerCorona.addColorStop(0, "rgba(186, 230, 253, 0.78)");
+        outerCorona.addColorStop(0.35, "rgba(56, 189, 248, 0.35)");
+        outerCorona.addColorStop(1, "rgba(2, 6, 23, 0)");
+        ctx.fillStyle = outerCorona;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.07, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+
+        rotationPx = (rotationPx + 0.22) % texW;
+        const scale = (radius * 2) / texH;
+        const scaledW = texW * scale;
+        const offsetX = cx - radius - rotationPx * scale;
+
+        ctx.drawImage(texCanvas, offsetX, cy - radius, scaledW, radius * 2);
+        ctx.drawImage(texCanvas, offsetX + scaledW, cy - radius, scaledW, radius * 2);
+
+        const sphereShading = ctx.createRadialGradient(
+          cx, cy - radius * 0.88, radius * 0.08,
+          cx, cy - radius * 0.25, radius * 1.12
+        );
+        sphereShading.addColorStop(0, "rgba(240, 249, 255, 0.48)");
+        sphereShading.addColorStop(0.32, "rgba(56, 189, 248, 0.14)");
+        sphereShading.addColorStop(0.68, "rgba(15, 23, 42, 0.42)");
+        sphereShading.addColorStop(1, "rgba(2, 6, 23, 0.94)");
+        ctx.fillStyle = sphereShading;
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+        const rimGlow = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius);
+        rimGlow.addColorStop(0, "rgba(186, 230, 253, 0)");
+        rimGlow.addColorStop(0.75, "rgba(56, 189, 248, 0.35)");
+        rimGlow.addColorStop(0.95, "rgba(224, 242, 254, 0.88)");
+        rimGlow.addColorStop(1, "#FFFFFF");
+        ctx.fillStyle = rimGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        requestAnimationFrame(renderPlanetFrame);
+      }
+
+      renderPlanetFrame();
+    }
+
+    /* =====================================================================
        1. DICTIONARY BILINGUAL (ID / EN)
        ===================================================================== */
     let currentLang = "id";
@@ -770,12 +1314,14 @@
         navTestimoni: "Testimoni",
         navSignIn: "Sign In",
         navRegister: "Daftar",
-        heroLiveBadge: "Live Symposium & Conference 2026",
-        heroSubtitle: "Kembangkan Gagasan Kritis menjadi Solusi Nyata melalui Forum Akademik, Webinar, dan Pertemuan Ilmiah Terpercaya.",
-        heroCtaPrimary: "Mulai Sekarang",
-        heroCtaSecondary: "Eksplorasi Fitur Sistem",
-        statForums: "Total Forum Dibuat",
-        statParticipants: "Total Peserta Terdaftar",
+        heroKickerBadge: "SEMINAR & CONFERENCE MANAGEMENT SYSTEM",
+        heroLeftEyebrow: "✦ MISI EKSPLORASI",
+        heroLeftTitle: "Raih Ilmu Setinggi Angkasa!",
+        heroLeftDesc: "Melampaui batas ruang kelas melalui forum ilmiah, seminar nasional, dan pertukaran gagasan tanpa batas.",
+        heroRightEyebrow: "ORBIT PENGETAHUAN ✦",
+        heroRightTitle: "Satu Cakrawala Riset",
+        heroRightDesc: "Menghubungkan peneliti, akademisi, dan mahasiswa dalam ekosistem konferensi terpadu yang menginspirasi.",
+        heroCtaScroll: "Raih Ilmu Setinggi Angkasa",
         platformBadge: "Ekosistem Akademik Terintegrasi",
         platformTitle: "ALL IN ONE FORUM PLATFORM",
         platformDesc: "Kelola pendaftaran peserta, jadwal acara, pengumpulan artikel ilmiah, hingga penerbitan sertifikat digital dalam satu platform akademik yang cepat, transparan, dan terintegrasi.",
@@ -813,12 +1359,14 @@
         navTestimoni: "Testimonials",
         navSignIn: "Sign In",
         navRegister: "Register",
-        heroLiveBadge: "Live Symposium & Conference 2026",
-        heroSubtitle: "Transform Critical Ideas into Real Solutions through Trusted Academic Forums, Webinars, and Scientific Conferences.",
-        heroCtaPrimary: "Get Started",
-        heroCtaSecondary: "Explore System Features",
-        statForums: "Total Forums Created",
-        statParticipants: "Total Registered Participants",
+        heroKickerBadge: "SEMINAR & CONFERENCE MANAGEMENT SYSTEM",
+        heroLeftEyebrow: "✦ EXPLORATION MISSION",
+        heroLeftTitle: "Reach Knowledge Beyond the Sky!",
+        heroLeftDesc: "Transcend classroom boundaries through scientific forums, national seminars, and limitless exchange of ideas.",
+        heroRightEyebrow: "ORBIT OF KNOWLEDGE ✦",
+        heroRightTitle: "One Horizon of Research",
+        heroRightDesc: "Connecting researchers, academics, and students in an inspiring, unified conference ecosystem.",
+        heroCtaScroll: "Reach Knowledge Beyond the Sky",
         platformBadge: "Integrated Academic Ecosystem",
         platformTitle: "ALL IN ONE FORUM PLATFORM",
         platformDesc: "Manage participant registration, event schedules, scientific paper submissions, and digital certificate issuance in one fast, transparent, and integrated academic platform.",
@@ -850,6 +1398,30 @@
       }
     };
 
+    function updateLangButtonsStyle() {
+      const btnId = document.getElementById("lang-btn-id");
+      const btnEn = document.getElementById("lang-btn-en");
+      if (!btnId || !btnEn) return;
+
+      if (isScrolledPastHero) {
+        if (currentLang === "id") {
+          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
+          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
+        } else {
+          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
+          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
+        }
+      } else {
+        if (currentLang === "id") {
+          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
+          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
+        } else {
+          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
+          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
+        }
+      }
+    }
+
     function setLanguage(lang) {
       currentLang = lang;
       try {
@@ -857,24 +1429,7 @@
       } catch (err) {}
       const dict = i18nStrings[lang];
 
-      const btnId = document.getElementById("lang-btn-id");
-      const btnEn = document.getElementById("lang-btn-en");
-      if (lang === "id") {
-        btnId.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
-        btnEn.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
-      } else {
-        btnEn.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
-        btnId.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
-      }
-
-      const heroTitleEl = document.getElementById("hero-title");
-      if (heroTitleEl) {
-        if (lang === "id") {
-          heroTitleEl.innerHTML = `Ruang Temu Gagasan <span class="font-serif-italic font-normal text-[44px] sm:text-[54px] lg:text-[58px]">dan</span> Pengembangan Riset`;
-        } else {
-          heroTitleEl.innerHTML = `Collaborative Hub <span class="font-serif-italic font-normal text-[44px] sm:text-[54px] lg:text-[58px]">for</span> Research &amp; Ideas`;
-        }
-      }
+      updateLangButtonsStyle();
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
@@ -1347,7 +1902,7 @@
     }
 
     /* =====================================================================
-       4. SECTION 4: VERTICAL DOWNWARD PHOTO MARQUEE (ALWAYS VERTICAL)
+       4. SECTION 4: VERTICAL DOWNWARD PHOTO MARQUEE
        ===================================================================== */
     const verticalMentorSessions = [
       {
@@ -1855,6 +2410,11 @@
           setLanguage(savedLanguage);
         }
       } catch (err) {}
+
+      initOrbitingStarsAndMeteors();
+      initOrbitingRocket();
+      initTexturedPlanet();
+      updateNavbarAppearance();
 
       initHorizontalMarquee();
       buildOrbitalBubbles();

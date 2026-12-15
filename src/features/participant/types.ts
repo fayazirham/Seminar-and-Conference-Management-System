@@ -6,6 +6,12 @@ import type {
   RegistrationStatus,
 } from '../../shared/types/db'
 
+export type {
+  EventRegistrationCategoryRow,
+  RegistrationDocumentRow,
+  RegistrationRequirementRow,
+} from '../../shared/types/db'
+
 export interface ParticipantEventRow {
   id: string
   title: string

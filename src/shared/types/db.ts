@@ -4,6 +4,7 @@ export type EventStatus = 'draft' | 'published' | 'cancelled' | 'completed'
 export type RegistrationStatus = 'pending' | 'accepted' | 'rejected' | 'attended'
 export type PaperReviewStatus = 'submitted' | 'under_review' | 'accepted' | 'rejected'
 export type PaymentStatus = 'pending' | 'verified' | 'rejected'
+export type RegistrationRequirementType = 'student_card' | 'paper' | 'custom'
 
 export interface ProfileRow {
   id: string
@@ -96,6 +97,10 @@ export interface RegistrationRow {
   payment_status: PaymentStatus
   payment_proof_url: string | null
   payment_verified_at: string | null
+  registration_category_id: string | null
+  registration_price: number | null
+  registration_category_name: string | null
+  student_or_employee_number_snapshot: string | null
   profiles?: {
     id: string
     full_name: string
@@ -115,6 +120,45 @@ export interface RegistrationRow {
   } | null
   papers?: PaperRow | null
   certificates?: CertificateRow | null
+}
+
+export interface EventRegistrationCategoryRow {
+  id: string
+  event_id: string
+  name: string
+  slug: string
+  description: string | null
+  price: number
+  capacity: number | null
+  requires_student_number: boolean
+  requires_student_card: boolean
+  is_active: boolean
+  sort_order: number
+  created_at: string
+}
+
+export interface RegistrationRequirementRow {
+  id: string
+  registration_category_id: string
+  label: string
+  requirement_type: RegistrationRequirementType
+  is_required: boolean
+  allowed_mime_types: string[]
+  max_file_size: number
+  sort_order: number
+  created_at: string
+}
+
+export interface RegistrationDocumentRow {
+  id: string
+  registration_id: string
+  requirement_id: string
+  label_snapshot: string
+  file_path: string
+  original_name: string
+  mime_type: string
+  file_size: number
+  uploaded_at: string
 }
 
 export interface EventReviewRow {

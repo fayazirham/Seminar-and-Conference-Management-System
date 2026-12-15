@@ -5,9 +5,20 @@ import type { RegistrationRow } from '../../types'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { AdminModal } from '../../../../shared/components/AdminModal'
 
+interface RegistrationEventOption {
+  id: string
+  title: string
+  starts_at: string
+  registration_fee: number
+  categories?: { name: string } | null
+}
+
 export function AdminRegistrationsPage() {
   const [rows, setRows] = useState<RegistrationRow[]>([])
+  const [events, setEvents] = useState<RegistrationEventOption[]>([])
+  const [selectedEventId, setSelectedEventId] = useState('')
   const [loading, setLoading] = useState(true)
+  const [bulkProcessing, setBulkProcessing] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [page, setPage] = useState(1)
@@ -22,18 +33,29 @@ export function AdminRegistrationsPage() {
   async function loadRegistrations() {
     if (!supabase) return
     setLoading(true)
-    const { data } = await supabase
-      .from('registration')
-      .select(`
-        *,
-        profiles:participant_id(id, full_name, student_or_employee_number, email, phone, institution),
-        events:event_id(id, title, starts_at, location, registration_fee, categories(name, slug)),
-        papers(*),
-        certificates(*)
-      `)
-      .order('registered_at', { ascending: false })
+    const [registrationResult, eventResult] = await Promise.all([
+      supabase
+        .from('registration')
+        .select(`
+          *,
+          profiles:participant_id(id, full_name, student_or_employee_number, email, phone, institution),
+          events:event_id(id, title, starts_at, location, registration_fee, categories(name, slug)),
+          papers(*),
+          certificates(*)
+        `)
+        .order('registered_at', { ascending: false }),
+      supabase
+        .from('events')
+        .select('id, title, starts_at, registration_fee, categories(name)')
+        .order('starts_at', { ascending: false }),
+    ])
 
-    setRows((data as RegistrationRow[]) || [])
+    if (registrationResult.error || eventResult.error) {
+      setActionError(`Gagal memuat data: ${registrationResult.error?.message || eventResult.error?.message}`)
+    } else {
+      setRows((registrationResult.data as RegistrationRow[]) || [])
+      setEvents((eventResult.data as unknown as RegistrationEventOption[]) || [])
+    }
     setLoading(false)
   }
 
@@ -41,8 +63,11 @@ export function AdminRegistrationsPage() {
     loadRegistrations()
   }, [])
 
+  const selectedEvent = events.find((event) => event.id === selectedEventId) || null
+  const eventRows = useMemo(() => rows.filter((row) => row.event_id === selectedEventId), [rows, selectedEventId])
+
   const filtered = useMemo(() => {
-    return rows.filter((r) => {
+    return eventRows.filter((r) => {
       const name = r.profiles?.full_name || ''
       const nim = r.profiles?.student_or_employee_number || ''
       const evTitle = r.events?.title || ''
@@ -53,9 +78,63 @@ export function AdminRegistrationsPage() {
       const matchStatus = statusFilter === 'all' || r.status === statusFilter
       return matchQuery && matchStatus
     })
-  }, [rows, search, statusFilter])
+  }, [eventRows, search, statusFilter])
 
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const pendingRows = eventRows.filter((row) => row.status === 'pending')
+
+  async function acceptAllPendingForFreeEvent() {
+    if (!supabase || !selectedEvent || Number(selectedEvent.registration_fee) !== 0 || pendingRows.length === 0) return
+
+    const confirmed = window.confirm(
+      `Terima ${pendingRows.length} peserta yang masih pending untuk event gratis "${selectedEvent.title}"?`
+    )
+    if (!confirmed) return
+
+    setBulkProcessing(true)
+    setActionError(null)
+    setActionNotice(null)
+
+    const participantByRegistrationId = new Map(
+      pendingRows.map((row) => [row.id, row.participant_id])
+    )
+    const registrationIds = [...participantByRegistrationId.keys()]
+    const verifiedAt = new Date().toISOString()
+    const { data: updatedRows, error } = await supabase
+      .from('registration')
+      .update({
+        status: 'accepted',
+        payment_status: 'verified',
+        payment_verified_at: verifiedAt,
+        attended_at: null,
+      })
+      .in('id', registrationIds)
+      .eq('status', 'pending')
+      .select('id')
+
+    if (error) {
+      setActionError(`Gagal menerima peserta: ${error.message}`)
+      setBulkProcessing(false)
+      return
+    }
+
+    const updatedIds = (updatedRows || []).map((row) => row.id)
+    const notifications = updatedIds.map((id) => ({
+      user_id: participantByRegistrationId.get(id)!,
+      title: 'Pendaftaran Diterima (Event Gratis)',
+      message: `Pendaftaran Anda pada kegiatan "${selectedEvent.title}" telah diterima.`,
+    }))
+    const { error: notificationError } = notifications.length
+      ? await supabase.from('notifications').insert(notifications)
+      : { error: null }
+
+    setDraftStatus({})
+    setActionNotice(
+      `${updatedIds.length} peserta diterima.${pendingRows.length - updatedIds.length > 0 ? ` ${pendingRows.length - updatedIds.length} pendaftaran tidak lagi pending dan dilewati.` : ''}${notificationError ? ' Status berhasil diubah, tetapi notifikasi gagal dikirim.' : ''}`
+    )
+    await loadRegistrations()
+    setBulkProcessing(false)
+  }
 
   async function updateRegistrationStatus(reg: RegistrationRow, nextStatus: RegistrationRow['status']) {
     if (!supabase) return
@@ -192,41 +271,62 @@ export function AdminRegistrationsPage() {
         <button
           type="button"
           onClick={handleExportExcel}
+          disabled={!selectedEvent}
           className="primary-button inline-flex cursor-pointer items-center gap-2"
         >
           <Download className="h-3.5 w-3.5 text-[#d9f36a]" /> Ekspor ke Excel (.xls)
         </button>
       </div>
 
-      {/* Pencarian & Filter Status */}
-      <div className="mt-7 grid grid-cols-1 gap-3 border border-[#e6eae3] bg-white p-4 sm:grid-cols-3">
-        <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#89928c]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
+      <div className="mt-7 border border-[#e6eae3] bg-white p-4">
+        <label className="grid max-w-2xl gap-2 text-xs font-semibold text-[#4b5850]">
+          Pilih event untuk melihat peserta
+          <select
+            value={selectedEventId}
+            onChange={(event) => {
+              setSelectedEventId(event.target.value)
               setPage(1)
+              setSearch('')
+              setStatusFilter('all')
+              setDraftStatus({})
+              setActionError(null)
+              setActionNotice(null)
             }}
-            placeholder="Cari nama peserta, NIM/NIP, atau judul kegiatan..."
-            className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none"
-          />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value)
-            setPage(1)
-          }}
-          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none"
-        >
-          <option value="all">Semua Status Pendaftaran</option>
-          <option value="pending">Menunggu Verifikasi (Pending)</option>
-          <option value="accepted">Diterima (Accepted)</option>
-          <option value="attended">Hadir (Attended)</option>
-          <option value="rejected">Ditolak (Rejected)</option>
-        </select>
+            className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2.5 text-sm outline-none"
+          >
+            <option value="">-- Pilih event --</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.title} · {event.categories?.name || 'Tanpa kategori'} · {Number(event.registration_fee) === 0 ? 'Gratis' : `Rp ${Number(event.registration_fee).toLocaleString('id-ID')}`}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {selectedEvent && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#edf0eb] pt-4">
+            <div>
+              <h2 className="text-sm font-bold text-[#182321]">{selectedEvent.title}</h2>
+              <p className="mt-1 text-[11px] text-[#78827c]">
+                {selectedEvent.categories?.name || 'Tanpa kategori'} · {new Date(selectedEvent.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} · {Number(selectedEvent.registration_fee) === 0 ? 'Gratis' : `Rp ${Number(selectedEvent.registration_fee).toLocaleString('id-ID')}`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Total: {eventRows.length}</span>
+              <span className="border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-800">Pending: {pendingRows.length}</span>
+              {Number(selectedEvent.registration_fee) === 0 && (
+                <button
+                  type="button"
+                  disabled={pendingRows.length === 0 || bulkProcessing || loading}
+                  onClick={acceptAllPendingForFreeEvent}
+                  className="bg-[#263a30] px-3 py-1.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {bulkProcessing ? 'Memproses...' : `Terima Semua Peserta Pending (${pendingRows.length})`}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {actionError && (
@@ -256,6 +356,42 @@ export function AdminRegistrationsPage() {
           </button>
         </div>
       )}
+
+      {!selectedEvent ? (
+        <div className="mt-5 border border-dashed border-[#cbd3c6] bg-white p-10 text-center text-sm text-[#78827c]">
+          Pilih event terlebih dahulu untuk melihat data peserta dan melakukan verifikasi.
+        </div>
+      ) : (
+      <>
+      <div className="mt-5 grid grid-cols-1 gap-3 border border-[#e6eae3] bg-white p-4 sm:grid-cols-3">
+        <div className="relative sm:col-span-2">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#89928c]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            placeholder="Cari nama peserta, NIM/NIP, atau email..."
+            className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value)
+            setPage(1)
+          }}
+          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none"
+        >
+          <option value="all">Semua Status Pendaftaran</option>
+          <option value="pending">Menunggu Verifikasi (Pending)</option>
+          <option value="accepted">Diterima (Accepted)</option>
+          <option value="attended">Hadir (Attended)</option>
+          <option value="rejected">Ditolak (Rejected)</option>
+        </select>
+      </div>
 
       <div className="mt-5 overflow-x-auto border border-[#e6eae3] bg-white">
         <table className="w-full border-collapse text-left text-xs">
@@ -364,6 +500,8 @@ export function AdminRegistrationsPage() {
       </div>
 
       <PaginationBar page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+      </>
+      )}
 
       {/* Modal Pemeriksaan Bukti Pembayaran & Makalah Konferensi */}
       <AdminModal

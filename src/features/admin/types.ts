@@ -3,6 +3,7 @@ import type { EventReviewRow } from '../../shared/types/db'
 export type {
   CategoryRow,
   CertificateRow,
+  EventRegistrationCategoryRow,
   EventRow,
   EventStatus,
   NotificationRow,
@@ -11,6 +12,9 @@ export type {
   PaymentStatus,
   ProfileRow,
   RegistrationRow,
+  RegistrationDocumentRow,
+  RegistrationRequirementRow,
+  RegistrationRequirementType,
   RegistrationStatus,
   ScheduleRow,
   SpeakerRow,

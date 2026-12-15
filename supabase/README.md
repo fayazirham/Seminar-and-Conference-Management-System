@@ -13,6 +13,8 @@ Database schema migrations are stored in `migrations/`.
    - `005_seed_categories.sql` — seed kategori kegiatan (idempoten).
    - `006_reconcile_registration_payment.sql` — memastikan kolom pembayaran pada `registration` lengkap (idempoten) dan menyegarkan schema cache PostgREST.
    - `007_event_images.sql` — kolom `events.image_url` dan bucket publik `event-images`; upload/hapus dibatasi untuk admin, file JPEG/PNG/WebP maksimal 5 MB.
+   - `008_registration_categories.sql` — kategori pendaftaran per event, kuota kategori, aturan NIM/NIP/kartu mahasiswa, dan snapshot kategori pada `registration`.
+   - `009_registration_documents.sql` — persyaratan dokumen berlabel, tabel dokumen pendaftaran, bucket privat `registration-documents`, dan RLS peserta/admin.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:
@@ -26,6 +28,8 @@ Database schema migrations are stored in `migrations/`.
 5. Replace the example email with the administrator's registered email.
 
 The migrations create the schema, initial row-level security policies, and public Storage buckets for payment proofs and conference papers. Conference categories must use a slug starting with `konferensi` (for example, `konferensi` or `konferensi-internasional`) for paper uploads to be allowed by RLS.
+
+Migration 008 creates a default `Peserta Umum` category for every existing event and backfills existing registrations with that category. Migration 009 does not yet change the participant registration UI; that is implemented in the next application phase.
 
 Public certificate verification uses the security-definer RPC `public.verify_certificate(code)` so certificate PDF paths are not exposed publicly.
 

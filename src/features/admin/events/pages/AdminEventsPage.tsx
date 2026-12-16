@@ -204,7 +204,17 @@ export function AdminEventsPage() {
   }
 
   async function handleDeleteEvent(id: string) {
-    if (!supabase || !confirm('Hapus kegiatan ini secara permanen?')) return
+    if (!supabase) return
+    const { count } = await supabase
+      .from('registration')
+      .select('id', { count: 'exact', head: true })
+      .eq('event_id', id)
+
+    const message = count
+      ? `Event ini memiliki ${count} pendaftaran. Menghapus event akan ikut menghapus seluruh pendaftaran, pembayaran, makalah, dokumen, dan sertifikat terkait. Lanjutkan?`
+      : 'Hapus kegiatan ini secara permanen?'
+    if (!confirm(message)) return
+
     const { data, error } = await supabase.from('events').delete().eq('id', id).select('id')
     if (error) {
       window.alert(`Gagal menghapus kegiatan: ${error.message}`)

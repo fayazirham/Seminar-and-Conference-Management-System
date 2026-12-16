@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../../../../lib/supabase/client'
 import { getMissingRequiredDocuments } from '../../utils/registration-status'
 
@@ -31,6 +31,7 @@ interface ReviewItem {
 }
 
 export function AdminDashboardPage() {
+  const location = useLocation()
   const [chartFilter, setChartFilter] = useState<'all' | 'accepted' | 'pending'>('all')
   const [kpis, setKpis] = useState({
     events: 0,
@@ -110,7 +111,16 @@ export function AdminDashboardPage() {
 
   useEffect(() => {
     loadDashboardData()
-  }, [])
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadDashboardData()
+    }
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [location.pathname])
 
   async function handleQuickAction(item: PendingRegItem, decision: 'accepted' | 'rejected') {
     if (!supabase) return

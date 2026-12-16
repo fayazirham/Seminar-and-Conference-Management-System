@@ -205,7 +205,15 @@ export function AdminEventsPage() {
 
   async function handleDeleteEvent(id: string) {
     if (!supabase || !confirm('Hapus kegiatan ini secara permanen?')) return
-    await supabase.from('events').delete().eq('id', id)
+    const { data, error } = await supabase.from('events').delete().eq('id', id).select('id')
+    if (error) {
+      window.alert(`Gagal menghapus kegiatan: ${error.message}`)
+      return
+    }
+    if (!data || data.length === 0) {
+      window.alert('Kegiatan tidak terhapus. Pastikan akun Anda admin dan tidak ada data terkait.')
+      return
+    }
     fetchAll()
   }
 

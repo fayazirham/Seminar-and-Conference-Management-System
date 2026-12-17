@@ -1,6 +1,7 @@
 import type {
   CategoryRow,
   CertificateRow,
+  EventDeliveryMode,
   PaperRow,
   PaymentStatus,
   RegistrationDocumentRow,
@@ -21,6 +22,7 @@ export interface ParticipantEventRow {
   starts_at: string
   ends_at: string
   location: string
+  delivery_mode: EventDeliveryMode
   registration_fee: number
   capacity: number | null
   image_url: string | null
@@ -76,6 +78,7 @@ export interface ParticipantRegistrationRow {
     starts_at: string
     ends_at: string
     location: string
+    delivery_mode: EventDeliveryMode
     registration_fee: number
     categories?: { name: string } | null
   } | null

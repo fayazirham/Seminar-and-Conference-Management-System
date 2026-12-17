@@ -4,6 +4,7 @@ export type {
   CategoryRow,
   CertificateRow,
   EventRegistrationCategoryRow,
+  EventDeliveryMode,
   EventRow,
   EventStatus,
   NotificationRow,

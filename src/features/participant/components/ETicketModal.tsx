@@ -10,6 +10,8 @@ interface ETicketModalProps {
   eventDate: string
   eventLocation: string
   registrationCategory?: string | null
+  deliveryMode: 'offline' | 'online' | 'hybrid'
+  meetingUrl?: string | null
 }
 
 export function ETicketModal({
@@ -22,6 +24,8 @@ export function ETicketModal({
   eventDate,
   eventLocation,
   registrationCategory,
+  deliveryMode,
+  meetingUrl,
 }: ETicketModalProps) {
   const ticketCode = `TKT-${registrationId.slice(0, 8).toUpperCase()}`
 
@@ -77,15 +81,23 @@ export function ETicketModal({
               )}
               <div>
                 <span className="block font-mono text-[10px] uppercase text-slate-400">
-                  Kegiatan Akademik
+                  Kegiatan Akademik · {deliveryMode === 'offline' ? 'Offline' : deliveryMode === 'hybrid' ? 'Hybrid' : 'Online'}
                 </span>
                 <span className="font-bold text-slate-900">{eventTitle}</span>
-                <span className="mt-0.5 block font-mono text-[11px] text-slate-600">
-                  📅 {eventDate}
-                </span>
-                <span className="block font-mono text-[11px] text-slate-600">
-                  📍 {eventLocation}
-                </span>
+                <span className="mt-0.5 block font-mono text-[11px] text-slate-600">📅 {eventDate}</span>
+                {(deliveryMode === 'offline' || deliveryMode === 'hybrid') && (
+                  <span className="block font-mono text-[11px] text-slate-600">📍 {eventLocation}</span>
+                )}
+                {(deliveryMode === 'online' || deliveryMode === 'hybrid') && meetingUrl && (
+                  <a
+                    href={meetingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 block break-all font-mono text-[11px] font-bold text-blue-700 underline"
+                  >
+                    🔗 Buka link pertemuan online
+                  </a>
+                )}
               </div>
             </div>
 

@@ -10,6 +10,7 @@ interface PublicEventItem {
   starts_at: string
   ends_at: string
   location: string
+  delivery_mode: 'offline' | 'online' | 'hybrid'
   registration_fee: number
   capacity: number
   image_url: string | null
@@ -114,7 +115,13 @@ export function EventsPage() {
                 </p>
                 <div className="pt-2 font-mono text-[11px] text-slate-500">
                   <div>📅 {new Date(ev.starts_at).toLocaleDateString('id-ID')}</div>
-                  <div>📍 {ev.location}</div>
+                  <div>
+                    {ev.delivery_mode === 'offline'
+                      ? `📍 ${ev.location}`
+                      : ev.delivery_mode === 'hybrid'
+                        ? '📍 Hybrid'
+                        : '🌐 Online'}
+                  </div>
                 </div>
               </div>
 

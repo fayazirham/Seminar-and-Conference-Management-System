@@ -1,6 +1,7 @@
 export type UserRole = 'admin' | 'participant'
 
 export type EventStatus = 'draft' | 'published' | 'cancelled' | 'completed'
+export type EventDeliveryMode = 'offline' | 'online' | 'hybrid'
 export type RegistrationStatus = 'pending' | 'accepted' | 'rejected' | 'attended' | 'cancelled'
 export type PaperReviewStatus = 'submitted' | 'under_review' | 'accepted' | 'rejected'
 export type PaymentStatus = 'pending' | 'verified' | 'rejected'
@@ -35,6 +36,7 @@ export interface EventRow {
   starts_at: string
   ends_at: string
   location: string
+  delivery_mode: EventDeliveryMode
   registration_fee: number
   capacity: number | null
   status: EventStatus

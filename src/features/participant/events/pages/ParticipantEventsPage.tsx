@@ -592,8 +592,19 @@ export function ParticipantEventsPage() {
                 <b>{new Date(detailEvent.starts_at).toLocaleDateString('id-ID')}</b>
               </div>
               <div>
-                <span className="block text-slate-500">Lokasi / Ruang:</span>
-                <b>{detailEvent.location}</b>
+                <span className="block text-slate-500">Moda & Lokasi:</span>
+                <b>
+                  {detailEvent.delivery_mode === 'offline'
+                    ? detailEvent.location
+                    : detailEvent.delivery_mode === 'hybrid'
+                      ? `Hybrid · ${detailEvent.location}`
+                      : 'Online'}
+                </b>
+                {detailEvent.delivery_mode !== 'offline' && (
+                  <span className="mt-1 block text-[10px] font-normal text-slate-500">
+                    Link pertemuan tersedia di e-ticket setelah pendaftaran diterima.
+                  </span>
+                )}
               </div>
               <div>
                 <span className="block text-slate-500">Kategori Pendaftaran:</span>

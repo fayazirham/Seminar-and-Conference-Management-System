@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CalendarPlus, FolderPlus, ImagePlus, ListOrdered, Pencil, Search, Trash2 } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
-import type { CategoryRow, EventRow, ScheduleRow, SpeakerRow } from '../../types'
+import type { CategoryRow, EventDeliveryMode, EventRow, ScheduleRow, SpeakerRow } from '../../types'
 import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { RegistrationCategoryManager } from '../../components/RegistrationCategoryManager'
@@ -34,9 +34,11 @@ export function AdminEventsPage() {
     starts_at: '',
     ends_at: '',
     location: '',
+    delivery_mode: 'offline' as EventDeliveryMode,
+    meeting_url: '',
     registration_fee: '0',
     capacity: '',
-    status: 'published' as EventRow['status'],
+    status: 'draft' as EventRow['status'],
   })
 
   // Modal Kategori (Utama-G)
@@ -104,17 +106,22 @@ export function AdminEventsPage() {
       starts_at: '',
       ends_at: '',
       location: '',
+      delivery_mode: 'offline',
+      meeting_url: '',
       registration_fee: '0',
       capacity: '',
-      status: 'published',
+      status: 'draft',
     })
     setEventModalOpen(true)
   }
 
-  function openEditEvent(ev: EventRow) {
+  async function openEditEvent(ev: EventRow) {
     setEditingEvent(ev)
     setEventImageFile(null)
     setImagePreview(ev.image_url)
+    const { data: meeting } = supabase
+      ? await supabase.from('event_meeting_links').select('meeting_url').eq('event_id', ev.id).maybeSingle()
+      : { data: null }
     setEventForm({
       title: ev.title,
       theme: ev.theme || '',
@@ -123,6 +130,8 @@ export function AdminEventsPage() {
       starts_at: ev.starts_at.slice(0, 16),
       ends_at: ev.ends_at.slice(0, 16),
       location: ev.location,
+      delivery_mode: ev.delivery_mode,
+      meeting_url: meeting?.meeting_url || '',
       registration_fee: String(ev.registration_fee),
       capacity: ev.capacity ? String(ev.capacity) : '',
       status: ev.status,
@@ -146,6 +155,25 @@ export function AdminEventsPage() {
       }
     }
 
+    const mode = eventForm.delivery_mode
+    if ((mode === 'offline' || mode === 'hybrid') && !eventForm.location.trim()) {
+      window.alert('Lokasi wajib diisi untuk moda Offline atau Hybrid.')
+      return
+    }
+    if ((mode === 'online' || mode === 'hybrid') && !/^https?:\/\//i.test(eventForm.meeting_url.trim())) {
+      window.alert('Link pertemuan wajib berupa URL http/https untuk moda Online atau Hybrid.')
+      return
+    }
+    if (editingEvent && editingEvent.status !== eventForm.status) {
+      const transitionMessages: Record<EventRow['status'], string> = {
+        draft: 'Event akan kembali menjadi Draft dan tidak tampil kepada peserta.',
+        published: 'Event akan dipublikasikan dan dapat menerima pendaftaran peserta.',
+        completed: 'Event akan ditandai Selesai. Pastikan kehadiran peserta sudah dicatat.',
+        cancelled: 'Event akan dibatalkan dan tidak menerima pendaftaran baru.',
+      }
+      if (!window.confirm(transitionMessages[eventForm.status])) return
+    }
+
     const payload = {
       title: eventForm.title.trim(),
       theme: eventForm.theme.trim() || null,
@@ -154,6 +182,7 @@ export function AdminEventsPage() {
       starts_at: new Date(eventForm.starts_at).toISOString(),
       ends_at: new Date(eventForm.ends_at).toISOString(),
       location: eventForm.location.trim(),
+      delivery_mode: mode,
       registration_fee: Number(eventForm.registration_fee) || 0,
       capacity: eventForm.capacity ? Number(eventForm.capacity) : null,
       status: eventForm.status,
@@ -199,8 +228,38 @@ export function AdminEventsPage() {
       }
     }
 
+    if (eventId) {
+      if (mode === 'online' || mode === 'hybrid') {
+        const { error: meetingError } = await supabase
+          .from('event_meeting_links')
+          .upsert(
+            {
+              event_id: eventId,
+              meeting_url: eventForm.meeting_url.trim(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'event_id' }
+          )
+        if (meetingError) {
+          window.alert(`Event tersimpan, tetapi link meeting gagal disimpan: ${meetingError.message}`)
+        }
+      } else {
+        await supabase.from('event_meeting_links').delete().eq('event_id', eventId)
+      }
+    }
+
+    const shouldOpenRegistrationCategories = !editingEvent && Boolean(eventId)
     setEventModalOpen(false)
-    fetchAll()
+    await fetchAll()
+
+    if (shouldOpenRegistrationCategories && eventId) {
+      const { data: createdEvent } = await supabase
+        .from('events')
+        .select('*, categories(id, name, slug)')
+        .eq('id', eventId)
+        .single()
+      if (createdEvent) setCategoryEvent(createdEvent as EventRow)
+    }
   }
 
   async function handleDeleteEvent(id: string) {
@@ -561,13 +620,19 @@ export function AdminEventsPage() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="grid gap-1 font-semibold text-[#4b5850]">
-              Lokasi / Link Zoom *
-              <input
+              Moda Acara *
+              <select
                 required
-                value={eventForm.location}
-                onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
+                value={eventForm.delivery_mode}
+                onChange={(e) =>
+                  setEventForm({ ...eventForm, delivery_mode: e.target.value as EventDeliveryMode })
+                }
                 className="border border-[#dfe5dc] p-2"
-              />
+              >
+                <option value="offline">Offline</option>
+                <option value="online">Online</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
             </label>
             <label className="grid gap-1 font-semibold text-[#4b5850]">
               Biaya Default — Peserta Umum (Rp)
@@ -595,6 +660,36 @@ export function AdminEventsPage() {
               </select>
             </label>
           </div>
+
+          {(eventForm.delivery_mode === 'offline' || eventForm.delivery_mode === 'hybrid') && (
+            <label className="grid gap-1 font-semibold text-[#4b5850]">
+              Lokasi Acara {eventForm.delivery_mode === 'hybrid' ? '*' : '(wajib untuk offline)'}
+              <input
+                required
+                value={eventForm.location}
+                onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
+                placeholder="Contoh: Auditorium FST"
+                className="border border-[#dfe5dc] p-2"
+              />
+            </label>
+          )}
+
+          {(eventForm.delivery_mode === 'online' || eventForm.delivery_mode === 'hybrid') && (
+            <label className="grid gap-1 font-semibold text-[#4b5850]">
+              Link Pertemuan Online {eventForm.delivery_mode === 'hybrid' ? '*' : '(wajib untuk online)'}
+              <input
+                required
+                type="url"
+                value={eventForm.meeting_url}
+                onChange={(e) => setEventForm({ ...eventForm, meeting_url: e.target.value })}
+                placeholder="https://..."
+                className="border border-[#dfe5dc] p-2"
+              />
+              <span className="text-[10px] font-normal text-[#78827c]">
+                Link hanya ditampilkan di e-ticket peserta yang sudah diterima.
+              </span>
+            </label>
+          )}
 
           <div className="mt-2 flex justify-end gap-2">
             <button

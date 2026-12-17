@@ -200,7 +200,13 @@ export function EventCatalogCard({
           <div className="mt-2.5 space-y-0.5 text-[13px] font-medium leading-snug text-slate-700">
             <div>{dateText}</div>
             <div>{timeText}</div>
-            <div className="line-clamp-1">{event.location}</div>
+             <div className="line-clamp-1">
+               {event.delivery_mode === 'offline'
+                 ? event.location
+                 : event.delivery_mode === 'hybrid'
+                   ? 'Hybrid'
+                   : 'Online'}
+             </div>
           </div>
         </div>
 

@@ -9,6 +9,7 @@ export function ParticipantRegistrationsPage() {
   const { profile } = useAuth()
   const [registrations, setRegistrations] = useState<ParticipantRegistrationRow[]>([])
   const [ticketTarget, setTicketTarget] = useState<ParticipantRegistrationRow | null>(null)
+  const [meetingUrl, setMeetingUrl] = useState<string | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
 
   const loadMyRegistrations = useCallback(async () => {
@@ -16,13 +17,21 @@ export function ParticipantRegistrationsPage() {
     const { data } = await supabase
       .from('registration')
       .select(
-        '*, events:event_id(id, title, starts_at, ends_at, location, registration_fee, categories(name)), registration_category:registration_category_id(id, name, registration_requirements(id, label, requirement_type, is_required, is_active)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at), registration_documents(*)'
+        '*, events:event_id(id, title, starts_at, ends_at, location, delivery_mode, registration_fee, categories(name)), registration_category:registration_category_id(id, name, registration_requirements(id, label, requirement_type, is_required, is_active)), papers(id, title, file_path, review_status), certificates(id, certificate_number, verification_code, issued_at), registration_documents(*)'
       )
       .eq('participant_id', profile.id)
       .order('registered_at', { ascending: false })
 
     setRegistrations((data as unknown as ParticipantRegistrationRow[]) || [])
   }, [profile?.id])
+
+  async function openTicket(reg: ParticipantRegistrationRow) {
+    setTicketTarget(reg)
+    setMeetingUrl(null)
+    if (!supabase || !reg.events || reg.events.delivery_mode === 'offline') return
+    const { data } = await supabase.rpc('get_my_event_meeting_url', { p_event_id: reg.event_id })
+    setMeetingUrl((data as string | null) || null)
+  }
 
   useEffect(() => {
     loadMyRegistrations()
@@ -280,7 +289,7 @@ export function ParticipantRegistrationsPage() {
                           {isApproved ? (
                             <button
                               type="button"
-                              onClick={() => setTicketTarget(reg)}
+                              onClick={() => openTicket(reg)}
                               className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
                             >
                               🎫 Cetak Kartu Peserta / E-Ticket
@@ -474,6 +483,8 @@ export function ParticipantRegistrationsPage() {
           }
           eventLocation={ticketTarget.events?.location || '-'}
           registrationCategory={ticketTarget.registration_category_name}
+          deliveryMode={ticketTarget.events?.delivery_mode || 'offline'}
+          meetingUrl={meetingUrl}
         />
       )}
     </section>

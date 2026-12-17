@@ -664,7 +664,7 @@ export function AdminEventsPage() {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-3 ${editingEvent ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
             <label className="grid gap-1 font-semibold text-[#4b5850]">
               Moda Acara *
               <select
@@ -680,25 +680,28 @@ export function AdminEventsPage() {
                 <option value="hybrid">Hybrid</option>
               </select>
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
-              Status Publikasi
-              <select
-                value={eventForm.status}
-                onChange={(e) =>
-                  setEventForm({ ...eventForm, status: e.target.value as EventRow['status'] })
-                }
-                className="border border-[#dfe5dc] p-2"
-              >
-                <option value="draft">Draft</option>
-                {editingEvent && (
-                  <>
-                    <option value="published">Published</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </>
-                )}
-              </select>
-            </label>
+            {editingEvent ? (
+              <label className="grid gap-1 font-semibold text-[#4b5850]">
+                Status Publikasi
+                <select
+                  value={eventForm.status}
+                  onChange={(e) =>
+                    setEventForm({ ...eventForm, status: e.target.value as EventRow['status'] })
+                  }
+                  className="border border-[#dfe5dc] p-2"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </label>
+            ) : (
+              <div className="grid gap-1 rounded border border-[#dfe5dc] bg-[#f7f8f6] p-2 text-xs font-semibold text-[#4b5850]">
+                <span>Status Publikasi</span>
+                <span className="font-mono text-[#6f8b21]">Draft (wajib)</span>
+              </div>
+            )}
           </div>
 
           {!editingEvent && (

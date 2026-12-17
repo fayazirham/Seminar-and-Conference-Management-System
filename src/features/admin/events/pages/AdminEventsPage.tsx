@@ -2,7 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CalendarPlus, FolderPlus, ImagePlus, ListOrdered, Pencil, Search, Trash2 } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
-import type { CategoryRow, EventDeliveryMode, EventRow, ScheduleRow, SpeakerRow } from '../../types'
+import type {
+  CategoryRow,
+  EventDeliveryMode,
+  EventRow,
+  ScheduleRow,
+  SpeakerRow,
+} from '../../types'
 import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { RegistrationCategoryManager } from '../../components/RegistrationCategoryManager'
@@ -10,6 +16,7 @@ import { RegistrationCategoryManager } from '../../components/RegistrationCatego
 export function AdminEventsPage() {
   const { user } = useAuth()
   const [events, setEvents] = useState<EventRow[]>([])
+  const [registrationPriceMap, setRegistrationPriceMap] = useState<Record<string, number>>({})
   const [categories, setCategories] = useState<CategoryRow[]>([])
   const [speakers, setSpeakers] = useState<SpeakerRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -61,15 +68,30 @@ export function AdminEventsPage() {
   async function fetchAll() {
     if (!supabase) return
     setLoading(true)
-    const [evRes, catRes, spkRes] = await Promise.all([
+    const [evRes, catRes, spkRes, registrationCategoryRes] = await Promise.all([
       supabase
         .from('events')
         .select('*, categories(id, name, slug)')
         .order('starts_at', { ascending: false }),
       supabase.from('categories').select('*').order('name'),
       supabase.from('speaker').select('*').order('full_name'),
+      supabase.from('event_registration_categories').select('event_id, price, is_active'),
     ])
-    setEvents((evRes.data as EventRow[]) || [])
+    const eventRows = (evRes.data as EventRow[]) || []
+    const priceMap: Record<string, number> = {}
+    const categoriesByEvent = new Map<string, number[]>()
+    for (const category of (registrationCategoryRes.data as Array<{ event_id: string; price: number; is_active: boolean }> || [])) {
+      if (!category.is_active) continue
+      const prices = categoriesByEvent.get(category.event_id) || []
+      prices.push(Number(category.price))
+      categoriesByEvent.set(category.event_id, prices)
+    }
+    for (const event of eventRows) {
+      const prices = categoriesByEvent.get(event.id) || []
+      priceMap[event.id] = prices.length ? Math.min(...prices) : Number(event.registration_fee)
+    }
+    setEvents(eventRows)
+    setRegistrationPriceMap(priceMap)
     setCategories((catRes.data as CategoryRow[]) || [])
     setSpeakers((spkRes.data as SpeakerRow[]) || [])
     setLoading(false)
@@ -132,7 +154,7 @@ export function AdminEventsPage() {
       location: ev.location,
       delivery_mode: ev.delivery_mode,
       meeting_url: meeting?.meeting_url || '',
-      registration_fee: String(ev.registration_fee),
+       registration_fee: String(registrationPriceMap[ev.id] ?? ev.registration_fee),
       capacity: ev.capacity ? String(ev.capacity) : '',
       status: ev.status,
     })
@@ -183,7 +205,9 @@ export function AdminEventsPage() {
       ends_at: new Date(eventForm.ends_at).toISOString(),
       location: eventForm.location.trim(),
       delivery_mode: mode,
-      registration_fee: Number(eventForm.registration_fee) || 0,
+      registration_fee: editingEvent
+        ? Number(registrationPriceMap[editingEvent.id] ?? eventForm.registration_fee) || 0
+        : Number(eventForm.registration_fee) || 0,
       capacity: eventForm.capacity ? Number(eventForm.capacity) : null,
       status: eventForm.status,
     }
@@ -466,9 +490,9 @@ export function AdminEventsPage() {
                     <div className="text-[#89928c]">{ev.location}</div>
                   </td>
                   <td className="p-3.5 font-medium">
-                    {Number(ev.registration_fee) === 0
+                    {Number(registrationPriceMap[ev.id] ?? ev.registration_fee) === 0
                       ? 'Gratis (default)'
-                      : `Rp ${Number(ev.registration_fee).toLocaleString('id-ID')} (default)`}
+                      : `Rp ${Number(registrationPriceMap[ev.id] ?? ev.registration_fee).toLocaleString('id-ID')} (termurah)`}
                   </td>
                   <td className="p-3.5">
                     <span className="border border-[#dfe5dc] px-2 py-0.5 text-[10px] font-semibold uppercase">
@@ -640,9 +664,15 @@ export function AdminEventsPage() {
                 type="number"
                 min={0}
                 value={eventForm.registration_fee}
+                disabled={Boolean(editingEvent)}
                 onChange={(e) => setEventForm({ ...eventForm, registration_fee: e.target.value })}
                 className="border border-[#dfe5dc] p-2"
               />
+              {editingEvent && (
+                <span className="text-[10px] font-normal text-[#78827c]">
+                  Otomatis mengambil harga kategori aktif termurah.
+                </span>
+              )}
             </label>
             <label className="grid gap-1 font-semibold text-[#4b5850]">
               Status Publikasi

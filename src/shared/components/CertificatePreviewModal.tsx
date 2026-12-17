@@ -1,6 +1,26 @@
 import { Printer, QrCode, ShieldCheck } from 'lucide-react'
 import { AdminModal } from './AdminModal'
-import type { RegistrationRow } from '../types/db'
+import type { CertificateTemplateRow, RegistrationRow } from '../types/db'
+
+const DEFAULT_TEMPLATE: CertificateTemplateRow = {
+  id: 'default',
+  name: 'Sertifikat Hijau FST',
+  description: null,
+  background_color: '#FCFDFB',
+  primary_color: '#263A30',
+  secondary_color: '#6F8B21',
+  text_color: '#182321',
+  border_style: 'double',
+  title_text: 'SERTIFIKAT PENGHARGAAN',
+  subtitle_text: 'Diberikan kepada:',
+  issuer_name: 'Dekanat Fakultas Sains & Teknologi',
+  logo_url: null,
+  signature_url: null,
+  is_default: true,
+  is_active: true,
+  created_at: '',
+  updated_at: '',
+}
 
 interface CertificatePreviewModalProps {
   registration: RegistrationRow | null
@@ -11,10 +31,13 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
   if (!registration || !registration.certificates) return null
 
   const cert = registration.certificates
+  const template = cert.template_snapshot || DEFAULT_TEMPLATE
   const participantName = registration.profiles?.full_name || 'Peserta Kegiatan'
   const eventTitle = registration.events?.title || 'Kegiatan Akademik'
   const verifyUrl = `${window.location.origin}/verify/${cert.verification_code}`
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(verifyUrl)}`
+
+  const borderStyle = template.border_style === 'double' ? 'double' : template.border_style === 'simple' ? 'solid' : 'none'
 
   return (
     <AdminModal
@@ -26,32 +49,41 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
     >
       <div
         id="printable-certificate"
-        className="relative border-4 border-double border-[#263a30] bg-[#fcfdfb] p-8 text-center"
+        className="relative border-4 p-8 text-center"
+        style={{
+          backgroundColor: template.background_color,
+          borderColor: template.primary_color,
+          borderStyle,
+          color: template.text_color,
+        }}
       >
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#6f8b21]">
+        {template.logo_url && (
+          <img src={template.logo_url} alt="Logo sertifikat" className="mx-auto mb-4 h-16 max-w-[180px] object-contain" />
+        )}
+        <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: template.secondary_color }}>
           FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB
         </p>
-        <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#182321]">
-          SERTIFIKAT PENGHARGAAN
+        <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight" style={{ color: template.text_color }}>
+          {template.title_text}
         </h2>
-        <p className="mt-1 font-mono text-[11px] text-[#77827b]">No: {cert.certificate_number}</p>
+        <p className="mt-1 font-mono text-[11px]" style={{ color: template.text_color }}>No: {cert.certificate_number}</p>
 
-        <p className="mt-6 text-xs text-[#647068]">Diberikan kepada:</p>
-        <p className="mt-1 border-b border-[#cbd3c6] pb-2 text-2xl font-bold text-[#263a30]">
+        <p className="mt-6 text-xs" style={{ color: template.text_color }}>{template.subtitle_text}</p>
+        <p className="mt-1 border-b pb-2 text-2xl font-bold" style={{ color: template.primary_color, borderColor: template.primary_color }}>
           {participantName}
         </p>
         {registration.profiles?.institution && (
-          <p className="mt-1 text-xs font-medium text-[#647068]">{registration.profiles.institution}</p>
+          <p className="mt-1 text-xs font-medium" style={{ color: template.text_color }}>{registration.profiles.institution}</p>
         )}
         {registration.registration_category_name && (
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[#3c5128]">
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: template.secondary_color }}>
             Kategori: {registration.registration_category_name}
           </p>
         )}
 
-        <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed text-[#4b5850]">
+        <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed" style={{ color: template.text_color }}>
           Atas partisipasi aktif sebagai <strong>PESERTA</strong> dalam kegiatan akademik{' '}
-          <strong className="text-[#182321]">&quot;{eventTitle}&quot;</strong> yang diselenggarakan pada{' '}
+          <strong>&quot;{eventTitle}&quot;</strong> yang diselenggarakan pada{' '}
           {registration.events?.starts_at
             ? new Date(registration.events.starts_at).toLocaleDateString('id-ID', {
                 day: 'numeric',
@@ -62,28 +94,32 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
           .
         </p>
 
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t border-[#e5e9e2] pt-5 text-left">
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t pt-5 text-left" style={{ borderColor: `${template.primary_color}40` }}>
           <div className="flex items-center gap-3">
             <img
               src={qrImageUrl}
               alt="QR Validasi Sertifikat"
-              className="h-20 w-20 border border-[#dfe5dc] bg-white p-1"
+              className="h-20 w-20 border bg-white p-1"
+              style={{ borderColor: template.primary_color }}
             />
-            <div className="text-[10px] leading-relaxed text-[#647068]">
-              <span className="inline-flex items-center gap-1 font-bold text-[#3c5128]">
+            <div className="text-[10px] leading-relaxed" style={{ color: template.text_color }}>
+              <span className="inline-flex items-center gap-1 font-bold" style={{ color: template.secondary_color }}>
                 <ShieldCheck className="h-3.5 w-3.5" /> TERVERIFIKASI DIGITAL
               </span>
-              <p className="mt-0.5 font-mono text-[10px] text-[#182321]">
+              <p className="mt-0.5 font-mono text-[10px]">
                 Kode: {cert.verification_code}
               </p>
-              <p className="max-w-[200px] break-all text-[9px] text-[#89928c]">{verifyUrl}</p>
+              <p className="max-w-[200px] break-all text-[9px] opacity-70">{verifyUrl}</p>
             </div>
           </div>
 
           <div className="text-center text-xs">
-            <p className="text-[#647068]">Ketua Panitia Pelaksana,</p>
-            <div className="mt-10 border-t border-[#182321] px-6 pt-1 font-semibold text-[#182321]">
-              Dekanat Fakultas Sains & Teknologi
+            <p>Ketua Panitia Pelaksana,</p>
+            {template.signature_url && (
+              <img src={template.signature_url} alt="Tanda tangan" className="mx-auto mt-3 h-12 max-w-[140px] object-contain" />
+            )}
+            <div className={`${template.signature_url ? 'mt-3' : 'mt-10'} border-t px-6 pt-1 font-semibold`} style={{ borderColor: template.primary_color }}>
+              {template.issuer_name}
             </div>
           </div>
         </div>

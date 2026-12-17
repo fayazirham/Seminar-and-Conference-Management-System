@@ -162,6 +162,7 @@ export const en: Dictionary = {
   'admin.shell.navRegistrations': '5. Participants & Verification',
   'admin.shell.navCertificates': '6. Digital Certificates & QR',
   'admin.shell.navReports': '7. Reports & Ratings',
+  'admin.shell.navTemplates': '8. Certificate Templates',
   'admin.shell.topbarSub': 'Academic Seminar, Workshop, Webinar & Scientific Conference Management System',
   'admin.shell.specMode': 'Spec Badges',
   'admin.notifications.title': 'System Notifications & Activity Log',

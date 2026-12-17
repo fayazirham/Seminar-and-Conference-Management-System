@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Mic,
+  Palette,
   Users,
   X,
 } from 'lucide-react'
@@ -219,6 +220,13 @@ export function AdminLayout() {
             <span className="flex items-center gap-2.5">
               <FileBarChart2 className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navReports')}</span>
+            </span>
+          </NavLink>
+
+          <NavLink to="/admin/certificate-templates" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+            <span className="flex items-center gap-2.5">
+              <Palette className="h-4 w-4 shrink-0" />
+              <span>{t('admin.shell.navTemplates')}</span>
             </span>
           </NavLink>
         </nav>

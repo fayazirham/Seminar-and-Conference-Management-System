@@ -160,6 +160,7 @@ export const id = {
   'admin.shell.navRegistrations': '5. Peserta & Verifikasi',
   'admin.shell.navCertificates': '6. Sertifikat & QR Validasi',
   'admin.shell.navReports': '7. Laporan & Rating',
+  'admin.shell.navTemplates': '8. Template Sertifikat',
   'admin.shell.topbarSub': 'Sistem Informasi Manajemen Seminar, Workshop, Webinar & Konferensi Ilmiah',
   'admin.shell.specMode': 'Mode Anotasi',
   'admin.notifications.title': 'Notifikasi Sistem & Log Aktivitas',

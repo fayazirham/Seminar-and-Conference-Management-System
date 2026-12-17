@@ -87,6 +87,29 @@ export interface CertificateRow {
   pdf_path: string
   verification_code: string
   issued_at: string
+  template_snapshot?: CertificateTemplateRow | null
+}
+
+export type CertificateBorderStyle = 'none' | 'simple' | 'double'
+
+export interface CertificateTemplateRow {
+  id: string
+  name: string
+  description: string | null
+  background_color: string
+  primary_color: string
+  secondary_color: string
+  text_color: string
+  border_style: CertificateBorderStyle
+  title_text: string
+  subtitle_text: string
+  issuer_name: string
+  logo_url: string | null
+  signature_url: string | null
+  is_default: boolean
+  is_active: boolean
+  created_at: string
+  updated_at: string
 }
 
 export interface RegistrationRow {

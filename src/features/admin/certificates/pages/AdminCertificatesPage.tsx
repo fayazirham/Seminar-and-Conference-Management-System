@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Award, Eye, Sparkles } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
-import type { RegistrationRow } from '../../types'
+import type { CertificateTemplateRow, RegistrationRow } from '../../../../shared/types/db'
 import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
 
 type CertificateCandidate = RegistrationRow & {
@@ -29,6 +29,7 @@ export function AdminCertificatesPage() {
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionNotice, setActionNotice] = useState<string | null>(null)
   const [bulkProcessing, setBulkProcessing] = useState(false)
+  const [template, setTemplate] = useState<CertificateTemplateRow | null>(null)
 
   async function loadAttendees() {
     if (!supabase) return
@@ -59,8 +60,20 @@ export function AdminCertificatesPage() {
     setLoading(false)
   }
 
+  async function loadTemplate() {
+    if (!supabase) return
+    const { data, error } = await supabase
+      .from('certificate_templates')
+      .select('*')
+      .eq('is_default', true)
+      .maybeSingle()
+    if (error) setActionError(`Gagal memuat template sertifikat: ${error.message}`)
+    setTemplate((data as CertificateTemplateRow | null) || null)
+  }
+
   useEffect(() => {
     void loadAttendees()
+    void loadTemplate()
   }, [])
 
   const eventOptions = useMemo<CertificateEventOption[]>(() => {
@@ -91,6 +104,10 @@ export function AdminCertificatesPage() {
 
   async function issueCertificate(reg: CertificateCandidate, reload = true) {
     if (!supabase || reg.certificates) return false
+    if (!template) {
+      setActionError('Template sertifikat default belum tersedia. Atur template terlebih dahulu.')
+      return false
+    }
 
     if (reg.status === 'accepted') {
       const { error: attendanceError } = await supabase
@@ -113,6 +130,7 @@ export function AdminCertificatesPage() {
       certificate_number: certNumber,
       pdf_path: `/certificates/${certNumber}.pdf`,
       verification_code: verificationCode,
+      template_snapshot: template,
     })
 
     if (error) {

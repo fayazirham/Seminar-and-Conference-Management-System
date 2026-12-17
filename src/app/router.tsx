@@ -10,6 +10,7 @@ import { AdminSpeakersPage } from '../features/admin/speakers/pages/AdminSpeaker
 import { AdminRegistrationsPage } from '../features/admin/registrations/pages/AdminRegistrationsPage'
 import { AdminCertificatesPage } from '../features/admin/certificates/pages/AdminCertificatesPage'
 import { AdminReportsPage } from '../features/admin/reports/pages/AdminReportsPage'
+import { AdminCertificateTemplatesPage } from '../features/admin/certificate-templates/pages/AdminCertificateTemplatesPage'
 import { ParticipantRegistrationsPage } from '../features/participant/registrations/pages/ParticipantRegistrationsPage'
 import { ParticipantEventsPage } from '../features/participant/events/pages/ParticipantEventsPage'
 import { ParticipantCertificatesPage } from '../features/participant/certificates/pages/ParticipantCertificatesPage'
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
           { path: 'registrations', element: <AdminRegistrationsPage /> },
           { path: 'certificates', element: <AdminCertificatesPage /> },
           { path: 'reports', element: <AdminReportsPage /> },
+          { path: 'certificate-templates', element: <AdminCertificateTemplatesPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

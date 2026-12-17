@@ -238,10 +238,13 @@ body.hide-specs .spec-badge {
     visibility: hidden;
   }
   #printable-certificate-area,
-  #printable-certificate-area * {
+  #printable-certificate-area *,
+  #printable-certificate,
+  #printable-certificate * {
     visibility: visible;
   }
-  #printable-certificate-area {
+  #printable-certificate-area,
+  #printable-certificate {
     position: fixed;
     inset: 0;
     margin: 0;

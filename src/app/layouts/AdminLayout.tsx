@@ -44,7 +44,7 @@ export function AdminLayout() {
 
   useEffect(() => {
     async function loadSidebarMeta() {
-      if (!supabase) return
+      if (!supabase || !profile?.id) return
       const [evRes, spRes, penRes, notifRes] = await Promise.all([
         supabase.from('events').select('id', { count: 'exact', head: true }),
         supabase.from('speaker').select('id', { count: 'exact', head: true }),
@@ -52,6 +52,7 @@ export function AdminLayout() {
         supabase
           .from('notifications')
           .select('id, title, message, created_at, is_read')
+          .eq('user_id', profile.id)
           .order('created_at', { ascending: false })
           .limit(6),
       ])
@@ -65,7 +66,7 @@ export function AdminLayout() {
     }
 
     loadSidebarMeta()
-  }, [location.pathname])
+  }, [location.pathname, profile?.id])
 
   const handleSignOut = async () => {
     await supabase?.auth.signOut()

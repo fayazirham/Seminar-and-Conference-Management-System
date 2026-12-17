@@ -21,6 +21,7 @@ Database schema migrations are stored in `migrations/`.
    - `013_registration_cancellation.sql` — status `cancelled`, `cancelled_at`, unique index pendaftaran aktif, RPC `cancel_registration`, kuota mengabaikan baris batal, dan cooldown daftar ulang 1 jam.
    - `014_event_delete_cascade.sql` — foreign key cascade agar event dapat dihapus bersama pendaftaran, makalah, dokumen, sertifikat, kategori pendaftaran, rundown, dan review.
    - `015_event_delivery_mode.sql` — moda `offline/online/hybrid`, tabel link meeting privat, RLS peserta accepted/attended, dan RPC e-ticket.
+   - `016_role_notifications.sql` — notifikasi pendaftaran baru/pembatalan khusus admin melalui trigger; notifikasi peserta tetap ditujukan ke user peserta.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:

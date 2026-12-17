@@ -101,6 +101,7 @@ export interface CertificateTemplateRow {
   secondary_color: string
   text_color: string
   border_style: CertificateBorderStyle
+  institution_name: string
   title_text: string
   subtitle_text: string
   issuer_name: string

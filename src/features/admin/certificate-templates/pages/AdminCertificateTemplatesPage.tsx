@@ -11,6 +11,7 @@ interface TemplateForm {
   secondary_color: string
   text_color: string
   border_style: CertificateBorderStyle
+  institution_name: string
   title_text: string
   subtitle_text: string
   issuer_name: string
@@ -26,6 +27,7 @@ const defaultTemplate: TemplateForm = {
   secondary_color: '#6F8B21',
   text_color: '#182321',
   border_style: 'double',
+  institution_name: 'FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB',
   title_text: 'SERTIFIKAT PENGHARGAAN',
   subtitle_text: 'Diberikan kepada:',
   issuer_name: 'Dekanat Fakultas Sains & Teknologi',
@@ -42,6 +44,7 @@ function toForm(template: CertificateTemplateRow): TemplateForm {
     secondary_color: template.secondary_color,
     text_color: template.text_color,
     border_style: template.border_style,
+    institution_name: template.institution_name || defaultTemplate.institution_name,
     title_text: template.title_text,
     subtitle_text: template.subtitle_text,
     issuer_name: template.issuer_name,
@@ -172,6 +175,10 @@ export function AdminCertificateTemplatesPage() {
             </label>
 
             <label className="grid gap-1 font-semibold text-[#4b5850]">
+              Nama lembaga
+              <input required value={form.institution_name} onChange={(e) => setForm({ ...form, institution_name: e.target.value })} className="border border-[#dfe5dc] p-2" />
+            </label>
+            <label className="grid gap-1 font-semibold text-[#4b5850]">
               Judul sertifikat
               <input required value={form.title_text} onChange={(e) => setForm({ ...form, title_text: e.target.value })} className="border border-[#dfe5dc] p-2" />
             </label>
@@ -203,7 +210,7 @@ export function AdminCertificateTemplatesPage() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#78827c]">Preview</p>
             <div className="border-4 p-8 text-center shadow-sm" style={{ backgroundColor: form.background_color, borderColor: form.primary_color, borderStyle }}>
               {form.logo_url && <img src={form.logo_url} alt="Logo" className="mx-auto mb-4 h-16 max-w-[180px] object-contain" />}
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: form.secondary_color }}>FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: form.secondary_color }}>{form.institution_name}</p>
               <h2 className="mt-3 text-2xl font-bold" style={{ color: form.text_color }}>{form.title_text}</h2>
               <p className="mt-6 text-xs" style={{ color: form.text_color }}>{form.subtitle_text}</p>
               <p className="mt-2 border-b pb-2 text-xl font-bold" style={{ color: form.primary_color, borderColor: form.primary_color }}>Nama Peserta</p>

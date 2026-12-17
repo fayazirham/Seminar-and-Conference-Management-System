@@ -11,6 +11,7 @@ const DEFAULT_TEMPLATE: CertificateTemplateRow = {
   secondary_color: '#6F8B21',
   text_color: '#182321',
   border_style: 'double',
+  institution_name: 'FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB',
   title_text: 'SERTIFIKAT PENGHARGAAN',
   subtitle_text: 'Diberikan kepada:',
   issuer_name: 'Dekanat Fakultas Sains & Teknologi',
@@ -32,6 +33,7 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
 
   const cert = registration.certificates
   const template = cert.template_snapshot || DEFAULT_TEMPLATE
+  const institutionName = template.institution_name || DEFAULT_TEMPLATE.institution_name
   const participantName = registration.profiles?.full_name || 'Peserta Kegiatan'
   const eventTitle = registration.events?.title || 'Kegiatan Akademik'
   const verifyUrl = `${window.location.origin}/verify/${cert.verification_code}`
@@ -61,7 +63,7 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
           <img src={template.logo_url} alt="Logo sertifikat" className="mx-auto mb-4 h-16 max-w-[180px] object-contain" />
         )}
         <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: template.secondary_color }}>
-          FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB
+          {institutionName}
         </p>
         <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight" style={{ color: template.text_color }}>
           {template.title_text}

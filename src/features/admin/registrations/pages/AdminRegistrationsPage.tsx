@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, ExternalLink, FileText, Receipt, Search } from 'lucide-react'
+import { AlertTriangle, Download, ExternalLink, FileText, Receipt, Search } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { RegistrationDocumentRow, RegistrationRow } from '../../types'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
@@ -33,6 +33,7 @@ export function AdminRegistrationsPage() {
   const [events, setEvents] = useState<RegistrationEventOption[]>([])
   const [eventCategories, setEventCategories] = useState<RegistrationCategoryOption[]>([])
   const [selectedEventId, setSelectedEventId] = useState('')
+  const [eventPickerOpen, setEventPickerOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [bulkProcessing, setBulkProcessing] = useState(false)
   const [search, setSearch] = useState('')
@@ -100,6 +101,41 @@ export function AdminRegistrationsPage() {
 
   const selectedEvent = events.find((event) => event.id === selectedEventId) || null
   const eventRows = useMemo(() => rows.filter((row) => row.event_id === selectedEventId), [rows, selectedEventId])
+  const eventAttention = useMemo(() => {
+    const attention = new Map<string, {
+      pendingRegistrations: number
+      pendingPayments: number
+      pendingDocuments: number
+      rejectedDocuments: number
+      total: number
+    }>()
+
+    for (const row of rows) {
+      const current = attention.get(row.event_id) || {
+        pendingRegistrations: 0,
+        pendingPayments: 0,
+        pendingDocuments: 0,
+        rejectedDocuments: 0,
+        total: 0,
+      }
+      if (row.status === 'pending') current.pendingRegistrations += 1
+      if (row.payment_status === 'pending' && Number(row.registration_price ?? row.events?.registration_fee ?? 0) > 0) {
+        current.pendingPayments += 1
+      }
+      for (const document of row.registration_documents || []) {
+        if (document.review_status === 'pending') current.pendingDocuments += 1
+        if (document.review_status === 'rejected') current.rejectedDocuments += 1
+      }
+      current.total =
+        current.pendingRegistrations +
+        current.pendingPayments +
+        current.pendingDocuments +
+        current.rejectedDocuments
+      attention.set(row.event_id, current)
+    }
+    return attention
+  }, [rows])
+  const selectedAttention = selectedEventId ? eventAttention.get(selectedEventId) : undefined
   const activeCategories = eventCategories.filter((category) => category.is_active)
   const hasPaidActiveCategory = activeCategories.some((category) => Number(category.price) > 0)
   const minActivePrice = activeCategories.length
@@ -441,29 +477,87 @@ export function AdminRegistrationsPage() {
       </div>
 
       <div className="mt-7 border border-[#e6eae3] bg-white p-4">
-        <label className="grid max-w-2xl gap-2 text-xs font-semibold text-[#4b5850]">
-          Pilih event untuk melihat peserta
-          <select
-            value={selectedEventId}
-            onChange={(event) => {
-              setSelectedEventId(event.target.value)
-              setPage(1)
-              setSearch('')
-              setStatusFilter('all')
-              setDraftStatus({})
-              setActionError(null)
-              setActionNotice(null)
-            }}
-            className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2.5 text-sm outline-none"
+        <div className="relative max-w-3xl">
+          <span className="mb-2 block text-xs font-semibold text-[#4b5850]">
+            Pilih event untuk melihat peserta
+          </span>
+          <button
+            type="button"
+            onClick={() => setEventPickerOpen((open) => !open)}
+            className="flex w-full items-center justify-between border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2.5 text-left text-sm outline-none hover:border-[#82984c]"
+            aria-expanded={eventPickerOpen}
           >
-            <option value="">-- Pilih event --</option>
-            {events.map((event) => (
-              <option key={event.id} value={event.id}>
-                {event.title} · {event.categories?.name || 'Tanpa kategori'}
-              </option>
-            ))}
-          </select>
-        </label>
+            <span className="truncate">
+              {selectedEvent ? selectedEvent.title : '-- Pilih event --'}
+            </span>
+            <span className="ml-3 text-xs text-[#78827c]">{eventPickerOpen ? '▲' : '▼'}</span>
+          </button>
+
+          {eventPickerOpen && (
+            <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto border border-[#dfe5dc] bg-white p-1 shadow-xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedEventId('')
+                  setEventPickerOpen(false)
+                  setPage(1)
+                  setSearch('')
+                  setStatusFilter('all')
+                  setDraftStatus({})
+                }}
+                className="w-full px-3 py-2 text-left text-xs text-[#78827c] hover:bg-[#f7f8f6]"
+              >
+                -- Pilih event --
+              </button>
+              {[...events]
+                .sort((a, b) => (eventAttention.get(b.id)?.total || 0) - (eventAttention.get(a.id)?.total || 0))
+                .map((event) => {
+                  const attention = eventAttention.get(event.id)
+                  const needsAttention = Boolean(attention?.total)
+                  return (
+                    <button
+                      key={event.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedEventId(event.id)
+                        setEventPickerOpen(false)
+                        setPage(1)
+                        setSearch('')
+                        setStatusFilter('all')
+                        setDraftStatus({})
+                        setActionError(null)
+                        setActionNotice(null)
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 rounded px-3 py-2 text-left transition ${
+                        needsAttention
+                          ? 'bg-amber-50 text-amber-950 hover:bg-amber-100'
+                          : 'text-[#263a30] hover:bg-[#f7f8f6]'
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5 truncate text-xs font-semibold">
+                          {needsAttention && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />}
+                          {event.title}
+                        </span>
+                        <span className="mt-0.5 block truncate pl-5 text-[10px] text-[#78827c]">
+                          {event.categories?.name || 'Tanpa kategori'}
+                        </span>
+                      </span>
+                      {needsAttention ? (
+                        <span className="shrink-0 rounded-full bg-amber-200 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                          {attention?.total} perlu tindakan
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-700">
+                          ✓ Aman
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+            </div>
+          )}
+        </div>
 
         {selectedEvent && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#edf0eb] pt-4">
@@ -473,11 +567,25 @@ export function AdminRegistrationsPage() {
                 {selectedEvent.categories?.name || 'Tanpa kategori'} · {new Date(selectedEvent.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
                 {eventPriceLabel ? ` · ${eventPriceLabel}` : ''}
               </p>
+              {selectedAttention && selectedAttention.total > 0 && (
+                <p className="mt-2 text-[11px] font-semibold text-amber-800">
+                  {selectedAttention.pendingRegistrations > 0 && `${selectedAttention.pendingRegistrations} pendaftaran pending · `}
+                  {selectedAttention.pendingPayments > 0 && `${selectedAttention.pendingPayments} pembayaran pending · `}
+                  {selectedAttention.pendingDocuments > 0 && `${selectedAttention.pendingDocuments} dokumen perlu ditinjau · `}
+                  {selectedAttention.rejectedDocuments > 0 && `${selectedAttention.rejectedDocuments} dokumen ditolak`}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
               <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Aktif: {activeEventRows.length}</span>
               <span className="border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-800">Pending: {pendingRows.length}</span>
               <span className="border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-slate-600">Dibatalkan: {cancelledCount}</span>
+              {selectedAttention && selectedAttention.total > 0 && (
+                <span className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-2.5 py-1.5 font-semibold text-amber-900">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Perlu tindakan: {selectedAttention.total}
+                </span>
+              )}
               {!hasPaidActiveCategory && (
                 <button
                   type="button"

@@ -186,6 +186,28 @@ export function AdminEventsPage() {
       window.alert('Link pertemuan wajib berupa URL http/https untuk moda Online atau Hybrid.')
       return
     }
+
+    if (!editingEvent && eventForm.status !== 'draft') {
+      window.alert('Event baru wajib dibuat sebagai Draft terlebih dahulu.')
+      return
+    }
+
+    if (editingEvent && eventForm.status !== 'draft' && editingEvent.status === 'draft') {
+      const { count, error: categoryError } = await supabase
+        .from('event_registration_categories')
+        .select('id', { count: 'exact', head: true })
+        .eq('event_id', editingEvent.id)
+        .eq('is_active', true)
+      if (categoryError) {
+        window.alert(`Gagal memeriksa kategori pendaftaran: ${categoryError.message}`)
+        return
+      }
+      if (!count) {
+        window.alert('Tambahkan minimal satu kategori pendaftaran aktif sebelum mengubah status event.')
+        setCategoryEvent(editingEvent)
+        return
+      }
+    }
     if (editingEvent && editingEvent.status !== eventForm.status) {
       const transitionMessages: Record<EventRow['status'], string> = {
         draft: 'Event akan kembali menjadi Draft dan tidak tampil kepada peserta.',
@@ -668,9 +690,13 @@ export function AdminEventsPage() {
                 className="border border-[#dfe5dc] p-2"
               >
                 <option value="draft">Draft</option>
-                <option value="published">Published</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                {editingEvent && (
+                  <>
+                    <option value="published">Published</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </>
+                )}
               </select>
             </label>
           </div>

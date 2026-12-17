@@ -4,26 +4,45 @@ import { supabase } from '../../../../lib/supabase/client'
 import type { RegistrationRow } from '../../types'
 import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
 
+type CertificateCandidate = RegistrationRow & {
+  events?: (NonNullable<RegistrationRow['events']> & {
+    ends_at: string
+    status: 'draft' | 'published' | 'cancelled' | 'completed'
+  }) | null
+}
+
 export function AdminCertificatesPage() {
-  const [attendees, setAttendees] = useState<RegistrationRow[]>([])
+  const [attendees, setAttendees] = useState<CertificateCandidate[]>([])
   const [loading, setLoading] = useState(true)
   const [previewReg, setPreviewReg] = useState<RegistrationRow | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   async function loadAttendees() {
     if (!supabase) return
     setLoading(true)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('registration')
       .select(`
         *,
         profiles:participant_id(id, full_name, student_or_employee_number, email, institution),
-        events:event_id(id, title, starts_at, location, registration_fee),
+        events:event_id(id, title, starts_at, ends_at, location, registration_fee, status),
         certificates(*)
       `)
-      .eq('status', 'attended')
-      .order('attended_at', { ascending: false })
+      .in('status', ['accepted', 'attended'])
+      .order('registered_at', { ascending: false })
 
-    setAttendees((data as RegistrationRow[]) || [])
+    if (error) setActionError(`Gagal memuat calon peserta: ${error.message}`)
+    const now = Date.now()
+    const candidates = ((data as unknown as CertificateCandidate[]) || []).filter((registration) => {
+      const event = registration.events
+      return Boolean(
+        event &&
+        event.status !== 'cancelled' &&
+        (event.status === 'completed' ||
+          (event.status === 'published' && new Date(event.ends_at).getTime() <= now))
+      )
+    })
+    setAttendees(candidates)
     setLoading(false)
   }
 
@@ -34,17 +53,33 @@ export function AdminCertificatesPage() {
   async function issueCertificate(reg: RegistrationRow) {
     if (!supabase || reg.certificates) return
 
+    if (reg.status === 'accepted') {
+      const { error: attendanceError } = await supabase
+        .from('registration')
+        .update({ status: 'attended', attended_at: new Date().toISOString() })
+        .eq('id', reg.id)
+      if (attendanceError) {
+        setActionError(`Gagal mencatat kehadiran peserta: ${attendanceError.message}`)
+        return
+      }
+    }
+
     const year = new Date().getFullYear()
     const randomSuffix = Math.floor(100000 + Math.random() * 900000)
     const certNumber = `CERT-FST-${year}-${randomSuffix}`
     const verificationCode = `VRF-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
-    await supabase.from('certificates').insert({
+    const { error } = await supabase.from('certificates').insert({
       registration_id: reg.id,
       certificate_number: certNumber,
       pdf_path: `/certificates/${certNumber}.pdf`,
       verification_code: verificationCode,
     })
+
+    if (error) {
+      setActionError(`Gagal menerbitkan sertifikat: ${error.message}`)
+      return
+    }
 
     await supabase.from('notifications').insert({
       user_id: reg.participant_id,
@@ -69,7 +104,7 @@ export function AdminCertificatesPage() {
         <div>
           <h1 className="workspace-title">Penerbitan sertifikat</h1>
           <p className="muted-copy">
-            Terbitkan sertifikat digital otomatis dengan QR Code validasi bagi peserta berstatus hadir (attended).
+             Peserta diterima/accepted dapat diproses setelah event selesai atau waktu event berakhir. Sistem akan mencatatnya sebagai hadir saat sertifikat diterbitkan.
           </p>
         </div>
         <button
@@ -80,6 +115,12 @@ export function AdminCertificatesPage() {
           <Sparkles className="h-3.5 w-3.5 text-[#d9f36a]" /> Terbitkan Semua Sertifikat
         </button>
       </div>
+
+      {actionError && (
+        <div className="mt-4 border border-[#efd4cf] bg-[#fff8f6] px-3 py-2 text-xs text-[#9b453a]">
+          {actionError}
+        </div>
+      )}
 
       <div className="mt-7 overflow-x-auto border border-[#e6eae3] bg-white">
         <table className="w-full border-collapse text-left text-xs">
@@ -101,7 +142,7 @@ export function AdminCertificatesPage() {
             ) : attendees.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-8 text-center text-[#78827c]">
-                  Belum ada peserta berstatus <strong>Hadir (Attended)</strong>. Ubah status di menu Pendaftaran.
+                   Belum ada peserta eligible. Pastikan event sudah selesai/berakhir dan peserta berstatus accepted atau attended.
                 </td>
               </tr>
             ) : (

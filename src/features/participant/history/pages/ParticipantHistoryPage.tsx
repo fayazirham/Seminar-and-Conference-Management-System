@@ -6,7 +6,7 @@ import { AdminModal } from '../../../../shared/components/AdminModal'
 interface HistoryItem {
   id: string
   event_id: string
-  status: string
+  status: 'accepted' | 'attended'
   events?: {
     id: string
     title: string
@@ -30,6 +30,7 @@ export function ParticipantHistoryPage() {
   const [ratingVal, setRatingVal] = useState(5)
   const [commentVal, setCommentVal] = useState('')
   const [saving, setSaving] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const loadHistoryAndReviews = useCallback(async () => {
     if (!supabase || !profile?.id) return
@@ -71,7 +72,8 @@ export function ParticipantHistoryPage() {
     if (!supabase || !profile?.id || !reviewTarget) return
 
     setSaving(true)
-    await supabase.from('event_reviews').upsert(
+    setActionError(null)
+    const { error } = await supabase.from('event_reviews').upsert(
       {
         event_id: reviewTarget.event_id,
         participant_id: profile.id,
@@ -81,6 +83,10 @@ export function ParticipantHistoryPage() {
       { onConflict: 'event_id,participant_id' }
     )
     setSaving(false)
+    if (error) {
+      setActionError(`Gagal menyimpan rating: ${error.message}`)
+      return
+    }
     setReviewTarget(null)
     loadHistoryAndReviews()
   }
@@ -88,6 +94,11 @@ export function ParticipantHistoryPage() {
   return (
     <section className="space-y-6">
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        {actionError && (
+          <div className="border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            {actionError}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -135,13 +146,19 @@ export function ParticipantHistoryPage() {
                       </h3>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openReviewModal(item)}
-                      className="rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
-                    >
-                      {rev ? '✏️ Ubah Rating & Ulasan' : '⭐ Beri Rating & Ulasan'}
-                    </button>
+                    {item.status === 'attended' ? (
+                      <button
+                        type="button"
+                        onClick={() => openReviewModal(item)}
+                        className="rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
+                      >
+                        {rev ? '✏️ Ubah Rating & Ulasan' : '⭐ Beri Rating & Ulasan'}
+                      </button>
+                    ) : (
+                      <span className="rounded-lg bg-slate-100 px-3.5 py-1.5 text-[11px] font-medium text-slate-500">
+                        Rating tersedia setelah hadir
+                      </span>
+                    )}
                   </div>
 
                   {rev ? (

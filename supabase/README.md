@@ -24,6 +24,7 @@ Database schema migrations are stored in `migrations/`.
    - `016_role_notifications.sql` — notifikasi pendaftaran baru/pembatalan khusus admin melalui trigger; notifikasi peserta tetap ditujukan ke user peserta.
    - `017_certificate_templates.sql` — template sertifikat default, snapshot desain pada sertifikat, dan bucket publik asset logo/tanda tangan.
    - `018_certificate_institution_name.sql` — nama lembaga yang dapat diubah dan tampil di atas judul sertifikat.
+   - `019_event_review_attended_rls.sql` — rating hanya dapat dibuat/diubah oleh peserta yang berstatus `attended` pada event yang sama.
    Do not rerun `001` on a database that already has these tables.
 3. Register the administrator account through the app/Auth first. The auth trigger creates its profile with the `participant` role.
 4. In SQL Editor, promote that account explicitly:

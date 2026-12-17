@@ -207,7 +207,7 @@ export function AdminEventsPage() {
       delivery_mode: mode,
       registration_fee: editingEvent
         ? Number(registrationPriceMap[editingEvent.id] ?? eventForm.registration_fee) || 0
-        : Number(eventForm.registration_fee) || 0,
+        : 0,
       capacity: eventForm.capacity ? Number(eventForm.capacity) : null,
       status: eventForm.status,
     }
@@ -642,7 +642,7 @@ export function AdminEventsPage() {
             </label>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="grid gap-1 font-semibold text-[#4b5850]">
               Moda Acara *
               <select
@@ -657,22 +657,6 @@ export function AdminEventsPage() {
                 <option value="online">Online</option>
                 <option value="hybrid">Hybrid</option>
               </select>
-            </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
-              Biaya Default — Peserta Umum (Rp)
-              <input
-                type="number"
-                min={0}
-                value={eventForm.registration_fee}
-                disabled={Boolean(editingEvent)}
-                onChange={(e) => setEventForm({ ...eventForm, registration_fee: e.target.value })}
-                className="border border-[#dfe5dc] p-2"
-              />
-              {editingEvent && (
-                <span className="text-[10px] font-normal text-[#78827c]">
-                  Otomatis mengambil harga kategori aktif termurah.
-                </span>
-              )}
             </label>
             <label className="grid gap-1 font-semibold text-[#4b5850]">
               Status Publikasi
@@ -690,6 +674,14 @@ export function AdminEventsPage() {
               </select>
             </label>
           </div>
+
+          {!editingEvent && (
+            <div className="rounded border border-[#c5d695] bg-[#f7fbf0] p-3 text-[11px] text-[#4b5850]">
+              Harga dan kuota tidak diatur di form ini. Setelah event tersimpan sebagai draft,
+              manager <strong>Kategori Pendaftaran</strong> akan terbuka untuk membuat kategori,
+              menentukan harga, kuota, dan dokumen wajib.
+            </div>
+          )}
 
           {(eventForm.delivery_mode === 'offline' || eventForm.delivery_mode === 'hybrid') && (
             <label className="grid gap-1 font-semibold text-[#4b5850]">
@@ -730,7 +722,7 @@ export function AdminEventsPage() {
               Batal
             </button>
             <button type="submit" className="bg-[#263a30] px-5 py-2 font-medium text-white">
-              Simpan Kegiatan
+              {editingEvent ? 'Simpan Kegiatan' : 'Simpan & Atur Kategori Pendaftaran'}
             </button>
           </div>
         </form>

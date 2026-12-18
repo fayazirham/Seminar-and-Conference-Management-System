@@ -13,11 +13,14 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Three.js CDN (untuk Planet 3D di Section 3) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F8FAFC;
-      color: #0D2B22;
+      background-color: #020510;
+      color: #F8FAFC;
       overflow-x: hidden;
     }
 
@@ -28,6 +31,15 @@
     .font-serif-italic {
       font-family: 'Instrument Serif', serif;
       font-style: italic;
+    }
+
+    /* Background luar angkasa global menyatu untuk seluruh halaman */
+    .space-global-bg {
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(14, 116, 144, 0.14) 0%, transparent 42%),
+        radial-gradient(ellipse at 20% 50%, rgba(109, 40, 217, 0.14) 0%, transparent 45%),
+        radial-gradient(ellipse at 82% 82%, rgba(30, 58, 138, 0.16) 0%, transparent 45%),
+        #020510;
     }
 
     /* =========================================================
@@ -77,14 +89,32 @@
     }
 
     /* =========================================================
-       SECTION 3: 3D PERSPECTIVE ORBITAL FEATURE BUBBLES
+       SECTION 3: ORBIT BINTANG & PANEL DETAIL
        ========================================================= */
-    .orbit-bubble-node {
+    .star-orbit-node {
       position: absolute;
       left: 50%;
       top: 50%;
       will-change: transform, opacity;
-      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.22); opacity: 0.9; }
+    }
+
+    .star-halo {
+      animation: pulseHalo 3.2s ease-in-out infinite;
+    }
+
+    @keyframes panelFadeSlide {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-panel-swap {
+      animation: panelFadeSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes modalPopIn {
@@ -113,77 +143,49 @@
       animation: marqueeVerticalDown 22s linear infinite;
     }
 
-    .vertical-marquee-wrapper:hover .animate-vertical-down,
-    .vertical-marquee-paused .animate-vertical-down {
+    .vertical-marquee-wrapper:hover .animate-vertical-down {
       animation-play-state: paused;
-    }
-
-    /* =========================================================
-       SECTION 5: ENVELOPE REVEAL & FANNED TESTIMONIAL CAROUSEL
-       ========================================================= */
-    .testimonial-card {
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.55s ease,
-                  box-shadow 0.55s ease;
-      will-change: transform, opacity;
-      user-select: none;
-    }
-
-    .testimonial-card.is-dragging {
-      transition: none !important;
-    }
-
-    .envelope-layer {
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.65s ease;
-      will-change: transform, opacity;
-    }
-
-    .carousel-stage-mask {
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
-    }
-
-    @media (max-width: 640px) {
-      .carousel-stage-mask {
-        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
-        mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
-      }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-[#14532D] selection:text-white">
+<body class="antialiased space-global-bg selection:bg-sky-400 selection:text-slate-950 relative">
+
+  <!-- CANVAS BINTANG KERLAP-KERLIP GLOBAL (FIXED DI BELAKANG SECTION 2–5) -->
+  <canvas id="global-space-starfield" class="pointer-events-none fixed inset-0 w-full h-full z-0"></canvas>
 
   <!-- =====================================================================
-       FIXED PILL NAVBAR (ADAPTIF: DARK SPACE DI HERO -> LIGHT GLASS SAAT SCROLL)
+       FIXED PILL NAVBAR (KONSISTEN TEMA DARK SPACE)
        ===================================================================== -->
   <header class="fixed top-4 inset-x-0 z-40 px-4 sm:px-8 transition-all duration-300">
     <nav id="main-navbar" class="max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-2.5 border border-sky-400/20 shadow-[0_10px_30px_rgba(0,0,0,0.65)] transition-all duration-300">
       
       <!-- Logo & Brand -->
       <a href="#hero" class="flex items-center gap-3 shrink-0 group">
-        <div id="nav-logo-box" class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 font-mono-code text-sm font-extrabold text-white ring-1 ring-sky-300/40 transition-all duration-300 group-hover:scale-105">
-          F
+        <div id="nav-logo-box" class="flex h-10 w-10 items-center justify-center rounded-full bg-white p-0.5 ring-1 ring-sky-300/40 shadow-md overflow-hidden transition-all duration-300 group-hover:scale-105">
+          <img
+            src="/logo-fst.png"
+            alt="Logo Fakultas Sains dan Teknologi UIN Syarif Hidayatullah Jakarta"
+            class="h-full w-full object-contain rounded-full"
+          />
         </div>
         <div class="leading-tight">
-          <span id="nav-brand-title" class="block font-extrabold text-base text-white tracking-tight transition-colors duration-300">Folio</span>
-          <span id="nav-brand-sub" class="block font-mono-code text-[9px] font-bold uppercase tracking-widest text-sky-400 transition-colors duration-300">ACADEMIC SPACE HUB</span>
+          <span id="nav-brand-title" class="block font-extrabold text-base text-white tracking-tight">Folio</span>
+          <span id="nav-brand-sub" class="block font-mono-code text-[9px] font-bold uppercase tracking-widest text-sky-400">Forum Literature and Observation</span>
         </div>
       </a>
 
       <!-- Navigation Links -->
-      <ul id="nav-links-list" class="hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-300 transition-colors duration-300">
-        <li><a href="#hero" data-i18n="navHome" class="nav-item-link text-white hover:text-sky-300 transition">Home</a></li>
+      <ul id="nav-links-list" class="hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-300">
+        <li><a href="#hero" data-i18n="navHome" class="nav-item-link hover:text-sky-300 transition">Home</a></li>
         <li><a href="#platform" data-i18n="navPlatform" class="nav-item-link hover:text-sky-300 transition">Platform</a></li>
         <li><a href="#fitur" data-i18n="navFitur" class="nav-item-link hover:text-sky-300 transition">Fitur</a></li>
         <li><a href="#pembina" data-i18n="navPembina" class="nav-item-link hover:text-sky-300 transition">Pembina</a></li>
-        <li><a href="#testimoni" data-i18n="navTestimoni" class="nav-item-link hover:text-sky-300 transition">Testimoni</a></li>
       </ul>
 
       <!-- Right Controls: Language Switcher + Auth Links -->
       <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- ID / EN Language Switcher -->
-        <div id="lang-switcher-box" class="inline-flex items-center rounded-full bg-slate-900/90 p-1 border border-sky-400/25 transition-colors duration-300" role="group" aria-label="Language Switcher">
+        <div id="lang-switcher-box" class="inline-flex items-center rounded-full bg-slate-900/90 p-1 border border-sky-400/25" role="group" aria-label="Language Switcher">
           <button
             type="button"
             id="lang-btn-id"
@@ -224,108 +226,83 @@
   </header>
 
   <!-- =====================================================================
-       SECTION 1: SPACE HERO SHOWCASE (#hero) — FULL 100VH VIEWPORT
+       SECTION 1: SPACE HERO SHOWCASE (#hero) — LOCKED PROPORTION ON ZOOM
        ===================================================================== -->
-  <section id="hero" class="relative w-full h-screen min-h-[620px] space-hero-bg text-white overflow-hidden select-none">
+  <section id="hero" class="relative z-10 w-full h-screen min-h-[640px] space-hero-bg text-white overflow-hidden select-none flex flex-col items-center justify-between pt-24 pb-7">
 
-    <!-- LAYER 0 (z-0): BINTANG KERLAP-KERLIP MENGORBIT KE KANAN + FALLING STARS -->
+    <!-- LAYER 0 (z-0): BINTANG KERLAP-KERLIP MENGORBIT + FALLING STARS -->
     <canvas id="twinkling-stars-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
     <!-- Pendar Nebula Halus di Tengah -->
-    <div class="pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[340px] rounded-full bg-blue-600/15 blur-[130px] z-0"></div>
+    <div class="pointer-events-none absolute top-[38%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[55vw] max-w-[720px] h-[340px] rounded-full bg-blue-600/15 blur-[130px] z-0"></div>
 
-    <!-- LAYER 0.5 (z-[5]): ROKET KECIL MENGORBIT PLANET DI BACKGROUND -->
+    <!-- LAYER 0.5 (z-[5]): ROKET KECIL MENGORBIT PLANET -->
     <canvas id="orbit-rocket-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-[5]"></canvas>
 
-    <!-- LAYER 3 (z-30): KICKER BADGE ATAS -->
-    <div class="absolute top-[13vh] left-1/2 -translate-x-1/2 z-30 pointer-events-none whitespace-nowrap">
-      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/75 border border-sky-400/25 text-sky-200 font-mono-code text-[10px] sm:text-xs font-bold tracking-widest uppercase backdrop-blur-md">
-        <span class="h-1.5 w-1.5 rounded-full bg-sky-400 animate-ping"></span>
-        <span data-i18n="heroKickerBadge">SEMINAR &amp; CONFERENCE MANAGEMENT SYSTEM</span>
-      </div>
-    </div>
+    <!-- BARIS TENGAH: TEKS KIRI + LOGO FOLIO (DI BELAKANG PLANET) + TEKS KANAN -->
+    <div class="relative w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex items-center justify-center lg:justify-between gap-6 my-auto">
 
-    <!-- LAYER 3 (z-30): TEKS KECIL RATA KIRI & KANAN (SEJAJAR DI TENGAH LOGO) -->
-    <div class="absolute inset-x-0 top-[48vh] -translate-y-1/2 z-30 pointer-events-none px-6 sm:px-10 lg:px-14">
-      <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
-        
-        <!-- Teks Kiri: Rata Kiri -->
-        <div class="hidden lg:block max-w-[265px] text-left">
-          <div data-i18n="heroLeftEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
-            ✦ MISI EKSPLORASI
+      <!-- Teks Kiri (z-30: tetap di depan) -->
+      <div class="relative z-30 hidden lg:block w-[250px] shrink-0 text-left pointer-events-none">
+        <div data-i18n="heroLeftEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
+          ✦ MISI EKSPLORASI
+        </div>
+        <h1 data-i18n="heroLeftTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
+          Raih Ilmu Setinggi Angkasa!
+        </h1>
+        <p data-i18n="heroLeftDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
+          Melampaui batas ruang kelas melalui forum ilmiah, seminar nasional, dan pertukaran gagasan tanpa batas.
+        </p>
+      </div>
+
+      <!-- Logo Folio Tengah (z-10: berada di belakang planet z-20 agar sedikit tertutupi) -->
+      <div id="logo-fixed-wrapper" class="relative z-10 flex-1 flex items-center justify-center pointer-events-none translate-y-[25%]">
+        <div class="w-full max-w-[clamp(260px,42vw,580px)] animate-logo-in">
+          <div class="animate-gentle-hover">
+            <svg viewBox="0 0 860 510" class="w-full h-auto drop-shadow-[0_14px_38px_rgba(56,189,248,0.28)]" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Folio">
+              <defs>
+                <linearGradient id="folioLogoGrad" x1="120" y1="20" x2="760" y2="490" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="68%" stop-color="#F0F9FF" />
+                  <stop offset="100%" stop-color="#BAE6FD" />
+                </linearGradient>
+              </defs>
+              <path d="M135 28 H835 V62 C835 81 820 96 801 96 H202 V190 H528 V244 H202 V432 C202 456 183 475 159 475 H24 V442 C24 423 39 408 58 408 H118 V76 C118 49 140 28 167 28 Z" fill="url(#folioLogoGrad)" />
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M332 252 C382 252 414 300 414 364 C414 428 382 476 332 476 C282 476 250 428 250 364 C250 300 282 252 332 252 Z M332 280 C298 280 278 316 278 364 C278 412 298 448 332 448 C366 448 386 412 386 364 C386 316 366 280 332 280 Z" fill="url(#folioLogoGrad)" />
+              <path d="M442 254 H478 V396 H550 V456 H442 V254 Z" fill="url(#folioLogoGrad)" />
+              <rect x="574" y="138" width="66" height="32" rx="3" fill="url(#folioLogoGrad)" />
+              <rect x="574" y="184" width="66" height="190" fill="url(#folioLogoGrad)" />
+              <polygon points="574,378 640,378 607,430" fill="#7DD3FC" />
+              <rect x="684" y="182" width="150" height="54" rx="3" fill="url(#folioLogoGrad)" />
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M760 268 C810 268 842 316 842 382 C842 448 810 496 760 496 C710 496 678 448 678 382 C678 316 710 268 760 268 Z M760 296 C726 296 706 332 706 382 C706 432 726 468 760 468 C794 468 814 432 814 382 C814 332 794 296 760 296 Z" fill="url(#folioLogoGrad)" />
+            </svg>
           </div>
-          <h1 data-i18n="heroLeftTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
-            Raih Ilmu Setinggi Angkasa!
-          </h1>
-          <p data-i18n="heroLeftDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
-            Melampaui batas ruang kelas melalui forum ilmiah, seminar nasional, dan pertukaran gagasan tanpa batas.
-          </p>
-        </div>
-
-        <!-- Spacer Tengah untuk Logo -->
-        <div class="hidden lg:block flex-1"></div>
-
-        <!-- Teks Kanan: Rata Kanan -->
-        <div class="hidden lg:block max-w-[265px] text-right">
-          <div data-i18n="heroRightEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
-            ORBIT PENGETAHUAN ✦
-          </div>
-          <h2 data-i18n="heroRightTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
-            Satu Cakrawala Riset
-          </h2>
-          <p data-i18n="heroRightDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
-            Menghubungkan peneliti, akademisi, dan mahasiswa dalam ekosistem konferensi terpadu yang menginspirasi.
-          </p>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- LAYER 1 (z-10): LOGO FOLIO BESAR -->
-    <div id="logo-fixed-wrapper" class="absolute left-1/2 bottom-[calc(18vh+10px)] sm:bottom-[calc(17vh+14px)] lg:bottom-[calc(16vh+16px)] -translate-x-1/2 z-10 pointer-events-none w-[76vw] max-w-[350px] sm:max-w-[510px] lg:max-w-[620px]">
-      <div class="animate-logo-in">
-        <div class="animate-gentle-hover">
-          <svg viewBox="0 0 860 510" class="w-full h-auto drop-shadow-[0_14px_38px_rgba(56,189,248,0.28)]" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Folio">
-            <defs>
-              <linearGradient id="folioLogoGrad" x1="120" y1="20" x2="760" y2="490" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="68%" stop-color="#F0F9FF" />
-                <stop offset="100%" stop-color="#BAE6FD" />
-              </linearGradient>
-            </defs>
-
-            <!-- Huruf F Besar -->
-            <path d="M135 28 H835 V62 C835 81 820 96 801 96 H202 V190 H528 V244 H202 V432 C202 456 183 475 159 475 H24 V442 C24 423 39 408 58 408 H118 V76 C118 49 140 28 167 28 Z" fill="url(#folioLogoGrad)" />
-
-            <!-- Huruf O Pertama -->
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M332 252 C382 252 414 300 414 364 C414 428 382 476 332 476 C282 476 250 428 250 364 C250 300 282 252 332 252 Z M332 280 C298 280 278 316 278 364 C278 412 298 448 332 448 C366 448 386 412 386 364 C386 316 366 280 332 280 Z" fill="url(#folioLogoGrad)" />
-
-            <!-- Huruf L -->
-            <path d="M442 254 H478 V396 H550 V456 H442 V254 Z" fill="url(#folioLogoGrad)" />
-
-            <!-- Huruf i berbentuk Pensil -->
-            <rect x="574" y="138" width="66" height="32" rx="3" fill="url(#folioLogoGrad)" />
-            <rect x="574" y="184" width="66" height="190" fill="url(#folioLogoGrad)" />
-            <polygon points="574,378 640,378 607,430" fill="#7DD3FC" />
-
-            <!-- Bar Horizontal di Atas O Kedua -->
-            <rect x="684" y="182" width="150" height="54" rx="3" fill="url(#folioLogoGrad)" />
-
-            <!-- Huruf O Kedua (Paling Kanan) -->
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M760 268 C810 268 842 316 842 382 C842 448 810 496 760 496 C710 496 678 448 678 382 C678 316 710 268 760 268 Z M760 296 C726 296 706 332 706 382 C706 432 726 468 760 468 C794 468 814 432 814 382 C814 332 794 296 760 296 Z" fill="url(#folioLogoGrad)" />
-          </svg>
         </div>
       </div>
+
+      <!-- Teks Kanan (z-30: tetap di depan) -->
+      <div class="relative z-30 hidden lg:block w-[250px] shrink-0 text-right pointer-events-none">
+        <div data-i18n="heroRightEyebrow" class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1.5">
+          ORBIT PENGETAHUAN ✦
+        </div>
+        <h2 data-i18n="heroRightTitle" class="text-lg font-extrabold text-white tracking-tight mb-1.5">
+          Satu Cakrawala Riset
+        </h2>
+        <p data-i18n="heroRightDesc" class="text-[13px] text-slate-300/90 leading-relaxed font-medium">
+          Menghubungkan peneliti, akademisi, dan mahasiswa dalam ekosistem konferensi terpadu yang menginspirasi.
+        </p>
+      </div>
+
     </div>
 
-    <!-- LAYER 2 (z-20): PLANET HORIZON -->
-    <div class="absolute left-1/2 top-[70vh] sm:top-[69vh] lg:top-[68vh] -translate-x-1/2 z-20 pointer-events-none w-[980px] sm:w-[1400px] lg:w-[1720px] h-[980px] sm:h-[1400px] lg:h-[1720px]">
+    <!-- PLANET HORIZON (Puncak planet dikunci di 70% dari atas Hero) -->
+    <div class="absolute left-1/2 top-[70%] -translate-x-1/2 z-20 pointer-events-none w-[clamp(900px,115vw,1720px)] aspect-square">
       <div class="absolute inset-0 rounded-full bg-sky-400/25 blur-3xl scale-[1.03]"></div>
       <canvas id="textured-planet-canvas" class="w-full h-full rounded-full block"></canvas>
     </div>
 
-    <!-- LAYER 3 (z-30): CTA BUTTON DI ATAS PERMUKAAN PLANET MENUJU SECTION BERIKUTNYA -->
-    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30">
+    <!-- CTA BUTTON BAWAH -->
+    <div class="relative z-30">
       <a
         href="#platform"
         class="group inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold border border-sky-300/35 backdrop-blur-md shadow-[0_8px_28px_rgba(2,6,23,0.8)] transition-all duration-200 hover:-translate-y-0.5"
@@ -340,21 +317,18 @@
   <!-- =====================================================================
        SECTION 2: ALL IN ONE FORUM PLATFORM & HORIZONTAL MARQUEE (#platform)
        ===================================================================== -->
-  <section id="platform" class="py-16 lg:py-24 bg-[#F8FAFC] relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+  <section id="platform" class="relative z-10 py-16 lg:py-24 border-t border-sky-400/10 overflow-hidden">
+    <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full bg-sky-500/10 blur-[130px]"></div>
+
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
       
       <!-- Centered Header -->
       <div class="text-center max-w-3xl mx-auto mb-12">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#A2D2B1]/45 text-[#0D2B22] text-xs font-extrabold uppercase tracking-wider mb-4">
-          <span class="h-2 w-2 rounded-full bg-[#14532D]"></span>
-          <span data-i18n="platformBadge">Ekosistem Akademik Terintegrasi</span>
-        </span>
-
-        <h2 data-i18n="platformTitle" class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.15] tracking-tight text-[#0D2B22] mb-4">
+        <h2 data-i18n="platformTitle" class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold leading-[1.15] tracking-tight text-white mb-4">
           ALL IN ONE FORUM PLATFORM
         </h2>
 
-        <p data-i18n="platformDesc" class="text-base sm:text-lg leading-relaxed text-slate-600 mb-8">
+        <p data-i18n="platformDesc" class="text-base sm:text-lg leading-relaxed text-slate-300/90 mb-8 font-medium">
           Kelola pendaftaran peserta, jadwal acara, pengumpulan artikel ilmiah, hingga penerbitan sertifikat digital dalam satu platform akademik yang cepat, transparan, dan terintegrasi.
         </p>
 
@@ -362,7 +336,7 @@
         <div class="flex flex-wrap items-center justify-center gap-3.5">
           <a
             href="/signup"
-            class="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#14532D] hover:bg-[#0D2B22] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/15 transition-all duration-200 hover:-translate-y-0.5"
+            class="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5"
           >
             <span data-i18n="platformCtaPrimary">Daftar Sekarang</span>
             <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
@@ -371,7 +345,7 @@
           <a
             href="/events"
             data-i18n="platformCtaSecondary"
-            class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#0D2B22] font-bold text-sm sm:text-base border border-slate-200 shadow-xs transition-all duration-200 hover:-translate-y-0.5"
+            class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-slate-900/75 hover:bg-slate-800/90 text-sky-100 font-bold text-sm sm:text-base border border-sky-400/25 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5"
           >
             Jelajahi Acara
           </a>
@@ -389,89 +363,115 @@
   </section>
 
   <!-- =====================================================================
-       SECTION 3: FITUR-FITUR DAPAT DIANDALKAN — CENTERED 3D ORBITAL STAGE (#fitur)
+       SECTION 3: FITUR-FITUR DAPAT DIANDALKAN (PLANET 3D + 4 BINTANG)
        ===================================================================== -->
-  <section id="fitur" class="py-20 lg:py-28 bg-[#F8FAFC] border-y border-slate-200/70 relative overflow-hidden">
-    
-    <!-- Cahaya latar belakang lembut di tengah -->
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full bg-[#A2D2B1]/25 blur-3xl pointer-events-none"></div>
+  <section id="fitur" class="relative z-10 min-h-screen py-16 lg:py-24 border-t border-sky-400/10 overflow-hidden flex flex-col justify-center">
 
-    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 flex flex-col items-center justify-center">
-      
-      <!-- PANGGUNG ORBIT 3D SIMETRIS DENGAN RUANG LEGA -->
-      <div class="flex items-center justify-center w-full py-4" style="isolation: isolate;">
-        
-        <div id="orbit-stage-wrapper" class="relative w-[360px] h-[360px] sm:w-[580px] sm:h-[540px] lg:w-[660px] lg:h-[580px] flex items-center justify-center select-none">
+    <!-- Pendar nebula ungu-biru tipis khusus di belakang planet Slide 3 -->
+    <div class="pointer-events-none absolute top-1/2 -translate-y-1/2 left-[6%] w-[520px] h-[520px] rounded-full bg-violet-900/20 blur-[140px] z-0"></div>
+
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 w-full">
+
+      <!-- Header -->
+      <div class="text-center max-w-3xl mx-auto mb-6 lg:mb-8">
+        <h2 data-i18n="orbitCenterTitle" class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-white leading-[1.15] mb-3">
+          Fitur-Fitur Dapat Diandalkan
+        </h2>
+        <p data-i18n="orbitCenterSubtitle" class="text-sm sm:text-base lg:text-lg text-slate-300/90 leading-relaxed font-medium">
+          Ekosistem manajemen seminar, konferensi, dan publikasi ilmiah yang cepat serta transparan. Geser orbit bintang di sekitar planet atau klik salah satu bintang untuk melihat detail fiturnya.
+        </p>
+      </div>
+
+      <!-- Split Content -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+        <!-- Sisi Kiri: Planet 3D Violet-Indigo-Teal + 2 Layer Orbit + 4 Bintang -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center relative">
           
-          <!-- Ring Orbit Luar Putus-putus -->
-          <div class="absolute inset-6 sm:inset-8 rounded-full border-2 border-dashed border-[#14532D]/25 pointer-events-none"></div>
-          
-          <!-- PUSAT ORBIT: LINGKARAN KOMPAK DENGAN TAGLINE & SUB-TEKS -->
-          <div class="relative z-20 w-[210px] h-[210px] sm:w-[255px] sm:h-[255px] rounded-full border border-[#0D2B22]/10 bg-white/90 backdrop-blur-sm shadow-md flex flex-col items-center justify-center text-center px-5 sm:px-7 pointer-events-none">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#A2D2B1]/65 text-[#0D2B22] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider mb-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#14532D] animate-pulse"></span>
-              <span data-i18n="orbitCenterBadge">SISTEM TERPADU</span>
-            </span>
-
-            <h2 data-i18n="orbitCenterTitle" class="text-lg sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-[#0D2B22] leading-[1.15] mb-2">
-              Fitur-Fitur Dapat Diandalkan
-            </h2>
-
-            <p data-i18n="orbitCenterSubtitle" class="text-[10px] sm:text-xs text-slate-600 leading-relaxed font-medium">
-              Ekosistem manajemen seminar, konferensi, dan publikasi ilmiah yang cepat serta transparan.
-            </p>
+          <div class="mb-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/80 border border-sky-400/20 text-[11px] font-semibold text-sky-200/90 backdrop-blur-md select-none relative z-30">
+            <span class="text-sky-400">⇄</span>
+            <span data-i18n="orbitDragHint">Geser (Drag) untuk memutar orbit bintang • Klik bintang untuk detail</span>
           </div>
 
-          <!-- LAPISAN 6 BUBBLE BERPUTAR -->
-          <div id="orbit-bubbles-layer" class="absolute inset-0 pointer-events-none">
-            <!-- Dirender & dianimasikan via requestAnimationFrame -->
-          </div>
+          <div
+            id="orbit-drag-stage"
+            class="relative w-full max-w-[700px] h-[420px] sm:h-[490px] lg:h-[520px] flex items-center justify-center select-none cursor-grab active:cursor-grabbing touch-pan-y"
+          >
+            <!-- Layer 1: Garis Orbit Belakang -->
+            <svg viewBox="0 0 700 520" class="pointer-events-none absolute inset-0 w-full h-full z-[3]" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g transform="rotate(-11 350 260)">
+                <path d="M 45 260 A 305 118 0 0 1 655 260" stroke="rgba(167, 139, 250, 0.36)" stroke-width="1.8" stroke-dasharray="7 8" />
+                <path d="M 70 260 A 280 102 0 0 1 630 260" stroke="rgba(56, 189, 248, 0.16)" stroke-width="1.2" />
+              </g>
+            </svg>
 
+            <!-- Layer 2: Planet 3D -->
+            <div id="planet-3d-container" class="pointer-events-none relative z-10 w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px]"></div>
+
+            <!-- Layer 3: Garis Orbit Depan -->
+            <svg viewBox="0 0 700 520" class="pointer-events-none absolute inset-0 w-full h-full z-[15]" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g transform="rotate(-11 350 260)">
+                <path d="M 655 260 A 305 118 0 0 1 45 260" stroke="rgba(196, 181, 253, 0.62)" stroke-width="2" stroke-dasharray="7 8" />
+                <path d="M 630 260 A 280 102 0 0 1 70 260" stroke="rgba(125, 211, 252, 0.28)" stroke-width="1.2" />
+              </g>
+            </svg>
+
+            <!-- Layer 4: Node Bintang Mengorbit -->
+            <div id="star-bubbles-layer" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Sisi Kanan: Box Detail Fitur -->
+        <div class="lg:col-span-5">
+          <div
+            id="feature-detail-box"
+            class="rounded-3xl bg-slate-950/75 backdrop-blur-xl border border-sky-400/20 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.85)] transition-all duration-300"
+          ></div>
         </div>
 
       </div>
-
     </div>
   </section>
 
   <!-- =====================================================================
        SECTION 4: DIPANDU PEMBINA DAN PEMBICARA TERVERIFIKASI (#pembina)
        ===================================================================== -->
-  <section id="pembina" class="py-16 lg:py-24 bg-[#F8FAFC]">
+  <section id="pembina" class="relative z-10 py-16 lg:py-24 border-t border-sky-400/10">
     <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
       
-      <div class="bg-[#A2D2B1] rounded-[2rem] p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center shadow-lg shadow-emerald-950/10 border border-[#0D2B22]/10 relative overflow-hidden">
+      <div class="rounded-[2rem] bg-gradient-to-br from-slate-900/90 via-indigo-950/65 to-slate-950/95 p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center shadow-[0_24px_60px_rgba(0,0,0,0.75)] border border-sky-400/20 backdrop-blur-xl relative overflow-hidden">
         
-        <div class="absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-white/25 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-violet-600/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
 
-        <!-- Sisi Kiri (lg:col-span-7): Judul, Deskripsi, 2 Kartu Putih & Tombol Direktori -->
+        <!-- Sisi Kiri (lg:col-span-7): Judul, Deskripsi & 2 Kartu -->
         <div class="relative z-10 lg:col-span-7 flex flex-col justify-center">
-          <h2 data-i18n="pembinaTitle" class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold leading-[1.15] tracking-tight text-[#0D2B22] mb-5">
+          <h2 data-i18n="pembinaTitle" class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold leading-[1.15] tracking-tight text-white mb-5">
             Dipandu Pembina Dan Pembicara Terverifikasi
           </h2>
 
-          <p data-i18n="pembinaDesc" class="text-base sm:text-lg leading-relaxed max-w-2xl text-[#0D2B22]/90 font-medium mb-8">
+          <p data-i18n="pembinaDesc" class="text-base sm:text-lg leading-relaxed max-w-2xl text-slate-300/90 font-medium mb-8">
             Setiap forum ilmiah, seminar, dan lokakarya dirancang serta dibimbing langsung oleh akademisi bereputasi, peneliti senior, dan praktisi berlisensi resmi agar diskusi Anda menghasilkan wawasan yang valid, terukur, dan berdampak.
           </p>
 
-          <!-- 2 Kartu Fitur Putih Mengambang -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <!-- 2 Kartu Fitur Kaca Mengambang -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             
             <button
               type="button"
               onclick="openCredentialModal('curation')"
-              class="group text-left p-5 rounded-2xl bg-white/95 hover:bg-white shadow-md shadow-emerald-950/5 border border-white transition-all duration-200 hover:-translate-y-1 cursor-pointer"
+              class="group text-left p-5 rounded-2xl bg-slate-950/75 hover:bg-slate-900/90 border border-sky-400/20 hover:border-sky-300/45 shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer"
             >
               <div class="flex items-center gap-2.5 mb-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 group-hover:bg-amber-400 group-hover:text-slate-950 transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                     <polyline points="22 4 12 14.01 9 11.01"></polyline>
                   </svg>
                 </span>
-                <h3 data-i18n="cardCuratedTitle" class="text-base font-extrabold text-[#0D2B22]">100% Terkurasi</h3>
+                <h3 data-i18n="cardCuratedTitle" class="text-base font-extrabold text-white">100% Terkurasi</h3>
               </div>
-              <p data-i18n="cardCuratedDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p data-i18n="cardCuratedDesc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
                 Rekam jejak publikasi &amp; lisensi kompetensi terverifikasi.
               </p>
             </button>
@@ -479,60 +479,32 @@
             <button
               type="button"
               onclick="openCredentialModal('syllabus')"
-              class="group text-left p-5 rounded-2xl bg-white/95 hover:bg-white shadow-md shadow-emerald-950/5 border border-white transition-all duration-200 hover:-translate-y-1 cursor-pointer"
+              class="group text-left p-5 rounded-2xl bg-slate-950/75 hover:bg-slate-900/90 border border-sky-400/20 hover:border-sky-300/45 shadow-lg transition-all duration-200 hover:-translate-y-1 cursor-pointer"
             >
               <div class="flex items-center gap-2.5 mb-2">
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-400/15 text-sky-300 group-hover:bg-sky-400 group-hover:text-slate-950 transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                   </svg>
                 </span>
-                <h3 data-i18n="cardSyllabusTitle" class="text-base font-extrabold text-[#0D2B22]">Materi Terakreditasi</h3>
+                <h3 data-i18n="cardSyllabusTitle" class="text-base font-extrabold text-white">Materi Terakreditasi</h3>
               </div>
-              <p data-i18n="cardSyllabusDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p data-i18n="cardSyllabusDesc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
                 Silabus terstruktur sesuai standar akademik &amp; industri.
               </p>
             </button>
 
           </div>
-
-          <div>
-            <button
-              type="button"
-              onclick="openCredentialModal('speakers')"
-              class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#14532D] hover:bg-[#0D2B22] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-950/20 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
-            >
-              <span data-i18n="pembinaCta">Lihat Daftar Pembicara</span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
-          </div>
         </div>
 
         <!-- Sisi Kanan (lg:col-span-5): Kolom Vertikal Foto Bergerak Turun -->
         <div class="relative z-10 lg:col-span-5 flex flex-col items-center">
-          
-          <div class="w-full max-w-sm flex justify-end mb-3">
-            <button
-              type="button"
-              id="vertical-toggle-btn"
-              onclick="toggleVerticalMarquee()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-[#0D2B22] text-xs font-bold shadow-xs transition cursor-pointer"
-            >
-              <span id="vertical-toggle-icon">❚❚</span>
-              <span id="vertical-toggle-text">Jeda Slide</span>
-            </button>
-          </div>
-
           <div id="vertical-marquee-box" class="vertical-marquee-wrapper w-full max-w-sm h-[460px] overflow-hidden vertical-fade-mask">
             <div id="vertical-photo-track" class="animate-vertical-down flex flex-col gap-4 w-full py-2">
               <!-- Foto vertikal bergerak turun dirender via JavaScript -->
             </div>
           </div>
-
         </div>
 
       </div>
@@ -541,228 +513,95 @@
   </section>
 
   <!-- =====================================================================
-       SECTION 5: KATA APRESIASI PESERTA — ENVELOPE & FANNED CAROUSEL (#testimoni)
+       SECTION 5: CALL TO ACTION (#daftar)
        ===================================================================== -->
-  <section id="testimoni" class="py-16 lg:py-24 bg-[#F8FAFC] relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex flex-col items-center">
-      
-      <div class="text-center max-w-3xl mx-auto mb-10">
-        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#A2D2B1]/35 text-[#0D2B22] text-xs font-extrabold uppercase tracking-wider mb-4">
-          <span class="h-2 w-2 rounded-full bg-[#14532D]"></span>
-          <span data-i18n="testimoniBadge">Testimoni &amp; Ulasan Terverifikasi</span>
-        </span>
+  <section id="daftar" class="relative z-10 py-20 lg:py-28 border-t border-sky-400/10 overflow-hidden">
+    <div class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-900/90 via-indigo-950/75 to-slate-950/95 border border-sky-400/25 p-10 sm:p-14 lg:p-16 text-center shadow-[0_24px_60px_rgba(0,0,0,0.75)] backdrop-blur-xl">
 
-        <h2 data-i18n="testimoniTitle" class="text-3xl sm:text-4xl lg:text-[40px] font-extrabold leading-[1.15] tracking-tight text-[#0D2B22] mb-4">
-          Kata Apresiasi Peserta
-        </h2>
+        <!-- Pendar glow background -->
+        <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[480px] h-[240px] rounded-full bg-sky-500/20 blur-[110px]"></div>
+        <div class="pointer-events-none absolute -bottom-24 right-10 w-[300px] h-[200px] rounded-full bg-violet-600/20 blur-[100px]"></div>
 
-        <p data-i18n="testimoniDesc" class="text-base sm:text-lg leading-relaxed max-w-2xl mx-auto text-slate-600">
-          Ribuan akademisi, peneliti, dan penyelenggara seminar ilmiah mempercayakan pengelolaan forum mereka bersama Folio.
-        </p>
-      </div>
+        <div class="relative z-10 max-w-2xl mx-auto">
+          <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-[1.15] mb-4">
+            <span data-i18n="ctaTitleLine1">Tunggu Apa Lagi?</span>
+            <span data-i18n="ctaTitleLine2" class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-400 mt-1">
+              Daftar Sekarang!
+            </span>
+          </h2>
 
-      <!-- Panggung Interaktif: Amplop Berlapis + Carousel Kartu Miring -->
-      <div
-        id="carousel-stage"
-        class="relative w-full h-[400px] sm:h-[420px] flex items-center justify-center carousel-stage-mask touch-pan-y cursor-grab active:cursor-grabbing"
-      >
-        
-        <!-- Lapisan Amplop Belakang -->
-        <div
-          id="envelope-back"
-          class="envelope-layer absolute bottom-2 w-[360px] sm:w-[400px] h-[250px] pointer-events-none z-10 translate-y-24 opacity-0"
-        >
-          <svg viewBox="0 0 400 250" class="w-full h-full drop-shadow-lg" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="envelopeInnerGrad" x1="200" y1="0" x2="200" y2="230" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7c3aed" />
-                <stop offset="55%" stop-color="#6d28d9" />
-                <stop offset="100%" stop-color="#14532D" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M10 80 C10 64, 20 53, 35 45 L178 7 C192 2, 208 2, 222 7 L365 45 C380 53, 390 64, 390 80 L390 232 C390 242, 382 250, 372 250 L28 250 C18 250, 10 242, 10 232 Z"
-              fill="url(#envelopeInnerGrad)"
-            />
-          </svg>
-        </div>
+          <p data-i18n="ctaDesc" class="text-base sm:text-lg text-slate-300/90 leading-relaxed mb-8 font-medium">
+            Buat akun Folio kamu sekarang untuk mulai mengikuti seminar, workshop, konferensi ilmiah, dan unduh e-sertifikat digital tanpa ribet.
+          </p>
 
-        <!-- Track Kartu Testimoni -->
-        <div id="cards-container" class="relative w-full h-full flex items-center justify-center z-20">
-          <!-- Dirender via JS -->
-        </div>
+          <div class="flex flex-wrap items-center justify-center gap-3.5">
+            <a
+              href="/signup"
+              class="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all duration-200 hover:-translate-y-0.5"
+            >
+              <span data-i18n="ctaPrimaryBtn">Daftar Sekarang</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </a>
 
-        <!-- Lapisan Amplop Depan -->
-        <div
-          id="envelope-front"
-          class="envelope-layer absolute bottom-2 w-[360px] sm:w-[400px] h-[210px] pointer-events-none z-30 translate-y-24 opacity-0"
-        >
-          <svg viewBox="0 0 400 210" class="w-full h-full drop-shadow-[0_-10px_24px_rgba(13,43,34,0.08)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="flapLeft" x1="0" y1="20" x2="210" y2="195" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="100%" stop-color="#f1f5f9" />
-              </linearGradient>
-              <linearGradient id="flapRight" x1="400" y1="20" x2="190" y2="195" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f8fafc" />
-                <stop offset="100%" stop-color="#e2e8f0" />
-              </linearGradient>
-              <linearGradient id="flapBottom" x1="200" y1="85" x2="200" y2="210" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="100%" stop-color="#f8fafc" />
-              </linearGradient>
-            </defs>
-
-            <path d="M10 18 L205 128 L10 210 Z" fill="url(#flapLeft)" />
-            <path d="M390 18 L195 128 L390 210 Z" fill="url(#flapRight)" />
-            <path
-              d="M10 210 L176 98 C190 88, 210 88, 224 98 L390 210 Z"
-              fill="url(#flapBottom)"
-            />
-            <path
-              d="M10 210 L176 98 C190 88, 210 88, 224 98 L390 210"
-              stroke="#e2e8f0"
-              stroke-width="1.5"
-            />
-          </svg>
+            <a
+              href="/events"
+              data-i18n="ctaSecondaryBtn"
+              class="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-slate-900/75 hover:bg-slate-800/90 text-sky-100 font-bold text-sm sm:text-base border border-sky-400/25 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5"
+            >
+              Jelajahi Acara
+            </a>
+          </div>
         </div>
 
       </div>
-
-      <!-- Kontrol Navigasi Carousel & Ulangi Animasi Amplop -->
-      <div id="carousel-controls" class="relative z-30 mt-4 flex flex-col items-center gap-4 transition-all duration-500 opacity-0 translate-y-3">
-        
-        <div class="flex items-center gap-3.5">
-          <button
-            type="button"
-            onclick="prevSlide()"
-            aria-label="Testimoni sebelumnya"
-            class="group flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 hover:text-[#0D2B22] shadow-[0_4px_18px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_22px_rgba(0,0,0,0.1)] border border-slate-200 transition-all duration-200 active:scale-95 cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            onclick="nextSlide()"
-            aria-label="Testimoni berikutnya"
-            class="group flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 hover:text-[#0D2B22] shadow-[0_4px_18px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_22px_rgba(0,0,0,0.1)] border border-slate-200 transition-all duration-200 active:scale-95 cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <div id="dots-indicator" class="flex items-center gap-1.5"></div>
-
-          <span class="text-slate-300">|</span>
-
-          <button
-            type="button"
-            onclick="playEnvelopeRevealSequence()"
-            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#14532D] hover:text-[#0D2B22] transition cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="1 4 1 10 7 10"></polyline>
-              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-            </svg>
-            <span data-i18n="replayEnvelopeBtn">Ulangi Animasi Amplop</span>
-          </button>
-        </div>
-
-      </div>
-
     </div>
   </section>
 
   <!-- =====================================================================
-       MINIMALIST DEEP FOREST EMERALD FOOTER (#0D2B22)
+       MINIMALIST DEEP SPACE FOOTER
        ===================================================================== -->
-  <footer class="bg-[#0D2B22] text-white/85 pt-16 pb-12">
+  <footer class="relative z-10 bg-slate-950/80 backdrop-blur-xl border-t border-sky-400/15 text-slate-300 pt-12 pb-10">
     <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
       
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/15">
-        
-        <div class="md:col-span-5">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A2D2B1] text-[#0D2B22]">
-              <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5 6H23V10H10V13H20V17H10V23H5V6Z" fill="currentColor"/>
-                <circle cx="21" cy="20" r="2.5" fill="#14532D"/>
-              </svg>
+      <div class="pb-8 border-b border-sky-400/15">
+        <div class="max-w-xl mx-auto flex flex-col items-center text-center">
+          <div class="flex flex-col items-center justify-center gap-3 mb-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-white p-0.5 ring-1 ring-sky-300/40 shadow-lg shadow-sky-500/20 overflow-hidden shrink-0">
+              <img
+                src="/logo-fst.png"
+                alt="Logo Fakultas Sains dan Teknologi UIN Syarif Hidayatullah Jakarta"
+                class="h-full w-full object-contain rounded-full"
+              />
             </div>
-            <div>
+            <div class="text-center">
               <span class="block font-extrabold text-lg text-white leading-none">Folio</span>
-              <span class="block text-[11px] text-[#A2D2B1] mt-0.5">Seminar &amp; Conference Management System</span>
+              <span class="block text-[11px] font-mono-code font-bold uppercase tracking-wider text-sky-400 mt-1.5">Forum Literature and Observation</span>
             </div>
           </div>
-          <p data-i18n="footerDesc" class="text-sm text-white/70 leading-relaxed max-w-sm">
+          <p data-i18n="footerDesc" class="text-sm text-slate-400 leading-relaxed text-center max-w-md mx-auto">
             Fakultas Sains dan Teknologi — Platform terpadu pengelolaan seminar nasional, konferensi ilmiah, workshop, dan webinar akademik.
           </p>
         </div>
-
-        <div class="md:col-span-3">
-          <h4 data-i18n="footerNavTitle" class="text-xs font-extrabold uppercase tracking-wider text-[#A2D2B1] mb-4">Navigasi Cepat</h4>
-          <ul class="space-y-2.5 text-sm text-white/75">
-            <li><a href="#hero" class="hover:text-white transition">Home</a></li>
-            <li><a href="#platform" class="hover:text-white transition">All In One Platform</a></li>
-            <li><a href="#fitur" class="hover:text-white transition">Fitur-Fitur Unggulan</a></li>
-            <li><a href="#pembina" class="hover:text-white transition">Pembina &amp; Pembicara</a></li>
-            <li><a href="#testimoni" class="hover:text-white transition">Kata Apresiasi Peserta</a></li>
-          </ul>
-        </div>
-
-        <div class="md:col-span-4">
-          <h4 data-i18n="footerPortalTitle" class="text-xs font-extrabold uppercase tracking-wider text-[#A2D2B1] mb-4">Portal Pengguna</h4>
-          <p data-i18n="footerPortalDesc" class="text-sm text-white/70 leading-relaxed mb-5">
-            Masuk untuk mengelola kegiatan akademik, mengunggah naskah PDF, atau mengunduh e-sertifikat QR terverifikasi.
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <a
-              href="/signup"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A2D2B1] hover:bg-white text-[#0D2B22] text-xs sm:text-sm font-extrabold transition"
-            >
-              <span data-i18n="footerRegisterBtn">Daftar Akun Baru</span>
-              <span>→</span>
-            </a>
-            <a
-              href="/login"
-              data-i18n="footerLoginBtn"
-              class="inline-flex items-center px-5 py-2.5 rounded-full border border-white/25 hover:bg-white/10 text-white text-xs sm:text-sm font-bold transition"
-            >
-              Sign In
-            </a>
-          </div>
-        </div>
-
       </div>
 
-      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
-        <p>© 2026 Folio — Fakultas Sains dan Teknologi. Seminar &amp; Conference Management System.</p>
-        <div class="flex items-center gap-6">
-          <a href="#fitur" class="hover:text-white transition">Eksplorasi Modul</a>
-          <button type="button" onclick="openCredentialModal('speakers')" class="hover:text-white transition cursor-pointer">Direktori Narasumber</button>
-          <a href="/login" class="hover:text-white transition">Portal Admin &amp; Peserta</a>
-        </div>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 Folio — Forum Literature and Observation. Fakultas Sains dan Teknologi.</p>
+        <p data-i18n="footerCredit">Dibuat dengan ❤️ oleh Tim Folio FST UIN Jakarta</p>
       </div>
 
     </div>
   </footer>
-
   <!-- =====================================================================
-       MODAL DIREKTORI PEMBICARA, PRATINJAU FOTO & POPUP DETAIL FITUR
+       MODAL KREDENSIAL & PRATINJAU FOTO (DARK SPACE GLASS)
        ===================================================================== -->
-  <div id="global-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4" onclick="closeGlobalModal()">
-    <div class="relative w-full max-w-xl rounded-3xl bg-white overflow-hidden shadow-2xl border border-slate-200 animate-modal-pop" onclick="event.stopPropagation()">
+  <div id="global-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="closeGlobalModal()">
+    <div class="relative w-full max-w-xl rounded-3xl bg-slate-950/95 overflow-hidden shadow-2xl border border-sky-400/25 animate-modal-pop text-slate-100" onclick="event.stopPropagation()">
       <button
         type="button"
         onclick="closeGlobalModal()"
         aria-label="Tutup dialog"
-        class="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/75 text-white hover:bg-slate-900 transition cursor-pointer"
+        class="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/90 border border-sky-400/25 text-white hover:bg-slate-800 transition cursor-pointer"
       >
         ✕
       </button>
@@ -772,59 +611,73 @@
 
   <script>
     /* =====================================================================
-       0. ADAPTIVE NAVBAR ON SCROLL (SPACE THEME DI HERO -> LIGHT DI SECTION 2+)
+       0. GLOBAL TWINKLING STARFIELD (SLIDE 2–5)
        ===================================================================== */
-    let isScrolledPastHero = false;
+    function initGlobalTwinklingStarfield() {
+      const canvas = document.getElementById("global-space-starfield");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
 
-    function updateNavbarAppearance() {
-      const heroEl = document.getElementById("hero");
-      const navbar = document.getElementById("main-navbar");
-      const logoBox = document.getElementById("nav-logo-box");
-      const brandTitle = document.getElementById("nav-brand-title");
-      const brandSub = document.getElementById("nav-brand-sub");
-      const linksList = document.getElementById("nav-links-list");
-      const langBox = document.getElementById("lang-switcher-box");
-      const signInBtn = document.getElementById("nav-signin-btn");
-      const signUpBtn = document.getElementById("nav-signup-btn");
+      let width = 0, height = 0, stars = [];
+      const starColors = ["255, 255, 255", "186, 230, 253", "221, 214, 254", "254, 243, 199"];
 
-      if (!heroEl || !navbar) return;
+      function generateStars() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const threshold = heroEl.offsetHeight * 0.72;
-      const past = window.scrollY > threshold;
-      isScrolledPastHero = past;
+        const count = Math.min(260, Math.max(120, Math.floor((width * height) / 5000)));
+        stars = [];
 
-      if (past) {
-        navbar.className = "max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-white/95 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_30px_rgba(13,43,34,0.08)] border border-slate-200/80 transition-all duration-300";
-        logoBox.className = "flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D2B22] font-mono-code text-sm font-extrabold text-[#A2D2B1] shadow-xs transition-all duration-300 group-hover:scale-105";
-        brandTitle.className = "block font-extrabold text-base text-[#0D2B22] tracking-tight transition-colors duration-300";
-        brandSub.className = "block font-mono-code text-[9px] font-bold uppercase tracking-widest text-[#14532D] transition-colors duration-300";
-        linksList.className = "hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-600 transition-colors duration-300";
-        linksList.querySelectorAll(".nav-item-link").forEach((a) => {
-          a.className = "nav-item-link hover:text-[#0D2B22] transition";
-        });
-        langBox.className = "inline-flex items-center rounded-full bg-slate-100 p-1 border border-slate-200/80 transition-colors duration-300";
-        signInBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold text-[#0D2B22] hover:bg-slate-100 transition";
-        signUpBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-[#14532D] hover:bg-[#0D2B22] text-white shadow-sm transition";
-      } else {
-        navbar.className = "max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-full bg-slate-950/75 backdrop-blur-xl px-4 sm:px-6 py-2.5 border border-sky-400/20 shadow-[0_10px_30px_rgba(0,0,0,0.65)] transition-all duration-300";
-        logoBox.className = "flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 font-mono-code text-sm font-extrabold text-white ring-1 ring-sky-300/40 transition-all duration-300 group-hover:scale-105";
-        brandTitle.className = "block font-extrabold text-base text-white tracking-tight transition-colors duration-300";
-        brandSub.className = "block font-mono-code text-[9px] font-bold uppercase tracking-widest text-sky-400 transition-colors duration-300";
-        linksList.className = "hidden md:flex items-center gap-7 text-xs sm:text-sm font-semibold text-slate-300 transition-colors duration-300";
-        linksList.querySelectorAll(".nav-item-link").forEach((a, idx) => {
-          a.className = idx === 0
-            ? "nav-item-link text-white hover:text-sky-300 transition"
-            : "nav-item-link hover:text-sky-300 transition";
-        });
-        langBox.className = "inline-flex items-center rounded-full bg-slate-900/90 p-1 border border-sky-400/25 transition-colors duration-300";
-        signInBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 hover:bg-white/10 transition";
-        signUpBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/30 transition";
+        for (let i = 0; i < count; i++) {
+          const isBright = Math.random() < 0.14;
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: isBright ? 1.15 + Math.random() * 0.75 : 0.45 + Math.random() * 0.7,
+            baseAlpha: isBright ? 0.55 + Math.random() * 0.3 : 0.18 + Math.random() * 0.35,
+            twinkleAmp: isBright ? 0.38 : 0.25,
+            speed: 0.6 + Math.random() * 2.4,
+            phase: Math.random() * Math.PI * 2,
+            color: starColors[Math.floor(Math.random() * starColors.length)],
+            glow: isBright
+          });
+        }
       }
 
-      updateLangButtonsStyle();
-    }
+      function renderStars(now) {
+        const t = now * 0.001;
+        ctx.clearRect(0, 0, width, height);
 
-    window.addEventListener("scroll", updateNavbarAppearance, { passive: true });
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = Math.max(0.05, Math.min(1, s.baseAlpha + Math.sin(t * s.speed + s.phase) * s.twinkleAmp));
+
+          if (s.glow) {
+            const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.4);
+            halo.addColorStop(0, `rgba(${s.color}, ${(alpha * 0.65).toFixed(3)})`);
+            halo.addColorStop(1, `rgba(${s.color}, 0)`);
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r * 3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(renderStars);
+      }
+
+      generateStars();
+      requestAnimationFrame(renderStars);
+      window.addEventListener("resize", generateStars);
+    }
 
     /* =====================================================================
        0.5 SPACE HERO ANIMATIONS (ORBITING STARS, METEORS, ROCKET & PLANET)
@@ -835,13 +688,8 @@
       if (!canvas || !heroEl) return;
       const ctx = canvas.getContext("2d");
 
-      let width = 0;
-      let height = 0;
-      let orbitCx = 0;
-      let orbitCy = 0;
-      let stars = [];
-      let fallingStars = [];
-      let nextMeteorAt = 1600;
+      let width = 0, height = 0, orbitCx = 0, orbitCy = 0;
+      let stars = [], fallingStars = [], nextMeteorAt = 1600;
 
       function populateStars() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -852,11 +700,10 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const planetDomW = width < 640 ? 980 : width < 1024 ? 1400 : 1720;
-        const planetTopY = (width < 640 ? 0.70 : width < 1024 ? 0.69 : 0.68) * height;
+        const planetDomW = Math.min(1720, Math.max(900, width * 1.15));
         const visualRadius = planetDomW * 0.468;
         orbitCx = width * 0.5;
-        orbitCy = planetTopY + visualRadius;
+        orbitCy = height * 0.7 + planetDomW * 0.5;
 
         const minR = visualRadius * 0.96;
         const maxR = Math.hypot(width * 0.65, orbitCy) + 80;
@@ -889,13 +736,11 @@
         const speed = 7.5 + Math.random() * 4.5;
 
         fallingStars.push({
-          x: startX,
-          y: startY,
+          x: startX, y: startY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           len: 42 + Math.random() * 38,
-          life: 0,
-          maxLife: 38 + Math.random() * 22
+          life: 0, maxLife: 38 + Math.random() * 22
         });
       }
 
@@ -909,11 +754,9 @@
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           s.angle += s.angularSpeed;
-
           const x = orbitCx + s.orbitR * Math.cos(s.angle);
           const y = orbitCy + s.orbitR * Math.sin(s.angle);
-
-          if (x < -12 || x > width + 12 || y < -12 || y > height * 0.82) continue;
+          if (x < -12 || x > width + 12 || y < -12 || y > height * 0.85) continue;
 
           const twinkle = Math.sin(t * s.twinkleSpeed + s.phase);
           const alpha = Math.max(0.08, Math.min(0.95, s.baseAlpha + twinkle * 0.4));
@@ -927,10 +770,8 @@
             ctx.strokeStyle = `rgba(${s.tint}, ${(alpha * 0.42).toFixed(3)})`;
             ctx.lineWidth = 0.65;
             ctx.beginPath();
-            ctx.moveTo(x - s.r * 2.5, y);
-            ctx.lineTo(x + s.r * 2.5, y);
-            ctx.moveTo(x, y - s.r * 2.5);
-            ctx.lineTo(x, y + s.r * 2.5);
+            ctx.moveTo(x - s.r * 2.5, y); ctx.lineTo(x + s.r * 2.5, y);
+            ctx.moveTo(x, y - s.r * 2.5); ctx.lineTo(x, y + s.r * 2.5);
             ctx.stroke();
           }
         }
@@ -942,13 +783,9 @@
 
         for (let i = fallingStars.length - 1; i >= 0; i--) {
           const m = fallingStars[i];
-          m.x += m.vx;
-          m.y += m.vy;
-          m.life++;
-
+          m.x += m.vx; m.y += m.vy; m.life++;
           const progress = m.life / m.maxLife;
           const opacity = Math.sin(progress * Math.PI) * 0.85;
-
           const norm = Math.hypot(m.vx, m.vy);
           const tailX = m.x - (m.vx / norm) * m.len;
           const tailY = m.y - (m.vy / norm) * m.len;
@@ -961,19 +798,13 @@
           ctx.strokeStyle = grad;
           ctx.lineWidth = 1.25;
           ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(m.x, m.y);
-          ctx.lineTo(tailX, tailY);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tailX, tailY); ctx.stroke();
 
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, 1.3, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(m.x, m.y, 1.3, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
           ctx.fill();
 
-          if (m.life >= m.maxLife) {
-            fallingStars.splice(i, 1);
-          }
+          if (m.life >= m.maxLife) fallingStars.splice(i, 1);
         }
 
         requestAnimationFrame(drawSky);
@@ -988,9 +819,7 @@
       if (!canvas || !heroEl) return;
       const ctx = canvas.getContext("2d");
 
-      let width = 0;
-      let height = 0;
-
+      let width = 0, height = 0;
       function resizeOrbitCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         width = heroEl.offsetWidth || window.innerWidth;
@@ -1010,11 +839,10 @@
       function renderOrbit(timeMs) {
         ctx.clearRect(0, 0, width, height);
 
-        const planetDomW = width < 640 ? 980 : width < 1024 ? 1400 : 1720;
-        const planetTopY = (width < 640 ? 0.70 : width < 1024 ? 0.69 : 0.68) * height;
+        const planetDomW = Math.min(1720, Math.max(900, width * 1.15));
         const visualRadius = planetDomW * 0.468;
         const orbitCx = width * 0.5;
-        const orbitCy = planetTopY + visualRadius;
+        const orbitCy = height * 0.7 + planetDomW * 0.5;
 
         const rx = Math.min(width * 0.46, visualRadius * 1.16);
         const ry = visualRadius * 1.13;
@@ -1036,10 +864,7 @@
 
         const x = orbitCx + rx * Math.cos(angle);
         const y = orbitCy + ry * Math.sin(angle);
-
-        const dx = -rx * Math.sin(angle);
-        const dy = ry * Math.cos(angle);
-        const heading = Math.atan2(dy, dx);
+        const heading = Math.atan2(ry * Math.cos(angle), -rx * Math.sin(angle));
 
         if (y < height + 30) {
           trail.push({ x, y });
@@ -1048,9 +873,8 @@
 
         for (let i = 0; i < trail.length; i++) {
           const ratio = i / trail.length;
-          const pt = trail[i];
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 0.5 + ratio * 1.6, 0, Math.PI * 2);
+          ctx.arc(trail[i].x, trail[i].y, 0.5 + ratio * 1.6, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(125, 211, 252, ${(ratio * 0.34).toFixed(3)})`;
           ctx.fill();
         }
@@ -1065,66 +889,30 @@
         aura.addColorStop(0, "rgba(186, 230, 253, 0.45)");
         aura.addColorStop(1, "rgba(56, 189, 248, 0)");
         ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(0, 0, 18, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(-7, -2.2);
-        ctx.lineTo(-15 * flicker, 0);
-        ctx.lineTo(-7, 2.2);
-        ctx.closePath();
-        ctx.fillStyle = "#38BDF8";
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-7, -2.2); ctx.lineTo(-15 * flicker, 0); ctx.lineTo(-7, 2.2); ctx.closePath();
+        ctx.fillStyle = "#38BDF8"; ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(-7, -1.2);
-        ctx.lineTo(-11 * flicker, 0);
-        ctx.lineTo(-7, 1.2);
-        ctx.closePath();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-7, -1.2); ctx.lineTo(-11 * flicker, 0); ctx.lineTo(-7, 1.2); ctx.closePath();
+        ctx.fillStyle = "#FFFFFF"; ctx.fill();
 
         ctx.fillStyle = "#0284C7";
-        ctx.beginPath();
-        ctx.moveTo(-4, -3);
-        ctx.lineTo(-8, -6.5);
-        ctx.lineTo(-1, -3);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(-8, -6.5); ctx.lineTo(-1, -3); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-4, 3); ctx.lineTo(-8, 6.5); ctx.lineTo(-1, 3); ctx.closePath(); ctx.fill();
 
         ctx.beginPath();
-        ctx.moveTo(-4, 3);
-        ctx.lineTo(-8, 6.5);
-        ctx.lineTo(-1, 3);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(10, 0); ctx.quadraticCurveTo(4, -3.6, -7, -3); ctx.lineTo(-7, 3); ctx.quadraticCurveTo(4, 3.6, 10, 0); ctx.closePath();
+        ctx.fillStyle = "#F0F9FF"; ctx.fill();
 
         ctx.beginPath();
-        ctx.moveTo(10, 0);
-        ctx.quadraticCurveTo(4, -3.6, -7, -3);
-        ctx.lineTo(-7, 3);
-        ctx.quadraticCurveTo(4, 3.6, 10, 0);
-        ctx.closePath();
-        ctx.fillStyle = "#F0F9FF";
-        ctx.fill();
+        ctx.moveTo(10, 0); ctx.quadraticCurveTo(7.5, -2.1, 5.2, -2.3); ctx.lineTo(5.2, 2.3); ctx.quadraticCurveTo(7.5, 2.1, 10, 0); ctx.closePath();
+        ctx.fillStyle = "#38BDF8"; ctx.fill();
 
-        ctx.beginPath();
-        ctx.moveTo(10, 0);
-        ctx.quadraticCurveTo(7.5, -2.1, 5.2, -2.3);
-        ctx.lineTo(5.2, 2.3);
-        ctx.quadraticCurveTo(7.5, 2.1, 10, 0);
-        ctx.closePath();
-        ctx.fillStyle = "#38BDF8";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(1.2, 0, 1.4, 0, Math.PI * 2);
-        ctx.fillStyle = "#0F172A";
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(1.2, 0, 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#0F172A"; ctx.fill();
 
         ctx.restore();
-
         requestAnimationFrame(renderOrbit);
       }
 
@@ -1137,17 +925,12 @@
       const ctx = canvas.getContext("2d");
 
       const size = 1000;
-      canvas.width = size;
-      canvas.height = size;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = 468;
+      canvas.width = size; canvas.height = size;
+      const cx = size / 2, cy = size / 2, radius = 468;
 
-      const texW = 1400;
-      const texH = 700;
+      const texW = 1400, texH = 700;
       const texCanvas = document.createElement("canvas");
-      texCanvas.width = texW;
-      texCanvas.height = texH;
+      texCanvas.width = texW; texCanvas.height = texH;
       const tCtx = texCanvas.getContext("2d");
 
       const oceanGrad = tCtx.createLinearGradient(0, 0, 0, texH);
@@ -1161,10 +944,7 @@
 
       function drawWrapped(drawFn) {
         [-texW, 0, texW].forEach((offsetX) => {
-          tCtx.save();
-          tCtx.translate(offsetX, 0);
-          drawFn(tCtx);
-          tCtx.restore();
+          tCtx.save(); tCtx.translate(offsetX, 0); drawFn(tCtx); tCtx.restore();
         });
       }
 
@@ -1186,14 +966,8 @@
             else c.lineTo(land.x + px, land.y + py);
           });
           c.closePath();
-          c.fillStyle = land.color;
-          c.globalAlpha = 0.55;
-          c.fill();
-
-          c.lineWidth = 3.5;
-          c.strokeStyle = land.edge;
-          c.globalAlpha = 0.48;
-          c.stroke();
+          c.fillStyle = land.color; c.globalAlpha = 0.55; c.fill();
+          c.lineWidth = 3.5; c.strokeStyle = land.edge; c.globalAlpha = 0.48; c.stroke();
         });
         c.globalAlpha = 1;
       });
@@ -1208,16 +982,10 @@
 
       drawWrapped((c) => {
         craters.forEach((cr) => {
-          c.beginPath();
-          c.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
-          c.fillStyle = "rgba(7, 18, 46, 0.36)";
-          c.fill();
-
-          c.beginPath();
-          c.arc(cr.x + 2, cr.y + 2, cr.r, Math.PI * 0.9, Math.PI * 1.9);
-          c.strokeStyle = "rgba(224, 242, 254, 0.44)";
-          c.lineWidth = 2.2;
-          c.stroke();
+          c.beginPath(); c.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2);
+          c.fillStyle = "rgba(7, 18, 46, 0.36)"; c.fill();
+          c.beginPath(); c.arc(cr.x + 2, cr.y + 2, cr.r, Math.PI * 0.9, Math.PI * 1.9);
+          c.strokeStyle = "rgba(224, 242, 254, 0.44)"; c.lineWidth = 2.2; c.stroke();
         });
       });
 
@@ -1227,25 +995,16 @@
           const wx = (i * 83) % texW;
           const wy = 24 + ((i * 47) % 340);
           const len = 70 + (i % 5) * 38;
-
-          c.strokeStyle = i % 2 === 0
-            ? "rgba(240, 249, 255, 0.42)"
-            : "rgba(125, 211, 252, 0.34)";
+          c.strokeStyle = i % 2 === 0 ? "rgba(240, 249, 255, 0.42)" : "rgba(125, 211, 252, 0.34)";
           c.lineWidth = 2.5 + (i % 3) * 2.2;
-
           c.beginPath();
           c.moveTo(wx, wy);
-          c.bezierCurveTo(
-            wx + len * 0.32, wy - 14,
-            wx + len * 0.68, wy + 16,
-            wx + len, wy - 4
-          );
+          c.bezierCurveTo(wx + len * 0.32, wy - 14, wx + len * 0.68, wy + 16, wx + len, wy - 4);
           c.stroke();
         }
       });
 
       let rotationPx = 0;
-
       function renderPlanetFrame() {
         ctx.clearRect(0, 0, size, size);
 
@@ -1254,14 +1013,10 @@
         outerCorona.addColorStop(0.35, "rgba(56, 189, 248, 0.35)");
         outerCorona.addColorStop(1, "rgba(2, 6, 23, 0)");
         ctx.fillStyle = outerCorona;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius * 1.07, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, radius * 1.07, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.clip();
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.clip();
 
         rotationPx = (rotationPx + 0.22) % texW;
         const scale = (radius * 2) / texH;
@@ -1271,10 +1026,7 @@
         ctx.drawImage(texCanvas, offsetX, cy - radius, scaledW, radius * 2);
         ctx.drawImage(texCanvas, offsetX + scaledW, cy - radius, scaledW, radius * 2);
 
-        const sphereShading = ctx.createRadialGradient(
-          cx, cy - radius * 0.88, radius * 0.08,
-          cx, cy - radius * 0.25, radius * 1.12
-        );
+        const sphereShading = ctx.createRadialGradient(cx, cy - radius * 0.88, radius * 0.08, cx, cy - radius * 0.25, radius * 1.12);
         sphereShading.addColorStop(0, "rgba(240, 249, 255, 0.48)");
         sphereShading.addColorStop(0.32, "rgba(56, 189, 248, 0.14)");
         sphereShading.addColorStop(0.68, "rgba(15, 23, 42, 0.42)");
@@ -1288,16 +1040,54 @@
         rimGlow.addColorStop(0.95, "rgba(224, 242, 254, 0.88)");
         rimGlow.addColorStop(1, "#FFFFFF");
         ctx.fillStyle = rimGlow;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
 
         ctx.restore();
-
         requestAnimationFrame(renderPlanetFrame);
       }
 
       renderPlanetFrame();
+    }
+
+    /* =====================================================================
+       0.8 NAVBAR SCROLL-SPY (SINKRONISASI ACTIVE LINK SAAT SCROLL)
+       ===================================================================== */
+    function initNavbarScrollSpy() {
+      const navLinks = Array.from(document.querySelectorAll(".nav-item-link"));
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      if (!navLinks.length || !sections.length) return;
+
+      function setActiveNav(id) {
+        navLinks.forEach((link) => {
+          const isActive = link.getAttribute("href") === `#${id}`;
+          link.classList.toggle("text-white", isActive);
+          link.classList.toggle("font-bold", isActive);
+          link.classList.toggle("text-slate-300", !isActive);
+        });
+      }
+
+      function updateActiveSection() {
+        const probeY = window.scrollY + window.innerHeight * 0.35;
+        let currentId = sections[0].id;
+
+        for (const section of sections) {
+          const top = section.offsetTop;
+          const bottom = top + section.offsetHeight;
+          if (probeY >= top && probeY < bottom) {
+            currentId = section.id;
+            break;
+          }
+        }
+
+        setActiveNav(currentId);
+      }
+
+      window.addEventListener("scroll", updateActiveSection, { passive: true });
+      window.addEventListener("resize", updateActiveSection);
+      updateActiveSection();
     }
 
     /* =====================================================================
@@ -1311,10 +1101,9 @@
         navPlatform: "Platform",
         navFitur: "Fitur",
         navPembina: "Pembina",
-        navTestimoni: "Testimoni",
+        navDaftar: "Daftar",
         navSignIn: "Sign In",
         navRegister: "Daftar",
-        heroKickerBadge: "SEMINAR & CONFERENCE MANAGEMENT SYSTEM",
         heroLeftEyebrow: "✦ MISI EKSPLORASI",
         heroLeftTitle: "Raih Ilmu Setinggi Angkasa!",
         heroLeftDesc: "Melampaui batas ruang kelas melalui forum ilmiah, seminar nasional, dan pertukaran gagasan tanpa batas.",
@@ -1322,28 +1111,25 @@
         heroRightTitle: "Satu Cakrawala Riset",
         heroRightDesc: "Menghubungkan peneliti, akademisi, dan mahasiswa dalam ekosistem konferensi terpadu yang menginspirasi.",
         heroCtaScroll: "Raih Ilmu Setinggi Angkasa",
-        platformBadge: "Ekosistem Akademik Terintegrasi",
         platformTitle: "ALL IN ONE FORUM PLATFORM",
         platformDesc: "Kelola pendaftaran peserta, jadwal acara, pengumpulan artikel ilmiah, hingga penerbitan sertifikat digital dalam satu platform akademik yang cepat, transparan, dan terintegrasi.",
         platformCtaPrimary: "Daftar Sekarang",
         platformCtaSecondary: "Jelajahi Acara",
-        orbitCenterBadge: "SISTEM TERPADU",
         orbitCenterTitle: "Fitur-Fitur Dapat Diandalkan",
-        orbitCenterSubtitle: "Ekosistem manajemen seminar, konferensi, dan publikasi ilmiah yang cepat serta transparan.",
-        inspectorRoleLabel: "Hak Akses",
-        inspectorCapabilitiesLabel: "Kapabilitas Utama Modul",
-        inspectorCtaBtn: "Coba Modul Sekarang",
+        orbitCenterSubtitle: "Ekosistem manajemen seminar, konferensi, dan publikasi ilmiah yang cepat serta transparan. Geser orbit bintang di sekitar planet atau klik salah satu bintang untuk melihat detail fiturnya.",
+        orbitDragHint: "Geser (Drag) untuk memutar orbit bintang • Klik bintang untuk detail",
+        orbitCapabilitiesLabel: "Kapabilitas Utama",
         pembinaTitle: "Dipandu Pembina Dan Pembicara Terverifikasi",
         pembinaDesc: "Setiap forum ilmiah, seminar, dan lokakarya dirancang serta dibimbing langsung oleh akademisi bereputasi, peneliti senior, dan praktisi berlisensi resmi agar diskusi Anda menghasilkan wawasan yang valid, terukur, dan berdampak.",
         cardCuratedTitle: "100% Terkurasi",
         cardCuratedDesc: "Rekam jejak publikasi & lisensi kompetensi terverifikasi.",
         cardSyllabusTitle: "Materi Terakreditasi",
         cardSyllabusDesc: "Silabus terstruktur sesuai standar akademik & industri.",
-        pembinaCta: "Lihat Daftar Pembicara",
-        testimoniBadge: "Testimoni & Ulasan Terverifikasi",
-        testimoniTitle: "Kata Apresiasi Peserta",
-        testimoniDesc: "Ribuan akademisi, peneliti, dan penyelenggara seminar ilmiah mempercayakan pengelolaan forum mereka bersama Folio.",
-        replayEnvelopeBtn: "Ulangi Animasi Amplop",
+        ctaTitleLine1: "Tunggu Apa Lagi?",
+        ctaTitleLine2: "Daftar Sekarang!",
+        ctaDesc: "Buat akun Folio kamu sekarang untuk mulai mengikuti seminar, workshop, konferensi ilmiah, dan unduh e-sertifikat digital tanpa ribet.",
+        ctaPrimaryBtn: "Daftar Sekarang",
+        ctaSecondaryBtn: "Jelajahi Acara",
         footerDesc: "Fakultas Sains dan Teknologi — Platform terpadu pengelolaan seminar nasional, konferensi ilmiah, workshop, dan webinar akademik.",
         footerNavTitle: "Navigasi Cepat",
         footerPortalTitle: "Portal Pengguna",
@@ -1356,10 +1142,9 @@
         navPlatform: "Platform",
         navFitur: "Features",
         navPembina: "Mentors",
-        navTestimoni: "Testimonials",
+        navDaftar: "Register",
         navSignIn: "Sign In",
         navRegister: "Register",
-        heroKickerBadge: "SEMINAR & CONFERENCE MANAGEMENT SYSTEM",
         heroLeftEyebrow: "✦ EXPLORATION MISSION",
         heroLeftTitle: "Reach Knowledge Beyond the Sky!",
         heroLeftDesc: "Transcend classroom boundaries through scientific forums, national seminars, and limitless exchange of ideas.",
@@ -1367,28 +1152,25 @@
         heroRightTitle: "One Horizon of Research",
         heroRightDesc: "Connecting researchers, academics, and students in an inspiring, unified conference ecosystem.",
         heroCtaScroll: "Reach Knowledge Beyond the Sky",
-        platformBadge: "Integrated Academic Ecosystem",
         platformTitle: "ALL IN ONE FORUM PLATFORM",
         platformDesc: "Manage participant registration, event schedules, scientific paper submissions, and digital certificate issuance in one fast, transparent, and integrated academic platform.",
         platformCtaPrimary: "Register Now",
         platformCtaSecondary: "Explore Events",
-        orbitCenterBadge: "INTEGRATED SYSTEM",
         orbitCenterTitle: "Reliable Core Features",
-        orbitCenterSubtitle: "A fast and transparent seminar, conference, and scientific publication management ecosystem.",
-        inspectorRoleLabel: "Access Role",
-        inspectorCapabilitiesLabel: "Key Module Capabilities",
-        inspectorCtaBtn: "Try Module Now",
+        orbitCenterSubtitle: "A fast and transparent seminar, conference, and scientific publication management ecosystem. Drag the star orbit around the planet or click any star to view details.",
+        orbitDragHint: "Drag to rotate star orbit • Click any star for details",
+        orbitCapabilitiesLabel: "Key Capabilities",
         pembinaTitle: "Guided by Verified Mentors and Speakers",
         pembinaDesc: "Every scientific forum, seminar, and workshop is designed and mentored directly by reputable academics, senior researchers, and licensed practitioners for valid and impactful discussions.",
         cardCuratedTitle: "100% Curated",
         cardCuratedDesc: "Verified publication track records & competency licenses.",
         cardSyllabusTitle: "Accredited Syllabus",
         cardSyllabusDesc: "Structured curriculum aligned with academic & industry standards.",
-        pembinaCta: "View Speakers Directory",
-        testimoniBadge: "Verified Participant Reviews",
-        testimoniTitle: "Words of Appreciation",
-        testimoniDesc: "Thousands of academics, researchers, and seminar organizers entrust their scientific event management to Folio.",
-        replayEnvelopeBtn: "Replay Envelope Animation",
+        ctaTitleLine1: "What Are You Waiting For?",
+        ctaTitleLine2: "Register Now!",
+        ctaDesc: "Create your Folio account today to join seminars, workshops, scientific conferences, and download QR-verified digital certificates effortlessly.",
+        ctaPrimaryBtn: "Register Now",
+        ctaSecondaryBtn: "Explore Events",
         footerDesc: "Faculty of Science and Technology — Unified management system for national seminars, scientific conferences, workshops, and academic webinars.",
         footerNavTitle: "Quick Navigation",
         footerPortalTitle: "User Portal",
@@ -1403,22 +1185,12 @@
       const btnEn = document.getElementById("lang-btn-en");
       if (!btnId || !btnEn) return;
 
-      if (isScrolledPastHero) {
-        if (currentLang === "id") {
-          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
-          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
-        } else {
-          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-[#0D2B22] text-white cursor-pointer";
-          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-600 hover:text-[#0D2B22] cursor-pointer";
-        }
+      if (currentLang === "id") {
+        btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
+        btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
       } else {
-        if (currentLang === "id") {
-          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
-          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
-        } else {
-          btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
-          btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
-        }
+        btnEn.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition bg-sky-500 text-slate-950 cursor-pointer";
+        btnId.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition text-slate-300 hover:text-white cursor-pointer";
       }
     }
 
@@ -1433,15 +1205,11 @@
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
-        if (dict[key]) {
-          el.textContent = dict[key];
-        }
+        if (dict[key]) el.textContent = dict[key];
       });
 
-      buildOrbitalBubbles();
-      if (isFeatureModalOpen) {
-        openFeaturePopupModal(selectedFeatureIndex);
-      }
+      buildOrbitingStarBubbles();
+      renderRightDetailBox(selectedFeatureIdx, false);
     }
 
     /* =====================================================================
@@ -1493,19 +1261,19 @@
       const items = [...horizontalEvents, ...horizontalEvents];
       items.forEach((item) => {
         const card = document.createElement("div");
-        card.className = "group relative w-72 h-44 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer shrink-0";
+        card.className = "group relative w-72 h-44 rounded-2xl border border-sky-400/25 shadow-xl overflow-hidden bg-slate-900 transition-all duration-300 hover:-translate-y-1 hover:border-sky-300/60 cursor-pointer shrink-0";
         card.onclick = () => openPhotoPreviewModal(item);
 
         card.innerHTML = `
           <img
             src="${item.src}"
             alt="${item.tag}"
-            onerror="this.src='https://placehold.co/600x400/14532D/ffffff?text=${encodeURIComponent(item.tag)}'"
+            onerror="this.src='https://placehold.co/600x400/0f172a/38bdf8?text=${encodeURIComponent(item.tag)}'"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0D2B22]/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3.5">
-            <span class="text-white text-xs font-bold">${item.tag}</span>
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/25 text-white text-xs font-bold">+</span>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3.5">
+            <span class="text-sky-100 text-xs font-bold">${item.tag}</span>
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-sky-400/25 border border-sky-300/40 text-sky-200 text-xs font-bold">+</span>
           </div>
         `;
         track.appendChild(card);
@@ -1513,18 +1281,18 @@
     }
 
     /* =====================================================================
-       3. SECTION 3: 3D PERSPECTIVE ORBITAL FEATURE BUBBLES (6 MODUL UTAMA)
+       3. SECTION 3: PLANET 3D VIOLET-INDIGO-TEAL + 4 BINTANG
        ===================================================================== */
-    const orbitalFeatures = [
+    const featuresData = [
       {
         id: "registration",
         icon: `<path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />`,
         idData: {
           shortLabel: "Registrasi & E-Ticket",
-          badge: "Modul 01 • Pendaftaran",
-          role: "Peserta & Panitia",
           title: "Registrasi Online & E-Ticket Peserta",
           desc: "Pendaftaran kegiatan ilmiah secara daring terintegrasi data NIM/NIP dan institusi, unggah bukti pembayaran, pelacakan status pendaftaran, serta cetak kartu e-ticket otomatis.",
+          ctaText: "Daftar Sekarang",
+          ctaHref: "/signup",
           bullets: [
             "Formulir registrasi online berbasis NIM/NIP & asal institusi",
             "Unggah bukti pembayaran & notifikasi pengingat jadwal kegiatan",
@@ -1534,10 +1302,10 @@
         },
         enData: {
           shortLabel: "Registration & E-Ticket",
-          badge: "Module 01 • Registration",
-          role: "Participants & Committee",
           title: "Online Registration & Participant E-Ticket",
           desc: "Seamless online event registration integrated with student/lecturer ID (NIM/NIP), payment proof upload, registration status tracking, and printable digital e-tickets.",
+          ctaText: "Register Now",
+          ctaHref: "/signup",
           bullets: [
             "Online registration form with NIM/NIP & institution validation",
             "Payment proof upload & automated schedule reminder alerts",
@@ -1551,10 +1319,10 @@
         icon: `<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />`,
         idData: {
           shortLabel: "Unggah Makalah PDF",
-          badge: "Modul 02 • Publikasi",
-          role: "Pemakalah Konferensi",
           title: "Submission & Review Makalah Ilmiah (PDF)",
           desc: "Fasilitas pengumpulan artikel ilmiah atau makalah konferensi dalam format PDF langsung ke repositori database acara dengan pemantauan status kurasi yang transparan.",
+          ctaText: "Kirim Makalah",
+          ctaHref: "/signup",
           bullets: [
             "Unggah dokumen makalah & artikel ilmiah berformat PDF",
             "Terhubung langsung ke database kegiatan konferensi",
@@ -1564,10 +1332,10 @@
         },
         enData: {
           shortLabel: "PDF Paper Upload",
-          badge: "Module 02 • Publication",
-          role: "Conference Presenters",
           title: "Scientific Paper Submission & Review (PDF)",
           desc: "Dedicated conference paper and scientific article submission in PDF format stored directly in the event database with transparent review status tracking.",
+          ctaText: "Submit Paper",
+          ctaHref: "/signup",
           bullets: [
             "Direct PDF manuscript & scientific article upload",
             "Linked seamlessly to each conference event database",
@@ -1581,10 +1349,10 @@
         icon: `<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />`,
         idData: {
           shortLabel: "Jadwal & Rundown",
-          badge: "Modul 03 • Penjadwalan",
-          role: "Semua Pengguna",
           title: "Manajemen Kategori, Jadwal & Rundown Sesi",
           desc: "Pengelolaan lengkap kategori Seminar Nasional/Internasional, Workshop, Webinar, dan Konferensi beserta detail waktu, lokasi, narasumber, moderator, dan pencarian cepat.",
+          ctaText: "Jelajahi Jadwal",
+          ctaHref: "/events",
           bullets: [
             "Multi-kategori: Seminar, Workshop, Webinar & Konferensi",
             "Susunan acara (rundown) terstruktur per sesi, narasumber & moderator",
@@ -1594,10 +1362,10 @@
         },
         enData: {
           shortLabel: "Schedule & Rundown",
-          badge: "Module 03 • Scheduling",
-          role: "All Users",
           title: "Multi-Category Events & Session Rundown",
           desc: "Comprehensive management of National/International Seminars, Workshops, Webinars, and Conferences including session timelines, venues, speakers, and moderators.",
+          ctaText: "Explore Schedule",
+          ctaHref: "/events",
           bullets: [
             "Multi-category support: Seminar, Workshop, Webinar & Conference",
             "Structured session rundown with assigned speakers & moderators",
@@ -1611,10 +1379,10 @@
         icon: `<path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />`,
         idData: {
           shortLabel: "E-Sertifikat & QR",
-          badge: "Modul 04 • Sertifikasi",
-          role: "Peserta Terverifikasi",
           title: "Sertifikat Digital PDF & Validasi QR Code",
           desc: "Penerbitan otomatis sertifikat digital berformat PDF bagi peserta yang telah menyelesaikan kegiatan, dilengkapi QR Code unik untuk validasi keaslian dokumen.",
+          ctaText: "Cek Sertifikat",
+          ctaHref: "/login",
           bullets: [
             "Unduh sertifikat keikutsertaan langsung dalam format PDF",
             "QR Code unik pada setiap sertifikat untuk verifikasi keaslian",
@@ -1624,10 +1392,10 @@
         },
         enData: {
           shortLabel: "E-Certificate & QR",
-          badge: "Module 04 • Certification",
-          role: "Verified Participants",
           title: "Digital PDF Certificate & QR Code Validation",
           desc: "Automated PDF certificate issuance for participants who have attended events, embedded with a unique QR Code for instant authenticity verification.",
+          ctaText: "Verify Certificate",
+          ctaHref: "/login",
           bullets: [
             "One-click participation certificate download in PDF format",
             "Unique QR Code embedded on every certificate for validation",
@@ -1635,270 +1403,332 @@
             "Integrated post-event participant rating & feedback system"
           ]
         }
-      },
-      {
-        id: "verification-rbac",
-        icon: `<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`,
-        idData: {
-          shortLabel: "Verifikasi & Akses",
-          badge: "Modul 05 • Keamanan",
-          role: "Admin / Panitia",
-          title: "Hak Akses Peran & Verifikasi Pembayaran",
-          desc: "Pemisahan hak akses aman antara Admin/Panitia dan Peserta, dilengkapi panel verifikasi bukti pembayaran serta pembaruan status pendaftaran secara terstruktur.",
-          bullets: [
-            "Autentikasi Login & Register terpisah sesuai peran pengguna",
-            "Verifikasi bukti pembayaran peserta oleh Admin/Panitia",
-            "Kontrol status: Menunggu Verifikasi, Diterima, atau Ditolak",
-            "Dukungan dwibahasa (Indonesia / Inggris) di seluruh antarmuka"
-          ]
-        },
-        enData: {
-          shortLabel: "Verification & Roles",
-          badge: "Module 05 • Security",
-          role: "Admin / Committee",
-          title: "Role-Based Access & Payment Verification",
-          desc: "Secure role separation between Admin/Committee and Participants, equipped with payment proof verification and structured registration status approvals.",
-          bullets: [
-            "Dedicated Login & Register authentication by user role",
-            "Admin/Committee verification workflow for payment receipts",
-            "Status management: Pending Verification, Approved, or Rejected",
-            "Full bilingual support (Indonesian / English) across the UI"
-          ]
-        }
-      },
-      {
-        id: "analytics-excel",
-        icon: `<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />`,
-        idData: {
-          shortLabel: "Statistik & Excel",
-          badge: "Modul 06 • Pelaporan",
-          role: "Admin & Penyelenggara",
-          title: "Dashboard Statistik, CRUD & Ekspor Excel",
-          desc: "Pantau statistik jumlah kegiatan, peserta, dan narasumber secara langsung, kelola data CRUD lengkap dengan paginasi, serta ekspor rekapitulasi peserta ke format Excel.",
-          bullets: [
-            "Dashboard statistik jumlah kegiatan, peserta & narasumber",
-            "CRUD lengkap data acara, narasumber, moderator & panitia",
-            "Laporan rekapitulasi jumlah peserta berdasarkan kegiatan",
-            "Ekspor daftar peserta per kegiatan ke format Excel (.xlsx)"
-          ]
-        },
-        enData: {
-          shortLabel: "Analytics & Excel",
-          badge: "Module 06 • Reporting",
-          role: "Admin & Organizers",
-          title: "Statistics Dashboard, CRUD & Excel Export",
-          desc: "Monitor live counts of events, participants, and speakers, manage full CRUD records with pagination, and export participant reports directly to Excel format.",
-          bullets: [
-            "Live statistics dashboard for events, participants & speakers",
-            "Full CRUD management for events, speakers, moderators & committee",
-            "Participant headcount summary reports grouped by event",
-            "One-click export of event participant lists to Excel (.xlsx)"
-          ]
-        }
       }
     ];
 
-    let selectedFeatureIndex = 0;
-    let isFeatureModalOpen = false;
-    let orbitBaseAngle = -Math.PI / 2;
-    let orbitHoverPaused = false;
-    let orbitAnimFrameId = null;
-    let lastOrbitTimestamp = null;
-    let bubbleDomNodes = [];
+    function initLeftBottomPlanet3D() {
+      const container = document.getElementById("planet-3d-container");
+      if (!container || typeof THREE === "undefined") return;
 
-    function buildOrbitalBubbles() {
-      const layer = document.getElementById("orbit-bubbles-layer");
-      if (!layer) return;
+      const width = container.offsetWidth || 380;
+      const height = container.offsetHeight || 380;
 
-      layer.innerHTML = "";
-      bubbleDomNodes = [];
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.z = 5.4;
 
-      orbitalFeatures.forEach((feat, idx) => {
-        const isSelected = idx === selectedFeatureIndex && isFeatureModalOpen;
-        const localized = currentLang === "en" ? feat.enData : feat.idData;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = "";
+      container.appendChild(renderer.domElement);
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.setAttribute("aria-label", localized.shortLabel);
-        btn.className = isSelected
-          ? "orbit-bubble-node pointer-events-auto group flex h-16 w-16 sm:h-[92px] sm:w-[92px] items-center justify-center rounded-full bg-[#14532D] text-white ring-4 ring-[#A2D2B1] cursor-pointer"
-          : "orbit-bubble-node pointer-events-auto group flex h-16 w-16 sm:h-[92px] sm:w-[92px] items-center justify-center rounded-full bg-white hover:bg-[#14532D] text-[#0D2B22] hover:text-white border-2 border-[#A2D2B1] cursor-pointer";
+      const texW = 1024, texH = 512;
+      const diffCanvas = document.createElement("canvas");
+      diffCanvas.width = texW; diffCanvas.height = texH;
+      const ctx = diffCanvas.getContext("2d");
 
-        btn.innerHTML = `
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 sm:h-9 sm:w-9 transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            ${feat.icon}
-          </svg>
+      const bumpCanvas = document.createElement("canvas");
+      bumpCanvas.width = texW; bumpCanvas.height = texH;
+      const bCtx = bumpCanvas.getContext("2d");
 
-          <!-- Tooltip Label Selalu Tegak Lurus (0deg) -->
-          <span class="pointer-events-none absolute -bottom-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-extrabold shadow-md transition-all duration-200 bg-[#0D2B22] text-white opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0">
-            ${localized.shortLabel}
-          </span>
-        `;
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, texH);
+      baseGrad.addColorStop(0.0, "#3B0764");
+      baseGrad.addColorStop(0.28, "#312E81");
+      baseGrad.addColorStop(0.52, "#1E1B4B");
+      baseGrad.addColorStop(0.76, "#115E59");
+      baseGrad.addColorStop(1.0, "#0F172A");
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, texW, texH);
 
-        btn.addEventListener("mouseenter", () => {
-          orbitHoverPaused = true;
+      bCtx.fillStyle = "#404040";
+      bCtx.fillRect(0, 0, texW, texH);
+
+      const palette = ["#6D28D9", "#7C3AED", "#0D9488", "#4F46E5", "#2DD4BF", "#A855F7"];
+
+      for (let i = 0; i < 160; i++) {
+        const cx = ((Math.sin(i * 17.31) * 43758.5453) % 1 + 1) % 1 * texW;
+        const cy = (((Math.sin(i * 91.77) * 43758.5453) % 1 + 1) % 1) * (texH * 0.78) + texH * 0.11;
+        const r = 24 + (i % 7) * 14;
+        const color = palette[i % palette.length];
+
+        [-texW, 0, texW].forEach((offsetX) => {
+          const dGrad = ctx.createRadialGradient(cx + offsetX, cy, r * 0.1, cx + offsetX, cy, r);
+          dGrad.addColorStop(0, color);
+          dGrad.addColorStop(1, "rgba(30, 27, 75, 0)");
+          ctx.fillStyle = dGrad;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.arc(cx + offsetX, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          const bGrad = bCtx.createRadialGradient(cx + offsetX, cy, r * 0.05, cx + offsetX, cy, r * 0.85);
+          bGrad.addColorStop(0, "rgba(225, 225, 225, 0.45)");
+          bGrad.addColorStop(1, "rgba(64, 64, 64, 0)");
+          bCtx.fillStyle = bGrad;
+          bCtx.beginPath();
+          bCtx.arc(cx + offsetX, cy, r * 0.85, 0, Math.PI * 2);
+          bCtx.fill();
+
+          if (i % 15 === 0) {
+            ctx.beginPath();
+            ctx.arc(cx + offsetX + 4, cy - 2, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#FDE68A";
+            ctx.globalAlpha = 0.7;
+            ctx.fill();
+          }
         });
-        btn.addEventListener("mouseleave", () => {
-          orbitHoverPaused = false;
+      }
+      ctx.globalAlpha = 1;
+
+      const cloudCanvas = document.createElement("canvas");
+      cloudCanvas.width = texW; cloudCanvas.height = texH;
+      const cCtx = cloudCanvas.getContext("2d");
+
+      for (let i = 0; i < 95; i++) {
+        const x = (i * 89) % texW;
+        const y = 35 + ((i * 59) % (texH - 70));
+        const len = 45 + (i % 6) * 22;
+
+        [-texW, 0, texW].forEach((offsetX) => {
+          cCtx.strokeStyle = i % 2 === 0 ? "rgba(233, 213, 255, 0.30)" : "rgba(165, 243, 252, 0.24)";
+          cCtx.lineWidth = 3 + (i % 4) * 2;
+          cCtx.lineCap = "round";
+          cCtx.beginPath();
+          cCtx.moveTo(x + offsetX, y);
+          cCtx.bezierCurveTo(x + offsetX + len * 0.3, y - 10, x + offsetX + len * 0.7, y + 10, x + offsetX + len, y);
+          cCtx.stroke();
         });
-        btn.addEventListener("click", () => {
-          openFeaturePopupModal(idx);
-        });
-
-        layer.appendChild(btn);
-        bubbleDomNodes.push(btn);
-      });
-
-      positionOrbitalBubbles();
-    }
-
-    function positionOrbitalBubbles() {
-      const stage = document.getElementById("orbit-stage-wrapper");
-      if (!stage || bubbleDomNodes.length === 0) return;
-
-      const stageW = stage.offsetWidth || 660;
-      const stageH = stage.offsetHeight || 580;
-
-      const radiusX = stageW >= 620 ? 260 : stageW >= 500 ? 225 : 142;
-      const radiusY = stageH >= 560 ? 220 : stageH >= 500 ? 195 : 138;
-      const total = bubbleDomNodes.length;
-
-      bubbleDomNodes.forEach((btn, idx) => {
-        const angle = orbitBaseAngle + (idx * (Math.PI * 2)) / total;
-        const x = Math.cos(angle) * radiusX;
-        const y = Math.sin(angle) * radiusY;
-
-        const depthFactor = (Math.sin(angle) + 1) / 2;
-        const baseScale = 0.78 + depthFactor * 0.44;
-        const activeBoost = (idx === selectedFeatureIndex && isFeatureModalOpen) ? 1.05 : 1.0;
-        const finalScale = (baseScale * activeBoost).toFixed(3);
-
-        const opacity = (0.8 + depthFactor * 0.2).toFixed(2);
-        const zIndex = (idx === selectedFeatureIndex && isFeatureModalOpen) ? 35 : Math.round(15 + depthFactor * 18);
-
-        const shadowBlur = Math.round(12 + depthFactor * 20);
-        const shadowAlpha = (0.09 + depthFactor * 0.14).toFixed(2);
-        btn.style.boxShadow = `0 ${Math.round(5 + depthFactor * 10)}px ${shadowBlur}px rgba(13, 43, 34, ${shadowAlpha})`;
-
-        btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${finalScale})`;
-        btn.style.opacity = opacity;
-        btn.style.zIndex = zIndex;
-      });
-    }
-
-    function startOrbitAnimationLoop() {
-      if (orbitAnimFrameId) cancelAnimationFrame(orbitAnimFrameId);
-
-      function step(timestamp) {
-        if (!lastOrbitTimestamp) lastOrbitTimestamp = timestamp;
-        const deltaSec = (timestamp - lastOrbitTimestamp) / 1000;
-        lastOrbitTimestamp = timestamp;
-
-        if (!orbitHoverPaused && !isFeatureModalOpen) {
-          orbitBaseAngle = (orbitBaseAngle + deltaSec * 0.22) % (Math.PI * 2);
-          positionOrbitalBubbles();
-        }
-
-        orbitAnimFrameId = requestAnimationFrame(step);
       }
 
-      orbitAnimFrameId = requestAnimationFrame(step);
+      const diffTex = new THREE.CanvasTexture(diffCanvas);
+      const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+      const cloudTex = new THREE.CanvasTexture(cloudCanvas);
+      diffTex.wrapS = bumpTex.wrapS = cloudTex.wrapS = THREE.RepeatWrapping;
+
+      const planetGroup = new THREE.Group();
+      planetGroup.rotation.z = THREE.MathUtils.degToRad(21);
+      scene.add(planetGroup);
+
+      const planetMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.48, 64, 64),
+        new THREE.MeshStandardMaterial({ map: diffTex, bumpMap: bumpTex, bumpScale: 0.018, roughness: 0.65, metalness: 0.14 })
+      );
+      planetGroup.add(planetMesh);
+
+      const cloudMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.52, 64, 64),
+        new THREE.MeshStandardMaterial({ map: cloudTex, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      planetGroup.add(cloudMesh);
+
+      const atmosMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.64, 64, 64),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `varying vec3 vNormal; void main() { float intensity = pow(0.64 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0); gl_FragColor = vec4(0.62, 0.42, 0.98, 1.0) * intensity * 1.48; }`
+        })
+      );
+      scene.add(atmosMesh);
+
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+      sunLight.position.set(4.5, 3, 5);
+      scene.add(sunLight);
+
+      const rimLight = new THREE.DirectionalLight(0x2dd4bf, 0.85);
+      rimLight.position.set(-4.5, -2, -3);
+      scene.add(rimLight);
+      scene.add(new THREE.AmbientLight(0x1e1b4b, 0.95));
+
+      function renderPlanet() {
+        requestAnimationFrame(renderPlanet);
+        planetMesh.rotation.y -= 0.0032;
+        cloudMesh.rotation.y -= 0.004;
+        renderer.render(scene, camera);
+      }
+      renderPlanet();
+
+      window.addEventListener("resize", () => {
+        const w = container.offsetWidth || 380;
+        const h = container.offsetHeight || 380;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
     }
 
-    function nextOrbitalFeature() {
-      const nextIdx = (selectedFeatureIndex + 1) % orbitalFeatures.length;
-      openFeaturePopupModal(nextIdx);
-    }
+    let selectedFeatureIdx = 0;
+    const baseOrbitVelocity = -0.26;
+    let currentOrbitVelocity = baseOrbitVelocity;
+    let orbitAngle = -0.35;
+    let isOrbitDragging = false;
+    let dragStartX = 0;
+    let dragMovedDistance = 0;
+    let lastFrameTime = null;
+    let starNodes = [];
 
-    function prevOrbitalFeature() {
-      const prevIdx = (selectedFeatureIndex - 1 + orbitalFeatures.length) % orbitalFeatures.length;
-      openFeaturePopupModal(prevIdx);
-    }
-
-    function openFeaturePopupModal(index) {
-      selectedFeatureIndex = index;
-      isFeatureModalOpen = true;
-      buildOrbitalBubbles();
-
-      const feat = orbitalFeatures[index];
-      const data = currentLang === "en" ? feat.enData : feat.idData;
+    function renderRightDetailBox(index, animateSwap = true) {
+      selectedFeatureIdx = index;
+      const featObj = featuresData[index];
+      const feat = currentLang === "en" ? featObj.enData : featObj.idData;
       const dict = i18nStrings[currentLang];
+      const box = document.getElementById("feature-detail-box");
+      if (!box) return;
 
-      showGlobalModal(`
-        <div class="p-6 sm:p-8">
-          <div class="flex flex-wrap items-center gap-2.5 pr-10 mb-5">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#A2D2B1]/45 text-[#0D2B22] text-xs font-extrabold">
-              ${data.badge}
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">
-              ${dict.inspectorRoleLabel}: <strong class="text-[#14532D]">${data.role}</strong>
-            </span>
-          </div>
-
-          <div class="flex items-start gap-4 mb-4">
-            <div class="flex h-14 w-14 p-3 items-center justify-center rounded-2xl bg-[#0D2B22] text-[#A2D2B1] shrink-0 shadow-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                ${feat.icon}
-              </svg>
+      box.innerHTML = `
+        <div class="${animateSwap ? "animate-panel-swap" : ""}">
+          <div class="flex items-start gap-4 mb-5">
+            <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-slate-950 shrink-0 shadow-lg shadow-sky-500/25">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${featObj.icon}</svg>
             </div>
             <div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0D2B22] leading-snug">
-                ${data.title}
-              </h3>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">${feat.title}</h3>
             </div>
           </div>
-
-          <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed mb-6">
-            ${data.desc}
-          </p>
-
-          <div class="rounded-2xl bg-[#F8FAFC] p-4 sm:p-5 border border-slate-200/80 mb-6">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
-              ${dict.inspectorCapabilitiesLabel}
-            </div>
+          <p class="text-sm sm:text-[15px] text-slate-300 leading-relaxed mb-6">${feat.desc}</p>
+          <div class="rounded-2xl bg-slate-950/75 border border-sky-400/15 p-4 sm:p-5 mb-6">
+            <div class="font-mono-code text-[11px] font-bold uppercase tracking-wider text-sky-400/80 mb-3">${dict.orbitCapabilitiesLabel}</div>
             <ul class="space-y-2.5">
-              ${data.bullets.map((b) => `
-                <li class="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-slate-700">
-                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#14532D]/10 text-[#14532D] text-xs font-extrabold shrink-0 mt-0.5">✓</span>
+              ${feat.bullets.map((b) => `
+                <li class="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-slate-200">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-sky-400/15 text-sky-300 text-xs font-extrabold shrink-0 mt-0.5">★</span>
                   <span>${b}</span>
-                </li>
-              `).join("")}
+                </li>`).join("")}
             </ul>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
             <div class="flex items-center gap-2">
-              <button
-                type="button"
-                onclick="prevOrbitalFeature()"
-                aria-label="Modul sebelumnya"
-                class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0D2B22] font-bold transition cursor-pointer"
-              >
-                ‹
-              </button>
-              <span class="text-xs font-extrabold text-slate-500 px-1.5">
-                0${index + 1} / 0${orbitalFeatures.length}
-              </span>
-              <button
-                type="button"
-                onclick="nextOrbitalFeature()"
-                aria-label="Modul berikutnya"
-                class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-[#0D2B22] font-bold transition cursor-pointer"
-              >
-                ›
-              </button>
+              <button type="button" onclick="selectPrevStar()" aria-label="Fitur sebelumnya" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold transition cursor-pointer">‹</button>
+              <span class="font-mono-code text-xs font-bold text-slate-400 px-1.5">0${index + 1} / 0${featuresData.length}</span>
+              <button type="button" onclick="selectNextStar()" aria-label="Fitur berikutnya" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-bold transition cursor-pointer">›</button>
             </div>
-
-            <a
-              href="/signup"
-              class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#14532D] hover:bg-[#0D2B22] text-white text-xs sm:text-sm font-bold shadow-sm transition"
-            >
-              <span>${dict.inspectorCtaBtn}</span>
-              <span>→</span>
+            <a href="${feat.ctaHref}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-sky-500/20 transition">
+              <span>${feat.ctaText}</span><span>→</span>
             </a>
           </div>
         </div>
-      `);
+      `;
+      updateStarActiveStyles();
+    }
+
+    function selectNextStar() { renderRightDetailBox((selectedFeatureIdx + 1) % featuresData.length, true); }
+    function selectPrevStar() { renderRightDetailBox((selectedFeatureIdx - 1 + featuresData.length) % featuresData.length, true); }
+
+    function buildOrbitingStarBubbles() {
+      const layer = document.getElementById("star-bubbles-layer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      starNodes = [];
+
+      featuresData.forEach((featObj, idx) => {
+        const feat = currentLang === "en" ? featObj.enData : featObj.idData;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-label", feat.shortLabel);
+        btn.className = "star-orbit-node pointer-events-auto group flex flex-col items-center justify-center cursor-pointer focus:outline-none";
+        btn.innerHTML = `
+          <div class="relative flex items-center justify-center">
+            <span class="star-halo absolute -inset-3 rounded-full bg-sky-400/25 blur-md pointer-events-none"></span>
+            <div class="star-core relative flex h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] items-center justify-center rounded-full bg-slate-900/95 border-2 border-sky-300/65 text-sky-200 shadow-[0_0_26px_rgba(56,189,248,0.45)] transition-all duration-200 group-hover:scale-110 group-hover:border-white group-hover:text-white">
+              <svg class="absolute -top-1.5 -right-1.5 w-5 h-5 text-amber-300 drop-shadow-[0_0_6px_rgba(252,211,77,0.9)]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 sm:h-9 sm:w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${featObj.icon}</svg>
+            </div>
+          </div>
+          <span class="star-label mt-2.5 px-4 py-1 rounded-full bg-slate-950/90 border border-sky-400/35 text-xs sm:text-[13px] font-bold text-sky-100 whitespace-nowrap shadow-md backdrop-blur-md transition-colors">${feat.shortLabel}</span>
+        `;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (dragMovedDistance > 8) return;
+          renderRightDetailBox(idx, true);
+        });
+        layer.appendChild(btn);
+        starNodes.push(btn);
+      });
+      updateStarActiveStyles();
+      positionOrbitingStars();
+    }
+
+    function updateStarActiveStyles() {
+      starNodes.forEach((btn, idx) => {
+        const core = btn.querySelector(".star-core");
+        const label = btn.querySelector(".star-label");
+        if (!core || !label) return;
+        if (idx === selectedFeatureIdx) {
+          core.className = "star-core relative flex h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] items-center justify-center rounded-full bg-gradient-to-br from-sky-300 to-blue-500 border-2 border-white text-slate-950 shadow-[0_0_36px_rgba(56,189,248,0.95)] scale-110 transition-all duration-200";
+          label.className = "star-label mt-2.5 px-4 py-1 rounded-full bg-sky-400 text-slate-950 border border-white text-xs sm:text-[13px] font-extrabold whitespace-nowrap shadow-lg transition-colors";
+        } else {
+          core.className = "star-core relative flex h-[72px] w-[72px] sm:h-[84px] sm:w-[84px] items-center justify-center rounded-full bg-slate-900/95 border-2 border-sky-300/60 text-sky-200 shadow-[0_0_24px_rgba(56,189,248,0.4)] transition-all duration-200 group-hover:scale-110 group-hover:border-white group-hover:text-white";
+          label.className = "star-label mt-2.5 px-4 py-1 rounded-full bg-slate-950/90 border border-sky-400/30 text-xs sm:text-[13px] font-bold text-sky-100 whitespace-nowrap shadow-md backdrop-blur-md transition-colors";
+        }
+      });
+    }
+
+    function positionOrbitingStars() {
+      const stage = document.getElementById("orbit-drag-stage");
+      if (!stage || starNodes.length === 0) return;
+
+      const stageW = stage.offsetWidth || 700;
+      const rx = stageW >= 640 ? 305 : stageW >= 460 ? 235 : 165;
+      const ry = stageW >= 640 ? 118 : stageW >= 460 ? 96 : 74;
+      const tiltRad = (-11 * Math.PI) / 180;
+      const cosT = Math.cos(tiltRad);
+      const sinT = Math.sin(tiltRad);
+
+      starNodes.forEach((btn, idx) => {
+        const theta = orbitAngle + (idx * Math.PI * 2) / starNodes.length;
+        const rawX = Math.cos(theta) * rx;
+        const rawY = Math.sin(theta) * ry;
+        const x = rawX * cosT - rawY * sinT;
+        const y = rawX * sinT + rawY * cosT;
+        const depth = (Math.sin(theta) + 1) / 2;
+        btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${(0.82 + depth * 0.34).toFixed(3)})`;
+        btn.style.opacity = (0.7 + depth * 0.3).toFixed(2);
+        btn.style.zIndex = Math.sin(theta) >= 0 ? 20 : 5;
+      });
+    }
+
+    function startStarOrbitLoop() {
+      function step(timestamp) {
+        if (!lastFrameTime) lastFrameTime = timestamp;
+        const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = timestamp;
+        if (!isOrbitDragging) {
+          currentOrbitVelocity += (baseOrbitVelocity - currentOrbitVelocity) * 0.04;
+          orbitAngle = (orbitAngle + currentOrbitVelocity * dt) % (Math.PI * 2);
+          positionOrbitingStars();
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function initOrbitDragHandlers() {
+      const stage = document.getElementById("orbit-drag-stage");
+      if (!stage) return;
+      const onDown = (x) => { isOrbitDragging = true; dragStartX = x; dragMovedDistance = 0; };
+      const onMove = (x) => {
+        if (!isOrbitDragging) return;
+        const dx = x - dragStartX;
+        dragStartX = x;
+        dragMovedDistance += Math.abs(dx);
+        const impulse = dx * 0.0085;
+        orbitAngle = (orbitAngle + impulse) % (Math.PI * 2);
+        currentOrbitVelocity = impulse * 55;
+        positionOrbitingStars();
+      };
+      const onUp = () => { isOrbitDragging = false; };
+      stage.addEventListener("mousedown", (e) => onDown(e.clientX));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX));
+      window.addEventListener("mouseup", onUp);
+      stage.addEventListener("touchstart", (e) => { if (e.touches.length === 1) onDown(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchmove", (e) => { if (e.touches.length === 1) onMove(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchend", onUp);
+      window.addEventListener("resize", positionOrbitingStars);
     }
 
     /* =====================================================================
@@ -1931,8 +1761,6 @@
       }
     ];
 
-    let isVerticalPaused = false;
-
     function initVerticalMarquee() {
       const track = document.getElementById("vertical-photo-track");
       if (!track) return;
@@ -1940,346 +1768,30 @@
       const items = [...verticalMentorSessions, ...verticalMentorSessions];
       items.forEach((item) => {
         const card = document.createElement("div");
-        card.className = "group relative w-full h-44 rounded-2xl border-4 border-white shadow-md overflow-hidden bg-white transition-all duration-300 hover:scale-[1.02] hover:shadow-xl cursor-pointer shrink-0";
+        card.className = "group relative w-full h-44 rounded-2xl border border-sky-400/25 shadow-xl overflow-hidden bg-slate-900 transition-all duration-300 hover:scale-[1.02] hover:border-sky-300/60 cursor-pointer shrink-0";
         card.onclick = () => openPhotoPreviewModal(item);
 
         card.innerHTML = `
           <img
             src="${item.src}"
             alt="${item.tag}"
-            onerror="this.src='https://placehold.co/600x400/0D2B22/ffffff?text=${encodeURIComponent(item.tag)}'"
+            onerror="this.src='https://placehold.co/600x400/0f172a/38bdf8?text=${encodeURIComponent(item.tag)}'"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#0D2B22]/90 via-[#0D2B22]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3.5">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-3.5">
             <div>
               <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">${item.cert}</span>
               <span class="text-white text-xs font-bold leading-snug block">${item.tag}</span>
             </div>
-            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/25 text-white text-xs font-bold shrink-0">↗</span>
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-sky-400/25 border border-sky-300/40 text-sky-200 text-xs font-bold shrink-0">↗</span>
           </div>
         `;
         track.appendChild(card);
       });
     }
 
-    function toggleVerticalMarquee() {
-      const box = document.getElementById("vertical-marquee-box");
-      const icon = document.getElementById("vertical-toggle-icon");
-      const text = document.getElementById("vertical-toggle-text");
-      isVerticalPaused = !isVerticalPaused;
-
-      if (isVerticalPaused) {
-        box.classList.add("vertical-marquee-paused");
-        icon.textContent = "▶";
-        text.textContent = "Putar Slide";
-      } else {
-        box.classList.remove("vertical-marquee-paused");
-        icon.textContent = "❚❚";
-        text.textContent = "Jeda Slide";
-      }
-    }
-
     /* =====================================================================
-       5. SECTION 5: ENVELOPE REVEAL + FANNED TESTIMONIAL CAROUSEL
-       ===================================================================== */
-    const testimonials = [
-      {
-        name: "Dr. Ratna Kusumawardhani",
-        role: "Ketua Panitia Simposium Nasional • FST",
-        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
-        rating: "5.0",
-        quote: "Folio menyederhanakan seluruh alur simposium kami, mulai dari registrasi peserta online, verifikasi bukti bayar, hingga penerbitan e-sertifikat QR Code otomatis."
-      },
-      {
-        name: "Prof. Dr. Hendra Wijaya, M.Sc.",
-        role: "Guru Besar & Reviewer Jurnal • ITB",
-        avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80",
-        rating: "5.0",
-        quote: "Platform ini sangat mudah digunakan, merapikan proses pengumpulan makalah PDF dalam satu tempat, dan membantu tim penelaah bekerja jauh lebih efisien."
-      },
-      {
-        name: "Nadia Rahmawati, S.T., M.T.",
-        role: "Koordinator Riset & Kolokium • BRIN",
-        avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80",
-        rating: "5.0",
-        quote: "Pengalaman mengikuti webinar dan forum pakar terasa sangat terstruktur. Rundown sesi jelas dan verifikasi kredensial pembicara membuat diskusi semakin berbobot."
-      },
-      {
-        name: "Bagus Prakoso, M.Kom.",
-        role: "Dosen & Pemakalah Konferensi • UI",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
-        rating: "5.0",
-        quote: "Sebagai pemakalah, saya bisa memantau status pendaftaran, mencetak e-ticket peserta, serta mengunduh sertifikat PDF hanya dalam hitungan detik setelah sesi berakhir."
-      },
-      {
-        name: "Aulia Putri Maharani",
-        role: "Mahasiswa Pascasarjana • Fakultas Sains & Teknologi",
-        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80",
-        rating: "5.0",
-        quote: "Sangat membantu mahasiswa menemukan seminar, workshop, dan konferensi akademik sesuai bidang riset. Riwayat kegiatan tersimpan rapi dalam satu akun."
-      }
-    ];
-
-    let activeIndex = 0;
-    let isEnvelopePhase = true;
-    let hasTriggeredScrollReveal = false;
-    let envelopeTimers = [];
-
-    let isDragging = false;
-    let startX = 0;
-    let currentDeltaX = 0;
-
-    const cardsContainer = document.getElementById("cards-container");
-    const envelopeBack = document.getElementById("envelope-back");
-    const envelopeFront = document.getElementById("envelope-front");
-    const carouselControls = document.getElementById("carousel-controls");
-    const dotsIndicator = document.getElementById("dots-indicator");
-    const carouselStage = document.getElementById("carousel-stage");
-
-    function getCircularOffset(index, current, total) {
-      let diff = index - current;
-      const half = Math.floor(total / 2);
-      if (diff > half) diff -= total;
-      if (diff < -half) diff += total;
-      return diff;
-    }
-
-    function buildTestimonialCards() {
-      cardsContainer.innerHTML = "";
-      dotsIndicator.innerHTML = "";
-
-      testimonials.forEach((item, index) => {
-        const card = document.createElement("article");
-        card.className = "testimonial-card absolute w-[320px] sm:w-[360px] h-[360px] rounded-[26px] bg-white p-7 sm:p-8 flex flex-col items-center justify-center text-center border border-slate-200/80";
-
-        card.addEventListener("click", () => {
-          if (isEnvelopePhase || Math.abs(currentDeltaX) > 10) return;
-          const offset = getCircularOffset(index, activeIndex, testimonials.length);
-          if (offset === -1) prevSlide();
-          if (offset === 1) nextSlide();
-        });
-
-        card.innerHTML = `
-          <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-md border border-slate-100 mb-4 bg-slate-100 shrink-0">
-            <img
-              src="${item.avatar}"
-              alt="${item.name}"
-              draggable="false"
-              onerror="this.src='https://placehold.co/150x150/0D2B22/ffffff?text=${encodeURIComponent(item.name.charAt(0))}'"
-              class="w-full h-full object-cover"
-            />
-          </div>
-
-          <h3 class="text-lg font-extrabold text-slate-950 tracking-tight leading-snug">
-            ${item.name}
-          </h3>
-          <p class="text-xs font-medium text-slate-400 mt-1 mb-3.5 line-clamp-1">
-            ${item.role}
-          </p>
-
-          <div class="flex items-center justify-center gap-1.5 mb-3.5">
-            <div class="flex items-center gap-0.5 text-amber-400">
-              ${Array(5).fill(`
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                </svg>
-              `).join("")}
-            </div>
-            <span class="text-xs font-extrabold text-slate-900 ml-0.5">${item.rating}</span>
-          </div>
-
-          <blockquote class="text-xs sm:text-[13.5px] text-slate-500 leading-relaxed">
-            “${item.quote}”
-          </blockquote>
-        `;
-
-        cardsContainer.appendChild(card);
-
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.ariaLabel = `Testimoni ${index + 1}`;
-        dot.className = "h-2 rounded-full transition-all duration-300 cursor-pointer bg-slate-300 w-2";
-        dot.onclick = () => {
-          if (isEnvelopePhase) return;
-          activeIndex = index;
-          updateCarouselPositions(0);
-        };
-        dotsIndicator.appendChild(dot);
-      });
-    }
-
-    function updateCarouselPositions(dragOffsetPx = 0) {
-      const cards = cardsContainer.querySelectorAll(".testimonial-card");
-      const dots = dotsIndicator.querySelectorAll("button");
-      const isMobile = window.innerWidth < 640;
-      const spreadX = isMobile ? 265 : 410;
-
-      cards.forEach((card, index) => {
-        const offset = getCircularOffset(index, activeIndex, testimonials.length);
-
-        if (dragOffsetPx !== 0) {
-          card.classList.add("is-dragging");
-        } else {
-          card.classList.remove("is-dragging");
-        }
-
-        if (offset === 0) {
-          const tilt = dragOffsetPx * 0.025;
-          card.style.transform = `translate3d(${dragOffsetPx}px, 0px, 0) rotate(${tilt}deg) scale(1)`;
-          card.style.opacity = "1";
-          card.style.zIndex = "25";
-          card.style.pointerEvents = "auto";
-          card.style.boxShadow = "0 20px 50px rgba(13, 43, 34, 0.08)";
-          card.classList.remove("cursor-pointer");
-        } else if (offset === -1) {
-          const x = -spreadX + dragOffsetPx * 0.65;
-          card.style.transform = `translate3d(${x}px, 14px, 0) rotate(-7deg) scale(0.95)`;
-          card.style.opacity = isMobile ? "0.28" : "0.45";
-          card.style.zIndex = "15";
-          card.style.pointerEvents = "auto";
-          card.style.boxShadow = "0 10px 30px rgba(13, 43, 34, 0.03)";
-          card.classList.add("cursor-pointer");
-        } else if (offset === 1) {
-          const x = spreadX + dragOffsetPx * 0.65;
-          card.style.transform = `translate3d(${x}px, 14px, 0) rotate(7deg) scale(0.95)`;
-          card.style.opacity = isMobile ? "0.28" : "0.45";
-          card.style.zIndex = "15";
-          card.style.pointerEvents = "auto";
-          card.style.boxShadow = "0 10px 30px rgba(13, 43, 34, 0.03)";
-          card.classList.add("cursor-pointer");
-        } else {
-          const dir = offset < 0 ? -1 : 1;
-          card.style.transform = `translate3d(${dir * spreadX * 1.9}px, 40px, 0) rotate(${dir * 14}deg) scale(0.85)`;
-          card.style.opacity = "0";
-          card.style.zIndex = "5";
-          card.style.pointerEvents = "none";
-        }
-      });
-
-      dots.forEach((dot, idx) => {
-        if (idx === activeIndex) {
-          dot.className = "h-2 rounded-full transition-all duration-300 cursor-pointer bg-[#14532D] w-6";
-        } else {
-          dot.className = "h-2 rounded-full transition-all duration-300 cursor-pointer bg-slate-300 hover:bg-slate-400 w-2";
-        }
-      });
-    }
-
-    function playEnvelopeRevealSequence() {
-      envelopeTimers.forEach((t) => clearTimeout(t));
-      envelopeTimers = [];
-
-      isEnvelopePhase = true;
-      activeIndex = 0;
-
-      const cards = cardsContainer.querySelectorAll(".testimonial-card");
-      carouselControls.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
-
-      envelopeBack.style.transform = "translate3d(0, 0px, 0)";
-      envelopeBack.style.opacity = "1";
-      envelopeFront.style.transform = "translate3d(0, 0px, 0)";
-      envelopeFront.style.opacity = "1";
-
-      cards.forEach((card, idx) => {
-        card.classList.remove("is-dragging");
-        if (idx === 0) {
-          card.style.transform = "translate3d(0, 88px, 0) rotate(-3deg) scale(0.94)";
-          card.style.opacity = "1";
-          card.style.zIndex = "20";
-          card.style.boxShadow = "0 15px 35px rgba(13, 43, 34, 0.12)";
-        } else {
-          card.style.transform = "translate3d(0, 120px, 0) scale(0.85)";
-          card.style.opacity = "0";
-          card.style.zIndex = "5";
-        }
-      });
-
-      const t1 = setTimeout(() => {
-        const firstCard = cards[0];
-        if (firstCard) {
-          firstCard.style.transform = "translate3d(0, -12px, 0) rotate(-3.5deg) scale(1)";
-        }
-      }, 300);
-
-      const t2 = setTimeout(() => {
-        envelopeBack.style.transform = "translate3d(0, 140px, 0)";
-        envelopeBack.style.opacity = "0";
-        envelopeFront.style.transform = "translate3d(0, 140px, 0)";
-        envelopeFront.style.opacity = "0";
-
-        isEnvelopePhase = false;
-        updateCarouselPositions(0);
-        carouselControls.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
-      }, 1900);
-
-      envelopeTimers.push(t1, t2);
-    }
-
-    function nextSlide() {
-      if (isEnvelopePhase) return;
-      activeIndex = (activeIndex + 1) % testimonials.length;
-      updateCarouselPositions(0);
-    }
-
-    function prevSlide() {
-      if (isEnvelopePhase) return;
-      activeIndex = (activeIndex - 1 + testimonials.length) % testimonials.length;
-      updateCarouselPositions(0);
-    }
-
-    function handleDragStart(clientX) {
-      if (isEnvelopePhase) return;
-      isDragging = true;
-      startX = clientX;
-      currentDeltaX = 0;
-    }
-
-    function handleDragMove(clientX) {
-      if (!isDragging || isEnvelopePhase) return;
-      currentDeltaX = clientX - startX;
-      updateCarouselPositions(currentDeltaX);
-    }
-
-    function handleDragEnd() {
-      if (!isDragging) return;
-      isDragging = false;
-      const threshold = 65;
-      if (currentDeltaX < -threshold) nextSlide();
-      else if (currentDeltaX > threshold) prevSlide();
-      else updateCarouselPositions(0);
-
-      setTimeout(() => {
-        currentDeltaX = 0;
-      }, 50);
-    }
-
-    carouselStage.addEventListener("mousedown", (e) => handleDragStart(e.clientX));
-    window.addEventListener("mousemove", (e) => handleDragMove(e.clientX));
-    window.addEventListener("mouseup", handleDragEnd);
-
-    carouselStage.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 0) handleDragStart(e.touches[0].clientX);
-    }, { passive: true });
-
-    carouselStage.addEventListener("touchmove", (e) => {
-      if (e.touches.length > 0) handleDragMove(e.touches[0].clientX);
-    }, { passive: true });
-
-    carouselStage.addEventListener("touchend", handleDragEnd);
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") prevSlide();
-      if (e.key === "ArrowRight") nextSlide();
-      if (e.key === "Escape") closeGlobalModal();
-    });
-
-    window.addEventListener("resize", () => {
-      positionOrbitalBubbles();
-      if (!isEnvelopePhase) updateCarouselPositions(0);
-    });
-
-    /* =====================================================================
-       6. MODAL DIREKTORI PEMBICARA & DETAIL FOTO KEGIATAN
+       5. MODAL KREDENSIAL & DETAIL FOTO KEGIATAN (DARK SPACE)
        ===================================================================== */
     const globalModal = document.getElementById("global-modal");
     const globalModalContent = document.getElementById("global-modal-content");
@@ -2299,35 +1811,35 @@
     function closeGlobalModal() {
       globalModal.classList.add("hidden");
       globalModal.classList.remove("flex");
-      if (isFeatureModalOpen) {
-        isFeatureModalOpen = false;
-        buildOrbitalBubbles();
-      }
     }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeGlobalModal();
+    });
 
     function openPhotoPreviewModal(item) {
       const speakerLine = item.speaker
-        ? `<p class="text-xs sm:text-sm font-bold text-[#14532D] mb-2">${item.speaker}</p>`
+        ? `<p class="text-xs sm:text-sm font-bold text-sky-300 mb-2">${item.speaker}</p>`
         : "";
       const certBadge = item.cert
-        ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">${item.cert}</span>`
+        ? `<span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/15 border border-amber-300/30 text-amber-200">${item.cert}</span>`
         : "";
 
       showGlobalModal(`
-        <div class="h-64 sm:h-72 w-full bg-slate-100 overflow-hidden">
+        <div class="h-64 sm:h-72 w-full bg-slate-900 overflow-hidden">
           <img src="${item.src}" alt="${item.tag}" class="w-full h-full object-cover" />
         </div>
         <div class="p-6 sm:p-7">
           <div class="flex flex-wrap items-center gap-2 mb-2.5">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#A2D2B1]/45 text-[#0D2B22]">${item.tag}</span>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 border border-sky-400/30 text-sky-200">${item.tag}</span>
             ${certBadge}
           </div>
-          <h3 class="text-xl font-extrabold text-[#0D2B22] mb-1">${item.title}</h3>
+          <h3 class="text-xl font-extrabold text-white mb-1">${item.title}</h3>
           ${speakerLine}
-          <p class="text-sm text-slate-600 leading-relaxed mb-6">${item.desc}</p>
-          <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
-            <button type="button" onclick="closeGlobalModal()" class="px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Tutup</button>
-            <a href="/signup" class="px-5 py-2.5 rounded-full text-sm font-bold bg-[#14532D] hover:bg-[#0D2B22] text-white transition">Daftar Sesi Serupa</a>
+          <p class="text-sm text-slate-300 leading-relaxed mb-6">${item.desc}</p>
+          <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+            <button type="button" onclick="closeGlobalModal()" class="px-5 py-2.5 rounded-full text-sm font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer">Tutup</button>
+            <a href="/signup" class="px-5 py-2.5 rounded-full text-sm font-extrabold bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 transition">Daftar Sesi Serupa</a>
           </div>
         </div>
       `);
@@ -2337,108 +1849,57 @@
       if (type === "curation") {
         showGlobalModal(`
           <div class="p-6 sm:p-8">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 mb-3">Standar Kurasi Pakar</span>
-            <h3 class="text-2xl font-extrabold text-[#0D2B22] mb-2">100% Pembina &amp; Pembicara Terkurasi</h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4">Setiap pembina melewati proses verifikasi rekam jejak akademik dan profesional sebelum memandu sesi:</p>
-            <ul class="space-y-2.5 text-sm text-slate-700 mb-6">
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Verifikasi publikasi ilmiah bereputasi (Scopus / SINTA) atau rekam jejak riset terapan.</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Sertifikasi kompetensi profesi nasional (BNSP) maupun lisensi internasional aktif.</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Evaluasi rating dan komentar peserta secara berkala untuk menjaga mutu diskusi.</span></li>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 border border-amber-300/30 text-amber-200 mb-3">Standar Kurasi Pakar</span>
+            <h3 class="text-2xl font-extrabold text-white mb-2">100% Pembina &amp; Pembicara Terkurasi</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">Setiap pembina melewati proses verifikasi rekam jejak akademik dan profesional sebelum memandu sesi:</p>
+            <ul class="space-y-2.5 text-sm text-slate-200 mb-6">
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Verifikasi publikasi ilmiah bereputasi (Scopus / SINTA) atau rekam jejak riset terapan.</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Sertifikasi kompetensi profesi nasional (BNSP) maupun lisensi internasional aktif.</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Evaluasi rating dan komentar peserta secara berkala untuk menjaga mutu diskusi.</span></li>
             </ul>
-            <button type="button" onclick="closeGlobalModal()" class="w-full py-3 rounded-full bg-[#14532D] text-white text-sm font-bold cursor-pointer">Mengerti</button>
-          </div>
-        `);
-      } else if (type === "syllabus") {
-        showGlobalModal(`
-          <div class="p-6 sm:p-8">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 mb-3">Kurikulum &amp; Modul</span>
-            <h3 class="text-2xl font-extrabold text-[#0D2B22] mb-2">Materi Terakreditasi &amp; Terstruktur</h3>
-            <p class="text-sm text-slate-600 leading-relaxed mb-4">Seluruh rangkaian seminar, workshop, dan konferensi disusun dengan capaian pembelajaran terukur:</p>
-            <ul class="space-y-2.5 text-sm text-slate-700 mb-6">
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Rundown sesi lengkap mencakup narasumber, moderator, waktu, dan topik pembahasan.</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Dilengkapi studi kasus nyata, templat penulisan ilmiah PDF, dan sesi bedah karya.</span></li>
-              <li class="flex items-start gap-2.5"><span class="text-[#14532D] font-bold">✓</span><span>Penerbitan e-sertifikat PDF resmi dilengkapi QR Code untuk validasi keaslian sertifikat.</span></li>
-            </ul>
-            <button type="button" onclick="closeGlobalModal()" class="w-full py-3 rounded-full bg-[#14532D] text-white text-sm font-bold cursor-pointer">Mengerti</button>
+            <button type="button" onclick="closeGlobalModal()" class="w-full py-3 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 text-sm font-extrabold cursor-pointer">Mengerti</button>
           </div>
         `);
       } else {
         showGlobalModal(`
           <div class="p-6 sm:p-8">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#A2D2B1]/45 text-[#0D2B22] mb-3">Direktori Narasumber</span>
-            <h3 class="text-2xl font-extrabold text-[#0D2B22] mb-2">Pembina &amp; Pembicara Terverifikasi</h3>
-            <p class="text-sm text-slate-600 mb-4">Daftar narasumber dan moderator yang memandu forum ilmiah Fakultas Sains dan Teknologi:</p>
-            <div class="space-y-3 mb-6">
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5">
-                <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80" alt="Prof. Hendra" class="w-12 h-12 rounded-xl object-cover shrink-0" />
-                <div>
-                  <div class="font-bold text-sm text-[#0D2B22]">Prof. Dr. Hendra Wijaya, M.Sc.</div>
-                  <div class="text-xs text-[#14532D] font-semibold">Guru Besar Metodologi Riset • Asesor BNSP</div>
-                </div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5">
-                <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80" alt="Dr. Nadia" class="w-12 h-12 rounded-xl object-cover shrink-0" />
-                <div>
-                  <div class="font-bold text-sm text-[#0D2B22]">Dr. Nadia Rahmawati, S.T., M.T.</div>
-                  <div class="text-xs text-[#14532D] font-semibold">Pakar Keamanan Informasi • Certified Auditor (CISA)</div>
-                </div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Dr. Bagus" class="w-12 h-12 rounded-xl object-cover shrink-0" />
-                <div>
-                  <div class="font-bold text-sm text-[#0D2B22]">Dr. Ir. Bagus Prakoso, M.Eng.</div>
-                  <div class="text-xs text-[#14532D] font-semibold">Pembina Inovasi &amp; Hilirisasi Riset • Pemegang 6 Paten</div>
-                </div>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <button type="button" onclick="closeGlobalModal()" class="w-1/2 py-3 rounded-full border border-slate-300 text-slate-700 text-sm font-bold cursor-pointer">Tutup</button>
-              <a href="/signup" class="w-1/2 py-3 rounded-full bg-[#14532D] hover:bg-[#0D2B22] text-white text-sm font-bold text-center transition">Daftar Sebagai Peserta</a>
-            </div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 border border-sky-400/30 text-sky-200 mb-3">Kurikulum &amp; Modul</span>
+            <h3 class="text-2xl font-extrabold text-white mb-2">Materi Terakreditasi &amp; Terstruktur</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">Seluruh rangkaian seminar, workshop, dan konferensi disusun dengan capaian pembelajaran terukur:</p>
+            <ul class="space-y-2.5 text-sm text-slate-200 mb-6">
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Rundown sesi lengkap mencakup narasumber, moderator, waktu, dan topik pembahasan.</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Dilengkapi studi kasus nyata, templat penulisan ilmiah PDF, dan sesi bedah karya.</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-sky-400 font-bold">✓</span><span>Penerbitan e-sertifikat PDF resmi dilengkapi QR Code untuk validasi keaslian sertifikat.</span></li>
+            </ul>
+            <button type="button" onclick="closeGlobalModal()" class="w-full py-3 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 text-sm font-extrabold cursor-pointer">Mengerti</button>
           </div>
         `);
       }
     }
 
     /* =====================================================================
-       7. INISIALISASI HALAMAN
+       6. INISIALISASI HALAMAN
        ===================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
       try {
         const savedLanguage = localStorage.getItem("seminarhub.language");
         if (savedLanguage === "en" || savedLanguage === "id") {
-          setLanguage(savedLanguage);
+          currentLang = savedLanguage;
         }
       } catch (err) {}
 
+      initGlobalTwinklingStarfield();
       initOrbitingStarsAndMeteors();
       initOrbitingRocket();
       initTexturedPlanet();
-      updateNavbarAppearance();
+      initNavbarScrollSpy();
 
       initHorizontalMarquee();
-      buildOrbitalBubbles();
-      startOrbitAnimationLoop();
+      initLeftBottomPlanet3D();
+      initOrbitDragHandlers();
+      startStarOrbitLoop();
       initVerticalMarquee();
-      buildTestimonialCards();
-
-      const testimoniSection = document.getElementById("testimoni");
-      if ("IntersectionObserver" in window && testimoniSection) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting && !hasTriggeredScrollReveal) {
-                hasTriggeredScrollReveal = true;
-                playEnvelopeRevealSequence();
-              }
-            });
-          },
-          { threshold: 0.25 }
-        );
-        observer.observe(testimoniSection);
-      } else {
-        playEnvelopeRevealSequence();
-      }
+      setLanguage(currentLang);
     });
   </script>
 </body>

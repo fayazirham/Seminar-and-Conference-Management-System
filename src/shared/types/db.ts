@@ -12,6 +12,7 @@ export interface ProfileRow {
   full_name: string
   student_or_employee_number: string | null
   email: string
+  avatar_url: string | null
   phone: string | null
   institution: string | null
   role: UserRole
@@ -133,6 +134,7 @@ export interface RegistrationRow {
     full_name: string
     student_or_employee_number: string | null
     email: string
+    avatar_url: string | null
     phone: string | null
     institution: string | null
   } | null

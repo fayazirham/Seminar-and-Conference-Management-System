@@ -3,11 +3,13 @@ import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 
 export function ParticipantProfilePage() {
-  const { profile } = useAuth()
+  const { profile, refreshProfile } = useAuth()
   const [fullName, setFullName] = useState('')
   const [nimNip, setNimNip] = useState('')
   const [phone, setPhone] = useState('')
   const [institution, setInstitution] = useState('')
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
 
@@ -17,7 +19,63 @@ export function ParticipantProfilePage() {
     setNimNip(profile.student_or_employee_number || '')
     setPhone(profile.phone || '')
     setInstitution(profile.institution || '')
+    setAvatarUrl(profile.avatar_url || null)
   }, [profile])
+
+  async function handleAvatarUpload(file: File) {
+    if (!supabase || !profile?.id) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setSavedMsg('Foto harus berformat JPG, PNG, atau WebP.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setSavedMsg('Ukuran foto maksimal 5 MB.')
+      return
+    }
+
+    setAvatarBusy(true)
+    const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const path = `${profile.id}/${crypto.randomUUID()}.${extension}`
+    const { error: uploadError } = await supabase.storage
+      .from('profile-avatars')
+      .upload(path, file, { upsert: true, contentType: file.type })
+    if (uploadError) {
+      setSavedMsg(`Gagal mengunggah foto: ${uploadError.message}`)
+      setAvatarBusy(false)
+      return
+    }
+
+    const { data } = supabase.storage.from('profile-avatars').getPublicUrl(path)
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ avatar_url: data.publicUrl })
+      .eq('id', profile.id)
+    setAvatarBusy(false)
+    if (profileError) {
+      setSavedMsg(`Foto terunggah, tetapi profil gagal diperbarui: ${profileError.message}`)
+      return
+    }
+    setAvatarUrl(data.publicUrl)
+    await refreshProfile()
+    setSavedMsg('Foto profil berhasil diperbarui.')
+  }
+
+  async function handleAvatarDelete() {
+    if (!supabase || !profile?.id) return
+    setAvatarBusy(true)
+    const { error } = await supabase
+      .from('profiles')
+      .update({ avatar_url: null })
+      .eq('id', profile.id)
+    setAvatarBusy(false)
+    if (error) {
+      setSavedMsg(`Gagal menghapus foto profil: ${error.message}`)
+      return
+    }
+    setAvatarUrl(null)
+    await refreshProfile()
+    setSavedMsg('Foto profil dihapus. Inisial nama akan digunakan kembali.')
+  }
 
   async function handleSaveProfile(e: FormEvent) {
     e.preventDefault()
@@ -59,6 +117,47 @@ export function ParticipantProfilePage() {
               Data ini otomatis digunakan pada formulir pendaftaran kegiatan, E-Ticket, dan
               pencetakan nama pada sertifikat.
             </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          {avatarUrl ? (
+            <img src={avatarUrl} alt={fullName || 'Foto profil'} className="h-20 w-20 rounded-full object-cover ring-2 ring-blue-200" />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-800 ring-2 ring-blue-200">
+              {(fullName || 'P').split(' ').slice(0, 2).map((word) => word[0]).join('').toUpperCase()}
+            </div>
+          )}
+          <div className="space-y-2">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Foto Profil</h3>
+              <p className="text-[11px] text-slate-500">JPG, PNG, atau WebP. Maksimal 5 MB.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <label className="cursor-pointer rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800">
+                {avatarUrl ? 'Ganti Foto' : 'Pilih Foto'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  disabled={avatarBusy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    if (file) handleAvatarUpload(file)
+                  }}
+                />
+              </label>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={handleAvatarDelete}
+                  className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50"
+                >
+                  Hapus Foto
+                </button>
+              )}
+            </div>
           </div>
         </div>
 

@@ -327,9 +327,17 @@ export function ParticipantLayout() {
 
               {/* Participant Profile & Logout [Utama-A] */}
               <div className="flex items-center gap-2 border-l border-slate-200 pl-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200 bg-sky-100 text-xs font-bold text-sky-800">
-                  {initials}
-                </div>
+                {profile?.avatar_url ? (
+                  <img
+                    src={profile.avatar_url}
+                    alt={profile.full_name || 'Foto profil'}
+                    className="h-8 w-8 rounded-full border border-sky-200 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200 bg-sky-100 text-xs font-bold text-sky-800">
+                    {initials}
+                  </div>
+                )}
                 <div className="hidden text-left leading-tight md:block">
                   <div className="text-xs font-semibold text-slate-800">
                     {profile?.full_name || 'Peserta FST'}

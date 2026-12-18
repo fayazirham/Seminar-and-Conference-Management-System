@@ -57,7 +57,7 @@ export function AdminRegistrationsPage() {
         .from('registration')
         .select(`
           *,
-          profiles:participant_id(id, full_name, student_or_employee_number, email, phone, institution),
+          profiles:participant_id(id, full_name, student_or_employee_number, email, avatar_url, phone, institution),
           events:event_id(id, title, starts_at, location, registration_fee, categories(name, slug)),
           papers(*),
           certificates(*),
@@ -699,7 +699,16 @@ export function AdminRegistrationsPage() {
                 return (
                   <tr key={reg.id} className="hover:bg-[#fafbf9]">
                     <td className="p-3.5">
-                      <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
+                      <div className="flex items-center gap-2.5">
+                        {reg.profiles?.avatar_url ? (
+                          <img src={reg.profiles.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                        ) : (
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#eff3e8] text-[10px] font-bold text-[#3c5128]">
+                            {(reg.profiles?.full_name || '?').slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
+                      </div>
                       <span className="text-[11px] text-[#78827c]">
                         {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
                       </span>

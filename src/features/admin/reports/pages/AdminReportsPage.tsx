@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Star } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { ReviewRow } from '../../types'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 interface EventReportRow {
   id: string
@@ -28,6 +29,7 @@ interface RawRegReport {
 }
 
 export function AdminReportsPage() {
+  const { t } = useLanguage()
   const [reportRows, setReportRows] = useState<EventReportRow[]>([])
   const [reviews, setReviews] = useState<ReviewRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -83,10 +85,10 @@ export function AdminReportsPage() {
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / LAPORAN & EVALUASI</p>
-      <h1 className="workspace-title">Laporan peserta & ulasan</h1>
+      <p className="eyebrow">{t('admin.reports.eyebrow')}</p>
+      <h1 className="workspace-title">{t('admin.reports.title')}</h1>
       <p className="muted-copy">
-        Rekapitulasi jumlah pendaftar, tingkat kehadiran, dan rating evaluasi peserta per kegiatan.
+          {t('admin.reports.description')}
       </p>
 
       {/* Tabel Laporan Jumlah Peserta Berdasarkan Kegiatan (Bonus-K) */}

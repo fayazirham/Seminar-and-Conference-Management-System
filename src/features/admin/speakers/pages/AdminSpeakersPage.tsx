@@ -3,8 +3,10 @@ import { Pencil, Trash2, UserPlus } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { SpeakerRow } from '../../types'
 import { AdminModal } from '../../../../shared/components/AdminModal'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 export function AdminSpeakersPage() {
+  const { t } = useLanguage()
   const [speakers, setSpeakers] = useState<SpeakerRow[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
@@ -67,35 +69,35 @@ export function AdminSpeakersPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!supabase || !confirm('Hapus data narasumber ini?')) return
+    if (!supabase || !confirm(t('admin.speakers.deleteConfirm'))) return
     await supabase.from('speaker').delete().eq('id', id)
     loadSpeakers()
   }
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / NARASUMBER</p>
+      <p className="eyebrow">{t('admin.speakers.eyebrow')}</p>
       <div className="page-heading-row">
         <div>
-          <h1 className="workspace-title">Data narasumber</h1>
-          <p className="muted-copy">Kelola profil lengkap pembicara utama, pemateri, dan moderator.</p>
+          <h1 className="workspace-title">{t('admin.speakers.title')}</h1>
+          <p className="muted-copy">{t('admin.speakers.description')}</p>
         </div>
         <button
           type="button"
           onClick={openNew}
           className="primary-button inline-flex cursor-pointer items-center gap-2"
         >
-          <UserPlus className="h-3.5 w-3.5 text-[#d9f36a]" /> Tambah narasumber
+          <UserPlus className="h-3.5 w-3.5 text-[#d9f36a]" /> {t('admin.speakers.add')}
         </button>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
-          <p className="text-xs text-[#78827c]">Memuat data narasumber...</p>
+          <p className="text-xs text-[#78827c]">{t('admin.speakers.loading')}</p>
         ) : speakers.length === 0 ? (
           <div className="table-placeholder col-span-full">
-            <strong>Belum ada data narasumber</strong>
-            <span>Klik "Tambah narasumber" untuk menambahkan profil pembicara.</span>
+             <strong>{t('admin.speakers.empty')}</strong>
+             <span>{t('admin.speakers.add')}</span>
           </div>
         ) : (
           speakers.map((sp) => (

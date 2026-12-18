@@ -4,6 +4,7 @@ import { supabase } from '../../../../lib/supabase/client'
 import type { RegistrationDocumentRow, RegistrationRow } from '../../types'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { AdminModal } from '../../../../shared/components/AdminModal'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 import {
   buildFreeAcceptUpdate,
   buildPaymentVerificationUpdate,
@@ -29,6 +30,7 @@ interface RegistrationCategoryOption {
 }
 
 export function AdminRegistrationsPage() {
+  const { t } = useLanguage()
   const [rows, setRows] = useState<RegistrationRow[]>([])
   const [events, setEvents] = useState<RegistrationEventOption[]>([])
   const [eventCategories, setEventCategories] = useState<RegistrationCategoryOption[]>([])
@@ -458,13 +460,11 @@ export function AdminRegistrationsPage() {
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / PENDAFTARAN & VERIFIKASI</p>
+      <p className="eyebrow">{t('admin.shell.navRegistrations')}</p>
       <div className="page-heading-row">
         <div>
-          <h1 className="workspace-title">Data peserta & verifikasi</h1>
-          <p className="muted-copy">
-            Verifikasi pendaftaran, validasi bukti pembayaran, periksa makalah PDF konferensi, dan ekspor Excel.
-          </p>
+          <h1 className="workspace-title">{t('admin.registrations.title')}</h1>
+          <p className="muted-copy">{t('admin.registrations.description')}</p>
         </div>
         <button
           type="button"
@@ -472,14 +472,14 @@ export function AdminRegistrationsPage() {
           disabled={!selectedEvent}
           className="primary-button inline-flex cursor-pointer items-center gap-2"
         >
-          <Download className="h-3.5 w-3.5 text-[#d9f36a]" /> Ekspor ke Excel (.xls)
+          <Download className="h-3.5 w-3.5 text-[#d9f36a]" /> {t('admin.registrations.export')}
         </button>
       </div>
 
       <div className="mt-7 border border-[#e6eae3] bg-white p-4">
         <div className="relative max-w-3xl">
           <span className="mb-2 block text-xs font-semibold text-[#4b5850]">
-            Pilih event untuk melihat peserta
+            {t('admin.registrations.chooseEvent')}
           </span>
           <button
             type="button"
@@ -681,13 +681,13 @@ export function AdminRegistrationsPage() {
             {loading ? (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-[#78827c]">
-                  Memuat data pendaftaran...
+                  {t('admin.common.loading')}
                 </td>
               </tr>
             ) : paginated.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-[#78827c]">
-                  Belum ada data pendaftaran peserta.
+                  {t('admin.registrations.empty')}
                 </td>
               </tr>
             ) : (

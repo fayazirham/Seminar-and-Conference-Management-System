@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../../../../lib/supabase/client'
 import { getMissingRequiredDocuments } from '../../utils/registration-status'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 interface EventChartItem {
   id: string
@@ -32,6 +33,7 @@ interface ReviewItem {
 
 export function AdminDashboardPage() {
   const location = useLocation()
+  const { t } = useLanguage()
   const [chartFilter, setChartFilter] = useState<'all' | 'accepted' | 'pending'>('all')
   const [kpis, setKpis] = useState({
     events: 0,
@@ -168,7 +170,7 @@ export function AdminDashboardPage() {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
-            Ringkasan Statistik Akademik
+             {t('admin.dashboard.title')}
           </h2>
           <span className="spec-badge spec-bonus">
             [Bonus-A: Dashboard Statistik Kegiatan, Peserta, Narasumber]
@@ -281,7 +283,7 @@ export function AdminDashboardPage() {
 
             <div className="mt-5 space-y-4">
               {chartRows.length === 0 ? (
-                <p className="text-xs text-slate-400">Belum ada data kegiatan.</p>
+             <p className="text-xs text-slate-400">{t('ui.noData')}</p>
               ) : (
                 chartRows.map((d) => {
                   const val =
@@ -430,7 +432,7 @@ export function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {recentReviews.length === 0 ? (
-            <p className="text-xs text-slate-400">Belum ada ulasan peserta yang masuk.</p>
+             <p className="text-xs text-slate-400">{t('ui.noData')}</p>
           ) : (
             recentReviews.map((r) => (
               <div

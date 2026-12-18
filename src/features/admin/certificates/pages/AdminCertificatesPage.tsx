@@ -3,6 +3,7 @@ import { AlertTriangle, Award, Eye, Sparkles } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { CertificateTemplateRow, RegistrationRow } from '../../../../shared/types/db'
 import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 type CertificateCandidate = RegistrationRow & {
   events?: (NonNullable<RegistrationRow['events']> & {
@@ -21,6 +22,7 @@ interface CertificateEventOption {
 }
 
 export function AdminCertificatesPage() {
+  const { t } = useLanguage()
   const [attendees, setAttendees] = useState<CertificateCandidate[]>([])
   const [loading, setLoading] = useState(true)
   const [previewReg, setPreviewReg] = useState<RegistrationRow | null>(null)
@@ -168,10 +170,10 @@ export function AdminCertificatesPage() {
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / SERTIFIKAT DIGITAL & QR</p>
+      <p className="eyebrow">{t('admin.shell.navCertificates')}</p>
       <div className="page-heading-row">
         <div>
-          <h1 className="workspace-title">Penerbitan sertifikat</h1>
+          <h1 className="workspace-title">{t('admin.certificates.title')}</h1>
           <p className="muted-copy">
             Pilih event yang sudah selesai atau berakhir, lalu terbitkan sertifikat untuk banyak peserta sekaligus.
           </p>
@@ -190,7 +192,7 @@ export function AdminCertificatesPage() {
       )}
 
       <div className="relative mt-7 border border-[#e6eae3] bg-white p-4">
-        <span className="mb-2 block text-xs font-semibold text-[#4b5850]">Pilih event untuk menerbitkan sertifikat</span>
+        <span className="mb-2 block text-xs font-semibold text-[#4b5850]">{t('admin.certificates.chooseEvent')}</span>
         <button
           type="button"
           onClick={() => setPickerOpen((open) => !open)}
@@ -259,7 +261,7 @@ export function AdminCertificatesPage() {
               className="primary-button inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#d9f36a]" />
-              {bulkProcessing ? 'Memproses...' : `Terbitkan Semua (${unissued.length})`}
+              {bulkProcessing ? t('ui.loading') : `${t('admin.certificates.issueAll')} (${unissued.length})`}
             </button>
           </div>
         )}
@@ -267,7 +269,7 @@ export function AdminCertificatesPage() {
 
       {!selectedEvent ? (
         <div className="mt-5 border border-dashed border-[#cbd3c6] bg-white p-10 text-center text-sm text-[#78827c]">
-          Pilih event terlebih dahulu untuk melihat peserta eligible.
+          {t('admin.certificates.chooseEvent')}
         </div>
       ) : (
         <div className="mt-7 overflow-x-auto border border-[#e6eae3] bg-white">
@@ -282,9 +284,9 @@ export function AdminCertificatesPage() {
             </thead>
             <tbody className="divide-y divide-[#edf0eb]">
               {loading ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">Memuat peserta eligible...</td></tr>
+                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">{t('admin.certificates.loading')}</td></tr>
               ) : selectedAttendees.length === 0 ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">Belum ada peserta eligible pada event ini.</td></tr>
+                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">{t('admin.certificates.empty')}</td></tr>
               ) : selectedAttendees.map((reg) => (
                 <tr key={reg.id} className="hover:bg-[#fafbf9]">
                   <td className="p-3.5">
@@ -298,12 +300,12 @@ export function AdminCertificatesPage() {
                         <span className="font-mono text-[11px] font-semibold text-[#263a30]">{reg.certificates.certificate_number}</span>
                         <span className="ml-2 bg-[#eff3e8] px-2 py-0.5 font-mono text-[10px] text-[#3c5128]">QR: {reg.certificates.verification_code}</span>
                       </div>
-                    ) : <span className="text-[11px] text-amber-700">Belum diterbitkan</span>}
+                    ) : <span className="text-[11px] text-amber-700">{t('admin.certificates.notIssued')}</span>}
                   </td>
                   <td className="p-3.5 text-right">
                     {reg.certificates ? (
                       <button type="button" onClick={() => setPreviewReg(reg)} className="inline-flex items-center gap-1.5 border border-[#263a30] bg-white px-3 py-1.5 text-[11px] font-medium text-[#263a30] hover:bg-[#eff3e8]">
-                        <Eye className="h-3.5 w-3.5" /> Pratinjau & Cetak PDF
+                        <Eye className="h-3.5 w-3.5" /> {t('admin.certificates.preview')}
                       </button>
                     ) : (
                       <button type="button" onClick={() => issueCertificate(reg)} className="inline-flex items-center gap-1.5 bg-[#263a30] px-3 py-1.5 text-[11px] font-medium text-white">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import { AdminModal } from '../../../../shared/components/AdminModal'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 interface HistoryItem {
   id: string
@@ -23,6 +24,7 @@ interface ReviewMapItem {
 
 export function ParticipantHistoryPage() {
   const { profile } = useAuth()
+  const { t } = useLanguage()
   const [historyList, setHistoryList] = useState<HistoryItem[]>([])
   const [reviewsMap, setReviewsMap] = useState<Record<string, ReviewMapItem>>({})
 
@@ -103,14 +105,13 @@ export function ParticipantHistoryPage() {
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-base font-bold text-slate-900">
-                Riwayat Kegiatan yang Pernah Diikuti & Penilaian
+                {t('participant.history.title')}
               </h2>
               <span className="spec-badge spec-bonus">[Bonus-L: Riwayat Kegiatan Pengguna]</span>
               <span className="spec-badge spec-bonus">[Bonus-H: Rating & Komentar Peserta]</span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              Arsip partisipasi akademik Anda beserta ulasan dan rating yang diberikan untuk
-              peningkatan kualitas acara FST.
+              {t('participant.history.description')}
             </p>
           </div>
         </div>
@@ -152,11 +153,11 @@ export function ParticipantHistoryPage() {
                         onClick={() => openReviewModal(item)}
                         className="rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
                       >
-                        {rev ? '✏️ Ubah Rating & Ulasan' : '⭐ Beri Rating & Ulasan'}
+                        {rev ? `✏️ ${t('participant.history.editRate')}` : `⭐ ${t('participant.history.rate')}`}
                       </button>
                     ) : (
                       <span className="rounded-lg bg-slate-100 px-3.5 py-1.5 text-[11px] font-medium text-slate-500">
-                        Rating tersedia setelah hadir
+                        {t('participant.history.attendedOnly')}
                       </span>
                     )}
                   </div>
@@ -187,7 +188,7 @@ export function ParticipantHistoryPage() {
       {/* Modal Rating & Komentar [Bonus-H] */}
       <AdminModal
         open={Boolean(reviewTarget)}
-        title="Beri Rating & Ulasan Kegiatan"
+         title={t('participant.history.modalTitle')}
         subtitle={reviewTarget?.events?.title || ''}
         onClose={() => setReviewTarget(null)}
         maxWidthClass="max-w-md"
@@ -195,7 +196,7 @@ export function ParticipantHistoryPage() {
         <form onSubmit={handleSaveReview} className="space-y-4 text-xs">
           <div>
             <label className="mb-1.5 block font-semibold text-slate-700">
-              Skor Penilaian (1 – 5 Bintang)
+              {t('participant.history.score')}
             </label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((num) => (
@@ -217,7 +218,7 @@ export function ParticipantHistoryPage() {
 
           <div>
             <label className="mb-1 block font-semibold text-slate-700">
-              Komentar & Masukan untuk Panitia
+              {t('participant.history.comment')}
             </label>
             <textarea
               rows={3}
@@ -242,7 +243,7 @@ export function ParticipantHistoryPage() {
               disabled={saving}
               className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
             >
-              {saving ? 'Menyimpan...' : 'Kirim Ulasan'}
+              {saving ? t('ui.loading') : t('participant.history.submit')}
             </button>
           </div>
         </form>

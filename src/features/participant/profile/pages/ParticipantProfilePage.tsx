@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 export function ParticipantProfilePage() {
   const { profile, refreshProfile } = useAuth()
+  const { t } = useLanguage()
   const [fullName, setFullName] = useState('')
   const [nimNip, setNimNip] = useState('')
   const [phone, setPhone] = useState('')
@@ -57,7 +59,7 @@ export function ParticipantProfilePage() {
     }
     setAvatarUrl(data.publicUrl)
     await refreshProfile()
-    setSavedMsg('Foto profil berhasil diperbarui.')
+    setSavedMsg(t('participant.profile.changePhoto'))
   }
 
   async function handleAvatarDelete() {
@@ -74,7 +76,7 @@ export function ParticipantProfilePage() {
     }
     setAvatarUrl(null)
     await refreshProfile()
-    setSavedMsg('Foto profil dihapus. Inisial nama akan digunakan kembali.')
+    setSavedMsg(t('participant.profile.deletePhoto'))
   }
 
   async function handleSaveProfile(e: FormEvent) {
@@ -96,7 +98,7 @@ export function ParticipantProfilePage() {
     if (error) {
       setSavedMsg(`Gagal menyimpan profil: ${error.message}`)
     } else {
-      setSavedMsg('Biodata akademik peserta berhasil disimpan ke database!')
+      setSavedMsg(t('participant.profile.save'))
     }
   }
 
@@ -107,15 +109,14 @@ export function ParticipantProfilePage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-slate-900">
-                Biodata & Identitas Akademik Peserta
+                {t('participant.profile.title')}
               </h2>
               <span className="spec-badge spec-utama">
                 [Utama-D: Nama, NIM/NIP, Email, Telepon, Institusi]
               </span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              Data ini otomatis digunakan pada formulir pendaftaran kegiatan, E-Ticket, dan
-              pencetakan nama pada sertifikat.
+              {t('participant.profile.description')}
             </p>
           </div>
         </div>
@@ -130,12 +131,12 @@ export function ParticipantProfilePage() {
           )}
           <div className="space-y-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Foto Profil</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t('participant.profile.photo')}</h3>
               <p className="text-[11px] text-slate-500">JPG, PNG, atau WebP. Maksimal 5 MB.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <label className="cursor-pointer rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800">
-                {avatarUrl ? 'Ganti Foto' : 'Pilih Foto'}
+                {avatarUrl ? t('participant.profile.changePhoto') : t('participant.profile.choosePhoto')}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -154,7 +155,7 @@ export function ParticipantProfilePage() {
                   onClick={handleAvatarDelete}
                   className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50"
                 >
-                  Hapus Foto
+                  {t('participant.profile.deletePhoto')}
                 </button>
               )}
             </div>
@@ -171,7 +172,7 @@ export function ParticipantProfilePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block font-semibold text-slate-700">
-                Nama Lengkap & Gelar (Untuk Sertifikat)
+                {t('auth.fullName')}
               </label>
               <input
                 type="text"
@@ -182,7 +183,7 @@ export function ParticipantProfilePage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-slate-700">NIM / NIP / NIDN</label>
+              <label className="mb-1 block font-semibold text-slate-700">{t('auth.studentNumber')}</label>
               <input
                 type="text"
                 required
@@ -196,7 +197,7 @@ export function ParticipantProfilePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block font-semibold text-slate-700">
-                Alamat Email Terdaftar
+                {t('auth.email')}
               </label>
               <input
                 type="email"
@@ -207,7 +208,7 @@ export function ParticipantProfilePage() {
             </div>
             <div>
               <label className="mb-1 block font-semibold text-slate-700">
-                Nomor Telepon / WhatsApp
+                {t('auth.phone')}
               </label>
               <input
                 type="text"
@@ -221,7 +222,7 @@ export function ParticipantProfilePage() {
 
           <div>
             <label className="mb-1 block font-semibold text-slate-700">
-              Program Studi / Fakultas / Institusi
+              {t('auth.institution')}
             </label>
             <input
               type="text"
@@ -238,7 +239,7 @@ export function ParticipantProfilePage() {
               disabled={saving}
               className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-50"
             >
-              {saving ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
+              {saving ? t('ui.loading') : t('participant.profile.save')}
             </button>
           </div>
         </form>

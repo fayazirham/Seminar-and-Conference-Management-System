@@ -5,6 +5,7 @@ import { useAuth } from '../../../auth/context/auth-context'
 import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { EventCatalogCard } from '../../components/EventCatalogCard'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 import type {
   EventRegistrationCategoryRow,
   ParticipantEventRow,
@@ -26,6 +27,7 @@ interface CategoryCount {
 
 export function ParticipantEventsPage() {
   const { profile } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   const [events, setEvents] = useState<ParticipantEventRow[]>([])
@@ -386,7 +388,7 @@ export function ParticipantEventsPage() {
       <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 p-5 text-white shadow-sm sm:p-6 lg:flex-row lg:items-center">
         <div className="max-w-2xl space-y-1.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-sky-200">
-            <span>🎓 Fakultas Sains dan Teknologi</span>
+             <span>🎓 {t('participant.events.title')}</span>
             <span>•</span>
             <span>Portal Akademik Terpadu</span>
           </div>
@@ -394,9 +396,7 @@ export function ParticipantEventsPage() {
             Selamat datang, {profile?.full_name || 'Peserta'}!
           </h2>
           <p className="text-xs leading-relaxed text-slate-300">
-            Pilih kegiatan seminar nasional/internasional, workshop praktis, webinar, atau konferensi
-            ilmiah. Unggah makalah PDF untuk konferensi dan pantau status verifikasi secara
-            real-time.
+             {t('participant.events.description')}
           </p>
         </div>
 
@@ -430,7 +430,7 @@ export function ParticipantEventsPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wide text-slate-800">
-              Pencarian & Filter Katalog
+             {t('participant.events.filters')}
             </span>
             <span className="spec-badge spec-bonus">
               [Bonus-B: Judul, Kategori, Tanggal, Narasumber]
@@ -448,14 +448,14 @@ export function ParticipantEventsPage() {
             }}
             className="text-xs font-semibold text-blue-700 hover:underline"
           >
-            Reset Filter
+             {t('ui.cancel')}
           </button>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-600">
-              Cari Judul / Tema Kegiatan
+              {t('participant.events.searchTitle')}
             </label>
             <input
               type="text"

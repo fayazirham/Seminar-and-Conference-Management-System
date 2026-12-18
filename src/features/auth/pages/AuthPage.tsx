@@ -82,7 +82,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           options: {
             data: {
               full_name: fullName.trim(),
-              nim_nip: nimNip.trim(),
+              student_or_employee_number: nimNip.trim(),
               institution: institution.trim(),
               role: 'participant',
             },
@@ -95,7 +95,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             id: data.user.id,
             email: email.trim(),
             full_name: fullName.trim(),
-            nim_nip: nimNip.trim(),
+            student_or_employee_number: nimNip.trim(),
             institution: institution.trim(),
             role: 'participant',
           })

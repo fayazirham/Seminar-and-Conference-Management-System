@@ -12,9 +12,11 @@ import type {
 import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { RegistrationCategoryManager } from '../../components/RegistrationCategoryManager'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 export function AdminEventsPage() {
   const { user } = useAuth()
+  const { t } = useLanguage()
   const [events, setEvents] = useState<EventRow[]>([])
   const [registrationPriceMap, setRegistrationPriceMap] = useState<Record<string, number>>({})
   const [categories, setCategories] = useState<CategoryRow[]>([])
@@ -393,12 +395,12 @@ export function AdminEventsPage() {
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / KEGIATAN & RUNDOWN</p>
+      <p className="eyebrow">{t('admin.shell.navEvents')}</p>
       <div className="page-heading-row">
         <div>
-          <h1 className="workspace-title">Kegiatan akademik</h1>
+          <h1 className="workspace-title">{t('admin.events.title')}</h1>
           <p className="muted-copy">
-            Kelola seminar, workshop, webinar, konferensi, kategori, dan susunan acara (rundown).
+             {t('admin.events.description')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -407,14 +409,14 @@ export function AdminEventsPage() {
             onClick={() => setCatModalOpen(true)}
             className="inline-flex items-center gap-2 rounded border border-[#263a30] bg-white px-3.5 py-2.5 text-xs font-medium text-[#263a30] hover:bg-[#eff3e8]"
           >
-            <FolderPlus className="h-3.5 w-3.5" /> Kategori Acara ({categories.length})
+            <FolderPlus className="h-3.5 w-3.5" /> {t('admin.events.categories')} ({categories.length})
           </button>
           <button
             type="button"
             onClick={openCreateEvent}
             className="primary-button inline-flex cursor-pointer items-center gap-2"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-[#d9f36a]" /> Buat kegiatan
+            <CalendarPlus className="h-3.5 w-3.5 text-[#d9f36a]" /> {t('admin.events.create')}
           </button>
         </div>
       </div>
@@ -430,7 +432,7 @@ export function AdminEventsPage() {
               setSearch(e.target.value)
               setPage(1)
             }}
-            placeholder="Cari judul kegiatan, tema, atau lokasi..."
+             placeholder={t('admin.events.search')}
             className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none focus:border-[#82984c]"
           />
         </div>
@@ -442,7 +444,7 @@ export function AdminEventsPage() {
           }}
           className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none focus:border-[#82984c]"
         >
-          <option value="all">Semua Kategori</option>
+           <option value="all">{t('admin.events.allCategories')}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -483,7 +485,7 @@ export function AdminEventsPage() {
             ) : paginatedEvents.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-[#78827c]">
-                  Tidak ada kegiatan yang sesuai filter.
+                   {t('admin.events.noData')}
                 </td>
               </tr>
             ) : (
@@ -569,7 +571,7 @@ export function AdminEventsPage() {
       {/* Modal Tambah/Edit Kegiatan */}
       <AdminModal
         open={eventModalOpen}
-        title={editingEvent ? 'Edit Kegiatan Akademik' : 'Buat Kegiatan Baru'}
+        title={editingEvent ? t('admin.events.editTitle') : t('admin.events.createTitle')}
         subtitle="Biaya di bawah menjadi harga kategori default (Peserta Umum). Kategori lain diatur lewat tombol Kategori Pendaftaran."
         onClose={() => setEventModalOpen(false)}
         maxWidthClass="max-w-2xl"
@@ -751,7 +753,7 @@ export function AdminEventsPage() {
               Batal
             </button>
             <button type="submit" className="bg-[#263a30] px-5 py-2 font-medium text-white">
-              {editingEvent ? 'Simpan Kegiatan' : 'Simpan & Atur Kategori Pendaftaran'}
+              {editingEvent ? t('admin.events.save') : `${t('admin.events.save')} & ${t('admin.events.registrationCategories')}`}
             </button>
           </div>
         </form>

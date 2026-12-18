@@ -4,9 +4,11 @@ import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import { ETicketModal } from '../../components/ETicketModal'
 import type { ParticipantRegistrationRow } from '../../types'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 export function ParticipantRegistrationsPage() {
   const { profile } = useAuth()
+  const { t } = useLanguage()
   const [registrations, setRegistrations] = useState<ParticipantRegistrationRow[]>([])
   const [ticketTarget, setTicketTarget] = useState<ParticipantRegistrationRow | null>(null)
   const [meetingUrl, setMeetingUrl] = useState<string | null>(null)
@@ -182,7 +184,7 @@ export function ParticipantRegistrationsPage() {
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-base font-bold text-slate-900">
-                Status Pendaftaran, Pembayaran, Makalah & E-Ticket
+                {t('participant.registrations.title')}
               </h2>
               <span className="spec-badge spec-utama">[Utama-E, F, I]</span>
               <span className="spec-badge spec-bonus">[Bonus-C: Upload Bukti Bayar]</span>
@@ -203,7 +205,7 @@ export function ParticipantRegistrationsPage() {
 
         {registrations.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
-            Anda belum mendaftar pada kegiatan apa pun. Silakan jelajahi katalog kegiatan.
+             {t('participant.registrations.empty')}
           </div>
         ) : (
           <div className="space-y-4">
@@ -261,7 +263,15 @@ export function ParticipantRegistrationsPage() {
                         <span
                           className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}`}
                         >
-                          {statusLabel}
+                          {statusLabel === 'Dibatalkan'
+                            ? t('ui.cancelled')
+                            : statusLabel === 'Diterima'
+                              ? t('ui.accepted')
+                              : statusLabel === 'Ditolak'
+                                ? t('ui.rejected')
+                                : statusLabel === 'Menunggu Verifikasi'
+                                  ? t('ui.pending')
+                                  : statusLabel}
                         </span>
                         <span className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] text-slate-700">
                           {reg.registration_category_name || reg.events?.categories?.name || 'Acara'}
@@ -305,7 +315,7 @@ export function ParticipantRegistrationsPage() {
                               onClick={() => handleCancelRegistration(reg)}
                               className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800 transition hover:bg-rose-100"
                             >
-                              Batalkan Pendaftaran
+                              {t('participant.registrations.cancel')}
                             </button>
                           )}
                         </>
@@ -358,7 +368,7 @@ export function ParticipantRegistrationsPage() {
                     <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
                       <div>
                         <div className="text-[11px] text-slate-500">
-                          Dokumen Makalah (Konferensi):
+                          {t('participant.registrations.paper')}:
                         </div>
                         {reg.papers ? (
                           <a

@@ -3,9 +3,11 @@ import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import { CertificatePreviewModal } from '../../../../shared/components/CertificatePreviewModal'
 import type { RegistrationRow } from '../../../admin/types'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 export function ParticipantCertificatesPage() {
   const { profile } = useAuth()
+  const { t } = useLanguage()
   const [certRegistrations, setCertRegistrations] = useState<RegistrationRow[]>([])
   const [previewReg, setPreviewReg] = useState<RegistrationRow | null>(null)
 
@@ -32,22 +34,21 @@ export function ParticipantCertificatesPage() {
           <div>
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-base font-bold text-slate-900">
-                Sertifikat Digital & Validasi QR Code
+                 {t('participant.certificates.title')}
               </h2>
               <span className="spec-badge spec-utama">[Utama-J: Sertifikat Digital]</span>
               <span className="spec-badge spec-bonus">[Bonus-E: QR Code]</span>
               <span className="spec-badge spec-bonus">[Bonus-J: Download PDF]</span>
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
-              Unduh sertifikat keikutsertaan resmi ber-QR Code dalam format PDF untuk kegiatan yang
-              telah Anda ikuti.
+              {t('participant.certificates.description')}
             </p>
           </div>
         </div>
 
         {certRegistrations.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
-            Belum ada sertifikat digital yang diterbitkan untuk akun Anda.
+             {t('participant.certificates.empty')}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -96,7 +97,7 @@ export function ParticipantCertificatesPage() {
                       onClick={() => setPreviewReg(normalizedReg)}
                       className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
                     >
-                      🎓 Lihat & Unduh PDF
+                       🎓 {t('participant.certificates.view')}
                     </button>
                   </div>
                 </div>

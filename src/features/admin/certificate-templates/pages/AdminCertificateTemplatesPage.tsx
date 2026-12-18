@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Save } from 'lucide-react'
 import { supabase } from '../../../../lib/supabase/client'
 import type { CertificateBorderStyle, CertificateTemplateRow } from '../../../../shared/types/db'
+import { useLanguage } from '../../../../shared/i18n/language-context'
 
 interface TemplateForm {
   name: string
@@ -54,6 +55,7 @@ function toForm(template: CertificateTemplateRow): TemplateForm {
 }
 
 export function AdminCertificateTemplatesPage() {
+  const { t } = useLanguage()
   const [form, setForm] = useState<TemplateForm>(defaultTemplate)
   const [templateId, setTemplateId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -132,11 +134,11 @@ export function AdminCertificateTemplatesPage() {
 
   return (
     <section className="workspace-page">
-      <p className="eyebrow">ADMIN / TEMPLATE SERTIFIKAT</p>
+      <p className="eyebrow">{t('admin.shell.navTemplates')}</p>
       <div className="page-heading-row">
         <div>
-          <h1 className="workspace-title">Template desain sertifikat</h1>
-          <p className="muted-copy">Atur template default yang dipakai saat sertifikat baru diterbitkan.</p>
+          <h1 className="workspace-title">{t('admin.templates.title')}</h1>
+          <p className="muted-copy">{t('admin.templates.description')}</p>
         </div>
       </div>
 

@@ -4,10 +4,9 @@ export type CrewMood = 'watching' | 'privacy' | 'peeking' | 'excited'
 
 interface SpaceDoodleCrewProps {
   mood: CrewMood
-  statusLabel: string
 }
 
-export function SpaceDoodleCrew({ mood, statusLabel }: SpaceDoodleCrewProps) {
+export function SpaceDoodleCrew({ mood }: SpaceDoodleCrewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -64,12 +63,6 @@ export function SpaceDoodleCrew({ mood, statusLabel }: SpaceDoodleCrewProps) {
       ref={containerRef}
       className={`relative z-10 my-5 select-none ${mood === 'privacy' ? 'eyes-closed' : ''}`}
     >
-      <div className="mb-2.5 flex justify-center">
-        <span className="rounded-full border border-sky-300/25 bg-slate-950/75 px-3 py-1 font-mono text-[10px] text-sky-200 shadow backdrop-blur-md">
-          {statusLabel}
-        </span>
-      </div>
-
       <svg
         className="mx-auto w-full max-w-[350px] overflow-visible"
         viewBox="0 0 350 165"

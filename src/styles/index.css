@@ -236,7 +236,7 @@ html.light body {
 }
 
 /* Main canvas & ambient glow */
-html.light .bg-\[\#020510\] {
+html.light [class*="bg-[#020510"] {
   background-color: #f0f6fc !important;
 }
 
@@ -248,54 +248,59 @@ html.light .bg-sky-600\/10 {
   background-color: rgba(59, 130, 246, 0.14) !important;
 }
 
-/* Sidebar & Topbar */
-html.light .bg-\[\#050a18\],
-html.light .bg-\[\#050a18\]\/85 {
+/* Tangkap semua variasi permukaan gelap (sidebar, topbar, kartu, sub-panel, kotak ulasan, empty state) */
+html.light [class*="bg-[#050a18"] {
   background-color: rgba(255, 255, 255, 0.88) !important;
 }
 
-html.light .bg-\[\#070d1f\] {
-  background-color: #f8fbff !important;
-}
-
-html.light .bg-\[\#0b1224\] {
+html.light [class*="bg-[#0"]:not([class*="bg-[#020510"]):not([class*="bg-[#050a18"]),
+html.light [class*="bg-[#1"],
+html.light [class*="bg-gray-900"],
+html.light [class*="bg-gray-950"],
+html.light [class*="bg-zinc-900"],
+html.light [class*="bg-neutral-900"],
+html.light [class*="bg-slate-800"],
+html.light [class*="bg-slate-900"],
+html.light [class*="bg-slate-950"],
+html.light [class*="bg-black/"] {
   background-color: #f1f5f9 !important;
 }
 
-/* Card, panel, dropdown & table surfaces */
-html.light .bg-slate-900,
-html.light .bg-slate-900\/75,
-html.light .bg-slate-900\/80,
-html.light .bg-slate-900\/90,
-html.light .bg-slate-900\/50,
-html.light .bg-slate-900\/60 {
-  background-color: rgba(255, 255, 255, 0.88) !important;
+/* Kartu utama di dashboard sedikit transparan agar bintang di belakang tetap terlihat */
+html.light main > section [class*="rounded-2xl"],
+html.light main > div [class*="rounded-2xl"] {
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
 }
 
-html.light .bg-slate-950,
-html.light .bg-slate-950\/60,
-html.light .bg-slate-950\/70,
-html.light .bg-slate-950\/80 {
-  background-color: #eef4fb !important;
+/* Hover state */
+html.light [class*="hover:bg-slate-800"]:hover,
+html.light [class*="hover:bg-[#111c36"]:hover {
+  background-color: #dce8f5 !important;
 }
 
-html.light .bg-slate-800,
-html.light .bg-slate-800\/80 {
+/* Track progress bar di light mode */
+html.light .overflow-hidden.rounded-full[class*="bg-"] {
   background-color: #e2e8f0 !important;
 }
 
-html.light .hover\:bg-slate-800\/40:hover,
-html.light .hover\:bg-slate-800:hover {
+/* Wadah tombol tab filter (Semua | Diterima | Menunggu) */
+html.light .inline-flex[class*="rounded-"][class*="bg-"] {
   background-color: #e6eff9 !important;
+  border-color: rgba(30, 64, 175, 0.14) !important;
+}
+
+/* Haluskan bayangan gelap agar kartu tampak ringan & bersih */
+html.light [class*="shadow-black"],
+html.light [class*="shadow-blue-950"] {
+  --tw-shadow-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(30, 64, 175, 0.06) !important;
 }
 
 /* Borders & Dividers */
-html.light .border-sky-400\/10,
-html.light .border-sky-400\/15,
-html.light .border-sky-400\/20,
-html.light .border-sky-400\/25,
-html.light .border-slate-800,
-html.light .border-slate-700,
+html.light [class*="border-sky-400/"],
+html.light [class*="border-slate-800"],
+html.light [class*="border-slate-700"],
 html.light .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(30, 64, 175, 0.14) !important;
 }
@@ -342,12 +347,39 @@ html.light .text-rose-300 {
   color: #be123c !important;
 }
 
-/* Pertahankan teks putih pada tombol & menu aktif berlatar biru/gradient */
+/* Pastikan teks di dalam kotak ulasan & empty state jelas terbaca */
+html.light [class*="bg-slate-950"] strong,
+html.light [class*="bg-slate-900"] strong,
+html.light [class*="bg-slate-800"] strong {
+  color: #0f172a !important;
+}
+
+html.light [class*="bg-slate-950"] p,
+html.light [class*="bg-slate-900"] p,
+html.light [class*="bg-slate-800"] p {
+  color: #475569 !important;
+}
+
+/* Pertahankan teks putih HANYA untuk tombol, badge, & menu aktif solid (bukan hover:/10) */
 html.light .bg-blue-600,
 html.light .bg-blue-600 *,
-html.light .bg-gradient-to-r.from-blue-600,
-html.light .bg-gradient-to-r.from-blue-600 * {
+html.light .bg-indigo-600,
+html.light .bg-indigo-600 *,
+html.light .bg-sky-500,
+html.light .bg-sky-500 *,
+html.light .from-blue-600,
+html.light .from-blue-600 * {
   color: #ffffff !important;
+}
+
+/* Menu sidebar tidak aktif agar selalu gelap & jelas saat light mode */
+html.light nav a:not(.from-blue-600) {
+  color: #334155 !important;
+}
+
+html.light nav a:not(.from-blue-600):hover {
+  background-color: rgba(14, 165, 233, 0.12) !important;
+  color: #0f172a !important;
 }
 
 /* Badge kuning tetap kontras */
@@ -429,59 +461,17 @@ html.light .space-canvas {
 }
 
 html.light .starfield {
-  opacity: 0.25;
-  filter: invert(1);
-}
-
-/* ==================== LIGHT MODE: OVERRIDE SEMUA BLOK/KARTU ==================== */
-/* Tangkap semua variasi opacity dari hex & slate gelap sekaligus */
-html.light [class*="bg-[#020510"] {
-  background-color: #f0f6fc !important;
-}
-
-html.light [class*="bg-[#050a18"],
-html.light [class*="bg-[#070d1f"],
-html.light [class*="bg-[#0a1122"],
-html.light [class*="bg-[#0b1224"],
-html.light [class*="bg-[#0d152a"],
-html.light [class*="bg-[#0e172a"],
-html.light [class*="bg-[#0f172a"],
-html.light [class*="bg-slate-900"],
-html.light [class*="bg-slate-950"] {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-}
-
-/* Permukaan dalam / sub-panel / hover */
-html.light [class*="bg-slate-800"],
-html.light [class*="bg-[#111c36"] {
-  background-color: #e8f0f9 !important;
-}
-
-html.light [class*="hover:bg-slate-800"]:hover,
-html.light [class*="hover:bg-[#111c36"]:hover {
-  background-color: #dce8f5 !important;
-}
-
-/* Haluskan bayangan gelap agar kartu tampak ringan & bersih */
-html.light [class*="shadow-black"],
-html.light [class*="shadow-blue-950"] {
-  --tw-shadow-color: rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 4px 20px rgba(30, 64, 175, 0.06) !important;
-}
-
-/* Border & divider */
-html.light [class*="border-sky-400/"],
-html.light [class*="border-slate-800"],
-html.light [class*="border-slate-700"] {
-  border-color: rgba(30, 64, 175, 0.14) !important;
-}
-
-/* Pertahankan teks putih di atas tombol aktif biru / indigo */
-html.light [class*="bg-blue-600"],
-html.light [class*="bg-blue-600"] *,
-html.light [class*="bg-indigo-600"],
-html.light [class*="bg-indigo-600"] *,
-html.light [class*="from-blue-600"],
-html.light [class*="from-blue-600"] * {
-  color: #ffffff !important;
+  opacity: 0.75;
+  filter: none;
+  background-image:
+    radial-gradient(2px 2px at 8% 15%, rgba(16, 185, 129, 0.65) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 24% 68%, rgba(14, 165, 233, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 22%, rgba(20, 184, 166, 0.6) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 63% 12%, rgba(2, 132, 199, 0.5) 50%, transparent 100%),
+    radial-gradient(2px 2px at 79% 35%, rgba(16, 185, 129, 0.55) 50%, transparent 100%),
+    radial-gradient(2px 2px at 89% 79%, rgba(13, 148, 136, 0.6) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 17% 86%, rgba(14, 165, 233, 0.5) 50%, transparent 100%),
+    radial-gradient(2px 2px at 53% 61%, rgba(16, 185, 129, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 93% 18%, rgba(2, 132, 199, 0.55) 50%, transparent 100%),
+    radial-gradient(2px 2px at 34% 91%, rgba(20, 184, 166, 0.55) 50%, transparent 100%);
 }

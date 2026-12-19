@@ -93,22 +93,18 @@ export function ParticipantHistoryPage() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="space-y-4 rounded-2xl border border-sky-400/15 bg-slate-900/75 p-5 shadow-lg shadow-black/20 backdrop-blur">
         {actionError && (
-          <div className="border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
             {actionError}
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-3">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="text-base font-bold text-slate-900">
-                Riwayat Kegiatan yang Pernah Diikuti & Penilaian
-              </h2>
-              <span className="spec-badge spec-bonus">[Bonus-L: Riwayat Kegiatan Pengguna]</span>
-              <span className="spec-badge spec-bonus">[Bonus-H: Rating & Komentar Peserta]</span>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-bold text-white">
+              Riwayat Kegiatan yang Pernah Diikuti & Penilaian
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
               Arsip partisipasi akademik Anda beserta ulasan dan rating yang diberikan untuk
               peningkatan kualitas acara FST.
             </p>
@@ -116,7 +112,7 @@ export function ParticipantHistoryPage() {
         </div>
 
         {historyList.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+          <div className="rounded-xl border border-dashed border-sky-400/20 bg-slate-950/60 p-8 text-center text-xs text-slate-400">
             Belum ada riwayat keikutsertaan kegiatan yang terverifikasi.
           </div>
         ) : (
@@ -126,22 +122,21 @@ export function ParticipantHistoryPage() {
               return (
                 <div
                   key={item.id}
-                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-xs sm:p-5"
+                  className="space-y-3 rounded-xl border border-slate-800 bg-[#0b1224] p-4 text-xs sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="mb-1 flex items-center gap-2">
-                        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                        <span className="rounded-full border border-sky-400/25 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
                           {item.events?.categories?.name || 'Kegiatan Akademik'}
                         </span>
-                        <span className="font-mono text-[11px] text-slate-500">
-                          📅{' '}
+                        <span className="font-mono text-[11px] text-slate-400">
                           {item.events?.starts_at
                             ? new Date(item.events.starts_at).toLocaleDateString('id-ID')
                             : '-'}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-bold text-white">
                         {item.events?.title || '-'}
                       </h3>
                     </div>
@@ -150,30 +145,30 @@ export function ParticipantHistoryPage() {
                       <button
                         type="button"
                         onClick={() => openReviewModal(item)}
-                        className="rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
+                        className="rounded-lg bg-blue-600 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-500"
                       >
-                        {rev ? '✏️ Ubah Rating & Ulasan' : '⭐ Beri Rating & Ulasan'}
+                        {rev ? 'Ubah Rating & Ulasan' : 'Beri Rating & Ulasan'}
                       </button>
                     ) : (
-                      <span className="rounded-lg bg-slate-100 px-3.5 py-1.5 text-[11px] font-medium text-slate-500">
+                      <span className="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-[11px] font-medium text-slate-400">
                         Rating tersedia setelah hadir
                       </span>
                     )}
                   </div>
 
                   {rev ? (
-                    <div className="space-y-1 rounded-lg border border-amber-200 bg-white p-3">
+                    <div className="space-y-1 rounded-lg border border-amber-400/25 bg-slate-950/60 p-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-700">Ulasan Anda:</span>
-                        <span className="font-mono font-bold text-amber-500">
+                        <span className="font-semibold text-slate-200">Ulasan Anda:</span>
+                        <span className="font-mono font-bold text-amber-300">
                           {'★'.repeat(rev.rating)}
                           {'☆'.repeat(5 - rev.rating)} ({rev.rating}/5)
                         </span>
                       </div>
-                      <p className="text-slate-600">"{rev.comment}"</p>
+                      <p className="text-slate-300">"{rev.comment}"</p>
                     </div>
                   ) : (
-                    <div className="text-[11px] italic text-slate-400">
+                    <div className="text-[11px] italic text-slate-500">
                       Anda belum memberikan penilaian untuk kegiatan ini.
                     </div>
                   )}
@@ -184,7 +179,7 @@ export function ParticipantHistoryPage() {
         )}
       </div>
 
-      {/* Modal Rating & Komentar [Bonus-H] */}
+      {/* Modal Rating & Komentar */}
       <AdminModal
         open={Boolean(reviewTarget)}
         title="Beri Rating & Ulasan Kegiatan"
@@ -194,7 +189,7 @@ export function ParticipantHistoryPage() {
       >
         <form onSubmit={handleSaveReview} className="space-y-4 text-xs">
           <div>
-            <label className="mb-1.5 block font-semibold text-slate-700">
+            <label className="mb-1.5 block font-semibold text-slate-300">
               Skor Penilaian (1 – 5 Bintang)
             </label>
             <div className="flex gap-2">
@@ -203,10 +198,10 @@ export function ParticipantHistoryPage() {
                   key={num}
                   type="button"
                   onClick={() => setRatingVal(num)}
-                  className={`rounded-lg border px-3 py-1.5 font-mono font-bold ${
+                  className={`rounded-lg border px-3 py-1.5 font-mono font-bold transition ${
                     ratingVal === num
-                      ? 'border-amber-400 bg-amber-50 text-amber-800'
-                      : 'border-slate-300 bg-white text-slate-600'
+                      ? 'border-amber-400/50 bg-amber-500/20 text-amber-300'
+                      : 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
                   {num} ★
@@ -216,7 +211,7 @@ export function ParticipantHistoryPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-slate-700">
+            <label className="mb-1 block font-semibold text-slate-300">
               Komentar & Masukan untuk Panitia
             </label>
             <textarea
@@ -225,7 +220,7 @@ export function ParticipantHistoryPage() {
               value={commentVal}
               onChange={(e) => setCommentVal(e.target.value)}
               placeholder="Tuliskan pengalaman Anda mengikuti materi, narasumber, dan pelayanan acara..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500"
             />
           </div>
 
@@ -233,14 +228,14 @@ export function ParticipantHistoryPage() {
             <button
               type="button"
               onClick={() => setReviewTarget(null)}
-              className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700"
+              className="rounded-lg border border-slate-700 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-800"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
             >
               {saving ? 'Menyimpan...' : 'Kirim Ulasan'}
             </button>

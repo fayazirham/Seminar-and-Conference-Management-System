@@ -15,6 +15,7 @@ import { useAuth } from '../../features/auth/context/auth-context'
 import { supabase } from '../../lib/supabase/client'
 import { useLanguage } from '../../shared/i18n/language-context'
 import { LanguageToggle } from '../../shared/i18n/LanguageToggle'
+import { ThemeToggle } from '../../shared/theme/ThemeToggle'
 import { ParticipantSpecModal } from '../../features/participant/components/ParticipantSpecModal'
 
 interface NotifItem {
@@ -269,8 +270,9 @@ export function ParticipantLayout() {
                 </span>
               </label>
 
-              {/* Language Switcher [Utama-L] */}
-              <div className="flex items-center gap-1">
+              {/* Theme & Language Switcher [Utama-L] */}
+              <div className="flex items-center gap-1.5">
+                <ThemeToggle />
                 <LanguageToggle />
                 <span className="spec-badge spec-utama hidden sm:inline-flex">[Utama-L]</span>
               </div>

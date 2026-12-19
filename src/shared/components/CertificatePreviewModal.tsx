@@ -4,14 +4,14 @@ import type { CertificateTemplateRow, RegistrationRow } from '../types/db'
 
 const DEFAULT_TEMPLATE: CertificateTemplateRow = {
   id: 'default',
-  name: 'Sertifikat Hijau FST',
+  name: 'Sertifikat Folio FST',
   description: null,
   background_color: '#FCFDFB',
-  primary_color: '#263A30',
-  secondary_color: '#6F8B21',
-  text_color: '#182321',
+  primary_color: '#1E3A8A',
+  secondary_color: '#0284C7',
+  text_color: '#0F172A',
   border_style: 'double',
-  institution_name: 'FAKULTAS SAINS DAN TEKNOLOGI • SEMINARHUB',
+  institution_name: 'FAKULTAS SAINS DAN TEKNOLOGI • FOLIO',
   title_text: 'SERTIFIKAT PENGHARGAAN',
   subtitle_text: 'Diberikan kepada:',
   issuer_name: 'Dekanat Fakultas Sains & Teknologi',
@@ -51,7 +51,7 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
     >
       <div
         id="printable-certificate"
-        className="relative border-4 p-8 text-center"
+        className="relative rounded-lg border-4 p-8 text-center"
         style={{
           backgroundColor: template.background_color,
           borderColor: template.primary_color,
@@ -128,16 +128,16 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-[#77827b]">
-          <QrCode className="h-3.5 w-3.5 text-[#6f8b21]" />
-          Gunakan dialog cetak browser dan pilih <strong>Save as PDF</strong> untuk mengunduh PDF resmi.
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+          <QrCode className="h-3.5 w-3.5 text-sky-400" />
+          Gunakan dialog cetak browser dan pilih <strong className="text-slate-200">Save as PDF</strong> untuk mengunduh PDF resmi.
         </span>
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded bg-[#263a30] px-4 py-2 text-xs font-medium text-white hover:bg-[#1b2b23]"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
         >
-          <Printer className="h-3.5 w-3.5 text-[#d9f36a]" /> Cetak / Unduh PDF
+          <Printer className="h-3.5 w-3.5" /> Cetak / Unduh PDF
         </button>
       </div>
     </AdminModal>

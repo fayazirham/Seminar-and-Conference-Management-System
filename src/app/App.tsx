@@ -11,4 +11,7 @@ export function App() {
       </AuthProvider>
     </LanguageProvider>
   )
+
+  
 }
+

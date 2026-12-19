@@ -22,24 +22,24 @@ export function AdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#182321]/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto border border-[#dfe5dc] bg-white p-6 shadow-2xl`}
+        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700/80 bg-slate-900 p-6 text-slate-100 shadow-2xl shadow-black/60`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#edf0eb] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
-            <h3 className="text-lg font-semibold tracking-tight text-[#182321]">{title}</h3>
-            {subtitle && <p className="mt-1 text-xs text-[#78827c]">{subtitle}</p>}
+            <h3 className="text-lg font-semibold tracking-tight text-white">{title}</h3>
+            {subtitle && <p className="mt-1 text-xs text-slate-400">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-[#78827c] hover:bg-[#f2f5ef] hover:text-[#182321]"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
             aria-label="Tutup modal"
           >
             <X className="h-4 w-4" />

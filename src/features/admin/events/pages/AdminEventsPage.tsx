@@ -13,6 +13,22 @@ import { AdminModal } from '../../../../shared/components/AdminModal'
 import { PaginationBar } from '../../../../shared/components/PaginationBar'
 import { RegistrationCategoryManager } from '../../components/RegistrationCategoryManager'
 
+const inputCls =
+  'rounded-lg border border-slate-700 bg-slate-950/80 p-2 text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500'
+
+const statusBadgeClass = (status: EventRow['status']) => {
+  switch (status) {
+    case 'published':
+      return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+    case 'completed':
+      return 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+    case 'cancelled':
+      return 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+    default:
+      return 'border-slate-600 bg-slate-800 text-slate-300'
+  }
+}
+
 export function AdminEventsPage() {
   const { user } = useAuth()
   const [events, setEvents] = useState<EventRow[]>([])
@@ -21,14 +37,12 @@ export function AdminEventsPage() {
   const [speakers, setSpeakers] = useState<SpeakerRow[]>([])
   const [loading, setLoading] = useState(true)
 
-  // Filter & Pagination (Bonus-B & Bonus-I)
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [dateFilter, setDateFilter] = useState('')
   const [page, setPage] = useState(1)
   const pageSize = 6
 
-  // Modal Form Kegiatan
   const [eventModalOpen, setEventModalOpen] = useState(false)
   const [editingEvent, setEditingEvent] = useState<EventRow | null>(null)
   const [eventImageFile, setEventImageFile] = useState<File | null>(null)
@@ -48,11 +62,9 @@ export function AdminEventsPage() {
     status: 'draft' as EventRow['status'],
   })
 
-  // Modal Kategori (Utama-G)
   const [catModalOpen, setCatModalOpen] = useState(false)
   const [catForm, setCatForm] = useState({ name: '', slug: '', description: '' })
 
-  // Modal Rundown (Utama-H)
   const [rundownEvent, setRundownEvent] = useState<EventRow | null>(null)
   const [categoryEvent, setCategoryEvent] = useState<EventRow | null>(null)
   const [schedules, setSchedules] = useState<ScheduleRow[]>([])
@@ -101,7 +113,6 @@ export function AdminEventsPage() {
     fetchAll()
   }, [])
 
-  // Pencarian multi-kriteria (judul, kategori, tanggal)
   const filteredEvents = useMemo(() => {
     return events.filter((ev) => {
       const matchSearch =
@@ -154,7 +165,7 @@ export function AdminEventsPage() {
       location: ev.location,
       delivery_mode: ev.delivery_mode,
       meeting_url: meeting?.meeting_url || '',
-       registration_fee: String(registrationPriceMap[ev.id] ?? ev.registration_fee),
+      registration_fee: String(registrationPriceMap[ev.id] ?? ev.registration_fee),
       capacity: ev.capacity ? String(ev.capacity) : '',
       status: ev.status,
     })
@@ -405,24 +416,24 @@ export function AdminEventsPage() {
           <button
             type="button"
             onClick={() => setCatModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded border border-[#263a30] bg-white px-3.5 py-2.5 text-xs font-medium text-[#263a30] hover:bg-[#eff3e8]"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-3.5 py-2.5 text-xs font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800"
           >
-            <FolderPlus className="h-3.5 w-3.5" /> Kategori Acara ({categories.length})
+            <FolderPlus className="h-3.5 w-3.5 text-sky-400" /> Kategori Acara ({categories.length})
           </button>
           <button
             type="button"
             onClick={openCreateEvent}
-            className="primary-button inline-flex cursor-pointer items-center gap-2"
+            className="primary-button inline-flex items-center gap-2"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-[#d9f36a]" /> Buat kegiatan
+            <CalendarPlus className="h-3.5 w-3.5" /> Buat kegiatan
           </button>
         </div>
       </div>
 
-      {/* Filter & Pencarian (Bonus-B) */}
-      <div className="mt-7 grid grid-cols-1 gap-3 border border-[#e6eae3] bg-white p-4 sm:grid-cols-4">
+      {/* Filter & Pencarian */}
+      <div className="mt-7 grid grid-cols-1 gap-3 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 backdrop-blur sm:grid-cols-4">
         <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#89928c]" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
             type="text"
             value={search}
@@ -431,7 +442,7 @@ export function AdminEventsPage() {
               setPage(1)
             }}
             placeholder="Cari judul kegiatan, tema, atau lokasi..."
-            className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none focus:border-[#82984c]"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950/80 py-2 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500"
           />
         </div>
         <select
@@ -440,7 +451,7 @@ export function AdminEventsPage() {
             setCategoryFilter(e.target.value)
             setPage(1)
           }}
-          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none focus:border-[#82984c]"
+          className="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
         >
           <option value="all">Semua Kategori</option>
           {categories.map((c) => (
@@ -456,15 +467,15 @@ export function AdminEventsPage() {
             setDateFilter(e.target.value)
             setPage(1)
           }}
-          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none focus:border-[#82984c]"
+          className="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
         />
       </div>
 
       {/* Tabel Kegiatan */}
-      <div className="mt-5 overflow-x-auto border border-[#e6eae3] bg-white">
+      <div className="mt-5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[#e6eae3] bg-[#f7f8f6] text-[10px] font-bold uppercase tracking-wider text-[#647068]">
+            <tr className="border-b border-slate-800 bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <th className="p-3.5">Kegiatan & Tema</th>
               <th className="p-3.5">Kategori</th>
               <th className="p-3.5">Waktu & Lokasi</th>
@@ -473,51 +484,53 @@ export function AdminEventsPage() {
               <th className="p-3.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#edf0eb]">
+          <tbody className="divide-y divide-slate-800/80">
             {loading ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[#78827c]">
+                <td colSpan={6} className="p-8 text-center text-slate-400">
                   Memuat daftar kegiatan...
                 </td>
               </tr>
             ) : paginatedEvents.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[#78827c]">
+                <td colSpan={6} className="p-8 text-center text-slate-400">
                   Tidak ada kegiatan yang sesuai filter.
                 </td>
               </tr>
             ) : (
               paginatedEvents.map((ev) => (
-                <tr key={ev.id} className="hover:bg-[#fafbf9]">
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-3">
-                        {ev.image_url ? (
-                          <img src={ev.image_url} alt="" className="h-12 w-16 rounded object-cover" />
-                        ) : (
-                          <div className="flex h-12 w-16 items-center justify-center rounded bg-[#eff3e8] text-[#6f8b21]">
-                            <ImagePlus className="h-4 w-4" />
-                          </div>
-                        )}
-                        <strong className="block text-sm font-semibold text-[#182321]">{ev.title}</strong>
+                <tr key={ev.id} className="transition hover:bg-slate-800/40">
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-3">
+                      {ev.image_url ? (
+                        <img src={ev.image_url} alt="" className="h-12 w-16 rounded-lg border border-slate-700 object-cover" />
+                      ) : (
+                        <div className="flex h-12 w-16 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-sky-400">
+                          <ImagePlus className="h-4 w-4" />
+                        </div>
+                      )}
+                      <div>
+                        <strong className="block text-sm font-semibold text-white">{ev.title}</strong>
+                        {ev.theme && <span className="mt-0.5 block text-[11px] text-slate-400">{ev.theme}</span>}
                       </div>
-                    {ev.theme && <span className="text-[11px] text-[#78827c]">{ev.theme}</span>}
+                    </div>
                   </td>
                   <td className="p-3.5">
-                    <span className="inline-block bg-[#eff3e8] px-2 py-0.5 text-[10px] font-semibold text-[#3c5128]">
+                    <span className="inline-block rounded-md border border-blue-500/30 bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
                       {ev.categories?.name || '-'}
                     </span>
                   </td>
-                  <td className="p-3.5 text-[11px] text-[#4b5850]">
+                  <td className="p-3.5 text-[11px] text-slate-200">
                     <div>{new Date(ev.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</div>
-                    <div className="text-[#89928c]">{ev.location}</div>
+                    <div className="text-slate-400">{ev.location || 'Online'}</div>
                   </td>
-                  <td className="p-3.5 font-medium">
+                  <td className="p-3.5 font-medium text-slate-100">
                     {Number(registrationPriceMap[ev.id] ?? ev.registration_fee) === 0
-                      ? 'Gratis (default)'
+                      ? <span className="text-emerald-300">Gratis (default)</span>
                       : `Rp ${Number(registrationPriceMap[ev.id] ?? ev.registration_fee).toLocaleString('id-ID')} (termurah)`}
                   </td>
                   <td className="p-3.5">
-                    <span className="border border-[#dfe5dc] px-2 py-0.5 text-[10px] font-semibold uppercase">
+                    <span className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase ${statusBadgeClass(ev.status)}`}>
                       {ev.status}
                     </span>
                   </td>
@@ -527,15 +540,15 @@ export function AdminEventsPage() {
                         type="button"
                         onClick={() => openRundownModal(ev)}
                         title="Kelola Rundown"
-                        className="inline-flex items-center gap-1 border border-[#dfe5dc] px-2 py-1 text-[11px] text-[#263a30] hover:bg-[#eff3e8]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800"
                       >
-                        <ListOrdered className="h-3 w-3" /> Rundown
+                        <ListOrdered className="h-3 w-3 text-sky-400" /> Rundown
                       </button>
                       <button
                         type="button"
                         onClick={() => setCategoryEvent(ev)}
                         title="Kategori Pendaftaran"
-                        className="whitespace-nowrap border border-[#dfe5dc] px-2 py-1 text-[11px] text-[#263a30] hover:bg-[#eff3e8]"
+                        className="whitespace-nowrap rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800"
                       >
                         Kategori Pendaftaran
                       </button>
@@ -543,7 +556,7 @@ export function AdminEventsPage() {
                         type="button"
                         onClick={() => openEditEvent(ev)}
                         title="Edit Kegiatan"
-                        className="border border-[#dfe5dc] p-1.5 text-[#4b5850] hover:bg-[#f2f5ef]"
+                        className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 transition hover:bg-slate-700 hover:text-white"
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -551,7 +564,7 @@ export function AdminEventsPage() {
                         type="button"
                         onClick={() => handleDeleteEvent(ev.id)}
                         title="Hapus Kegiatan"
-                        className="border border-[#efd4cf] p-1.5 text-[#9b453a] hover:bg-[#fff8f6]"
+                        className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-400 transition hover:bg-rose-500/20"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -576,22 +589,22 @@ export function AdminEventsPage() {
       >
         <form onSubmit={handleSaveEvent} className="grid gap-3.5 text-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Judul Kegiatan *
               <input
                 required
                 value={eventForm.title}
                 onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Kategori *
               <select
                 required
                 value={eventForm.category_id}
                 onChange={(e) => setEventForm({ ...eventForm, category_id: e.target.value })}
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               >
                 <option value="">-- Pilih Kategori --</option>
                 {categories.map((c) => (
@@ -603,19 +616,19 @@ export function AdminEventsPage() {
             </label>
           </div>
 
-          <label className="grid gap-1 font-semibold text-[#4b5850]">
+          <label className="grid gap-1 font-semibold text-slate-300">
             Tema Kegiatan
             <input
               value={eventForm.theme}
               onChange={(e) => setEventForm({ ...eventForm, theme: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
           </label>
 
-          <div className="grid gap-2 rounded border border-dashed border-[#c5d695] bg-[#f7fbf0] p-3 font-semibold text-[#4b5850]">
+          <div className="grid gap-2 rounded-xl border border-dashed border-sky-500/40 bg-blue-950/25 p-3 font-semibold text-slate-200">
             <span>Gambar Kegiatan</span>
             {imagePreview && (
-              <img src={imagePreview} alt="Pratinjau gambar kegiatan" className="h-40 w-full rounded object-cover" />
+              <img src={imagePreview} alt="Pratinjau gambar kegiatan" className="h-40 w-full rounded-lg object-cover" />
             )}
             <input
               type="file"
@@ -625,47 +638,47 @@ export function AdminEventsPage() {
                 setEventImageFile(file)
                 setImagePreview(file ? URL.createObjectURL(file) : editingEvent?.image_url || null)
               }}
-              className="w-full text-xs file:mr-3 file:rounded file:border-0 file:bg-[#263a30] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-500"
             />
-            <span className="text-[10px] font-normal text-[#78827c]">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
+            <span className="text-[10px] font-normal text-slate-400">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
           </div>
 
-          <label className="grid gap-1 font-semibold text-[#4b5850]">
+          <label className="grid gap-1 font-semibold text-slate-300">
             Deskripsi Lengkap *
             <textarea
               required
               rows={3}
               value={eventForm.description}
               onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
           </label>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Waktu Mulai *
               <input
                 required
                 type="datetime-local"
                 value={eventForm.starts_at}
                 onChange={(e) => setEventForm({ ...eventForm, starts_at: e.target.value })}
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Waktu Selesai *
               <input
                 required
                 type="datetime-local"
                 value={eventForm.ends_at}
                 onChange={(e) => setEventForm({ ...eventForm, ends_at: e.target.value })}
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               />
             </label>
           </div>
 
           <div className={`grid grid-cols-1 gap-3 ${editingEvent ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Moda Acara *
               <select
                 required
@@ -673,7 +686,7 @@ export function AdminEventsPage() {
                 onChange={(e) =>
                   setEventForm({ ...eventForm, delivery_mode: e.target.value as EventDeliveryMode })
                 }
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               >
                 <option value="offline">Offline</option>
                 <option value="online">Online</option>
@@ -681,14 +694,14 @@ export function AdminEventsPage() {
               </select>
             </label>
             {editingEvent ? (
-              <label className="grid gap-1 font-semibold text-[#4b5850]">
+              <label className="grid gap-1 font-semibold text-slate-300">
                 Status Publikasi
                 <select
                   value={eventForm.status}
                   onChange={(e) =>
                     setEventForm({ ...eventForm, status: e.target.value as EventRow['status'] })
                   }
-                  className="border border-[#dfe5dc] p-2"
+                  className={inputCls}
                 >
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
@@ -697,36 +710,36 @@ export function AdminEventsPage() {
                 </select>
               </label>
             ) : (
-              <div className="grid gap-1 rounded border border-[#dfe5dc] bg-[#f7f8f6] p-2 text-xs font-semibold text-[#4b5850]">
+              <div className="grid gap-1 rounded-lg border border-slate-700 bg-slate-800/60 p-2.5 text-xs font-semibold text-slate-300">
                 <span>Status Publikasi</span>
-                <span className="font-mono text-[#6f8b21]">Draft (wajib)</span>
+                <span className="font-mono text-sky-400">Draft (wajib)</span>
               </div>
             )}
           </div>
 
           {!editingEvent && (
-            <div className="rounded border border-[#c5d695] bg-[#f7fbf0] p-3 text-[11px] text-[#4b5850]">
+            <div className="rounded-lg border border-sky-500/30 bg-blue-950/30 p-3 text-[11px] text-slate-300">
               Harga dan kuota tidak diatur di form ini. Setelah event tersimpan sebagai draft,
-              manager <strong>Kategori Pendaftaran</strong> akan terbuka untuk membuat kategori,
+              manager <strong className="text-white">Kategori Pendaftaran</strong> akan terbuka untuk membuat kategori,
               menentukan harga, kuota, dan dokumen wajib.
             </div>
           )}
 
           {(eventForm.delivery_mode === 'offline' || eventForm.delivery_mode === 'hybrid') && (
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Lokasi Acara {eventForm.delivery_mode === 'hybrid' ? '*' : '(wajib untuk offline)'}
               <input
                 required
                 value={eventForm.location}
                 onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
                 placeholder="Contoh: Auditorium FST"
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               />
             </label>
           )}
 
           {(eventForm.delivery_mode === 'online' || eventForm.delivery_mode === 'hybrid') && (
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Link Pertemuan Online {eventForm.delivery_mode === 'hybrid' ? '*' : '(wajib untuk online)'}
               <input
                 required
@@ -734,9 +747,9 @@ export function AdminEventsPage() {
                 value={eventForm.meeting_url}
                 onChange={(e) => setEventForm({ ...eventForm, meeting_url: e.target.value })}
                 placeholder="https://..."
-                className="border border-[#dfe5dc] p-2"
+                className={inputCls}
               />
-              <span className="text-[10px] font-normal text-[#78827c]">
+              <span className="text-[10px] font-normal text-slate-400">
                 Link hanya ditampilkan di e-ticket peserta yang sudah diterima.
               </span>
             </label>
@@ -746,11 +759,11 @@ export function AdminEventsPage() {
             <button
               type="button"
               onClick={() => setEventModalOpen(false)}
-              className="border border-[#dfe5dc] px-4 py-2 text-[#647068]"
+              className="rounded-lg border border-slate-700 px-4 py-2 text-slate-300 hover:bg-slate-800"
             >
               Batal
             </button>
-            <button type="submit" className="bg-[#263a30] px-5 py-2 font-medium text-white">
+            <button type="submit" className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-500">
               {editingEvent ? 'Simpan Kegiatan' : 'Simpan & Atur Kategori Pendaftaran'}
             </button>
           </div>
@@ -763,45 +776,45 @@ export function AdminEventsPage() {
         onClose={() => setCategoryEvent(null)}
       />
 
-      {/* Modal Kelola Kategori (Utama-G) */}
+      {/* Modal Kelola Kategori */}
       <AdminModal
         open={catModalOpen}
         title="Manajemen Kategori Kegiatan"
         subtitle="Contoh: Seminar Nasional, Seminar Internasional, Workshop, Webinar, Konferensi Ilmiah."
         onClose={() => setCatModalOpen(false)}
       >
-        <form onSubmit={handleCreateCategory} className="grid gap-2.5 border-b border-[#edf0eb] pb-4 text-xs">
+        <form onSubmit={handleCreateCategory} className="grid gap-2.5 border-b border-slate-800 pb-4 text-xs">
           <div className="grid grid-cols-2 gap-2">
             <input
               required
               placeholder="Nama kategori (mis. Konferensi Ilmiah)"
               value={catForm.name}
               onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
             <input
               placeholder="Slug (mis. konferensi-ilmiah)"
               value={catForm.slug}
               onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
           </div>
-          <button type="submit" className="bg-[#263a30] py-2 font-medium text-white">
+          <button type="submit" className="rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-500">
             + Tambah Kategori
           </button>
         </form>
 
-        <ul className="mt-3 divide-y divide-[#edf0eb] text-xs">
+        <ul className="mt-3 divide-y divide-slate-800 text-xs">
           {categories.map((cat) => (
             <li key={cat.id} className="flex items-center justify-between py-2.5">
               <div>
-                <strong className="text-[#182321]">{cat.name}</strong>
-                <span className="ml-2 font-mono text-[10px] text-[#78827c]">/{cat.slug}</span>
+                <strong className="text-white">{cat.name}</strong>
+                <span className="ml-2 font-mono text-[10px] text-slate-400">/{cat.slug}</span>
               </div>
               <button
                 type="button"
                 onClick={() => handleDeleteCategory(cat.id)}
-                className="text-[#9b453a] hover:underline"
+                className="text-rose-400 hover:underline"
               >
                 Hapus
               </button>
@@ -810,7 +823,7 @@ export function AdminEventsPage() {
         </ul>
       </AdminModal>
 
-      {/* Modal Kelola Jadwal & Rundown (Utama-H) */}
+      {/* Modal Kelola Jadwal & Rundown */}
       <AdminModal
         open={Boolean(rundownEvent)}
         title={`Susunan Acara (Rundown): ${rundownEvent?.title || ''}`}
@@ -818,19 +831,19 @@ export function AdminEventsPage() {
         onClose={() => setRundownEvent(null)}
         maxWidthClass="max-w-2xl"
       >
-        <form onSubmit={handleAddSchedule} className="grid gap-2.5 border-b border-[#edf0eb] pb-4 text-xs">
+        <form onSubmit={handleAddSchedule} className="grid gap-2.5 border-b border-slate-800 pb-4 text-xs">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
               required
               placeholder="Judul Sesi / Materi"
               value={scheduleForm.title}
               onChange={(e) => setScheduleForm({ ...scheduleForm, title: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
             <select
               value={scheduleForm.speaker_id}
               onChange={(e) => setScheduleForm({ ...scheduleForm, speaker_id: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             >
               <option value="">-- Pilih Narasumber (Opsional) --</option>
               {speakers.map((s) => (
@@ -846,50 +859,50 @@ export function AdminEventsPage() {
               type="datetime-local"
               value={scheduleForm.starts_at}
               onChange={(e) => setScheduleForm({ ...scheduleForm, starts_at: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
             <input
               required
               type="datetime-local"
               value={scheduleForm.ends_at}
               onChange={(e) => setScheduleForm({ ...scheduleForm, ends_at: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
             <input
               placeholder="Ruang / Sub-sesi"
               value={scheduleForm.location}
               onChange={(e) => setScheduleForm({ ...scheduleForm, location: e.target.value })}
-              className="border border-[#dfe5dc] p-2"
+              className={inputCls}
             />
           </div>
-          <button type="submit" className="bg-[#263a30] py-2 font-medium text-white">
+          <button type="submit" className="rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-500">
             + Tambah Sesi ke Rundown
           </button>
         </form>
 
         <div className="mt-4 space-y-2 text-xs">
           {schedules.length === 0 ? (
-            <p className="text-[#78827c]">Belum ada sesi rundown untuk kegiatan ini.</p>
+            <p className="text-slate-400">Belum ada sesi rundown untuk kegiatan ini.</p>
           ) : (
             schedules.map((sc) => (
               <div
                 key={sc.id}
-                className="flex items-center justify-between border border-[#edf0eb] bg-[#fafbf9] p-3"
+                className="flex items-center justify-between rounded-xl border border-slate-700/70 bg-slate-800/50 p-3"
               >
                 <div>
-                  <span className="font-mono text-[10px] font-semibold text-[#6f8b21]">
+                  <span className="font-mono text-[10px] font-semibold text-sky-400">
                     {new Date(sc.starts_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} –{' '}
                     {new Date(sc.ends_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                   </span>
-                  <strong className="mt-0.5 block text-[#182321]">{sc.title}</strong>
-                  <span className="text-[11px] text-[#647068]">
+                  <strong className="mt-0.5 block text-white">{sc.title}</strong>
+                  <span className="text-[11px] text-slate-400">
                     Narasumber: {sc.speaker?.full_name || 'Panitia / Moderator'}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDeleteSchedule(sc.id)}
-                  className="text-[#9b453a] hover:underline"
+                  className="text-rose-400 hover:underline"
                 >
                   Hapus
                 </button>

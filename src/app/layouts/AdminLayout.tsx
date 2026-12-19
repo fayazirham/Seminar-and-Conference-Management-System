@@ -18,7 +18,8 @@ import { useAuth } from '../../features/auth/context/auth-context'
 import { supabase } from '../../lib/supabase/client'
 import { useLanguage } from '../../shared/i18n/language-context'
 import { LanguageToggle } from '../../shared/i18n/LanguageToggle'
-import { SpecChecklistModal } from '../../features/admin/components/SpecChecklistModal'
+import { ThemeToggle } from '../../shared/theme/ThemeToggle'
+import { AdminStarfield } from '../../features/admin/components/AdminStarfield'
 
 interface NotifItem {
   id: string
@@ -32,16 +33,18 @@ export function AdminLayout() {
   const { profile } = useAuth()
   const location = useLocation()
   const { t } = useLanguage()
-  const [showSpecs, setShowSpecs] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
-  const [checklistOpen, setChecklistOpen] = useState(false)
   const [notifications, setNotifications] = useState<NotifItem[]>([])
   const [counts, setCounts] = useState({ events: 0, speakers: 0, pending: 0 })
 
+  // Sembunyikan otomatis badge anotasi spesifikasi di seluruh halaman admin
   useEffect(() => {
-    document.body.classList.toggle('hide-specs', !showSpecs)
-  }, [showSpecs])
+    document.body.classList.add('hide-specs')
+    return () => {
+      document.body.classList.remove('hide-specs')
+    }
+  }, [])
 
   useEffect(() => {
     async function loadSidebarMeta() {
@@ -49,7 +52,10 @@ export function AdminLayout() {
       const [evRes, spRes, penRes, notifRes] = await Promise.all([
         supabase.from('events').select('id', { count: 'exact', head: true }),
         supabase.from('speaker').select('id', { count: 'exact', head: true }),
-        supabase.from('registration').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+        supabase
+          .from('registration')
+          .select('id', { count: 'exact', head: true })
+          .eq('status', 'pending'),
         supabase
           .from('notifications')
           .select('id, title, message, created_at, is_read')
@@ -80,14 +86,15 @@ export function AdminLayout() {
     if (p.includes('/speakers')) return t('admin.shell.navSpeakers')
     if (p.includes('/registrations')) return t('admin.shell.navRegistrations')
     if (p.includes('/certificates')) return t('admin.shell.navCertificates')
+    if (p.includes('/certificate-templates')) return t('admin.shell.navTemplates')
     if (p.includes('/reports')) return t('admin.shell.navReports')
     return t('admin.shell.navDashboard')
   }
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     isActive
-      ? 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-blue-700 text-white font-semibold shadow-sm'
-      : 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition'
+      ? 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-lg shadow-blue-950/60 ring-1 ring-sky-300/30 transition'
+      : 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-sky-500/10 hover:text-white transition'
 
   const initials = (profile?.full_name || 'AP')
     .split(' ')
@@ -97,54 +104,62 @@ export function AdminLayout() {
     .toUpperCase()
 
   return (
-    <div className="admin-shell-exact flex min-h-screen bg-[#f8fafc] text-slate-900 antialiased">
+    <div className="relative flex h-screen overflow-hidden bg-[#020510] text-slate-100 antialiased">
+      {/* Subtle Ambient Space Glow */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#020510]">
+        <div className="absolute -left-24 top-0 h-[420px] w-[420px] rounded-full bg-indigo-700/15 blur-[140px]" />
+        <div className="absolute right-0 top-1/4 h-[380px] w-[380px] rounded-full bg-sky-600/10 blur-[150px]" />
+      </div>
+
       {/* Mobile Sidebar Backdrop */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/75 backdrop-blur-sm lg:hidden"
         />
       )}
 
-      {/* Left Sidebar Navigation (w-72 slate-900) */}
+      {/* Left Sidebar Navigation (Fixed Full Height) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-200 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 shrink-0 flex-col border-r border-sky-400/15 bg-[#050a18] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Branding Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-5">
+        <div className="flex items-center justify-between border-b border-sky-400/15 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 flex-col items-center justify-center rounded-xl border border-blue-500/40 bg-blue-700 font-mono font-bold text-white shadow-inner">
-              <span className="text-xs leading-none">FST</span>
-              <span className="mt-0.5 text-[9px] text-blue-200">HUB</span>
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-md ring-1 ring-sky-300/40">
+              <img
+                src="/logo-fst.png"
+                alt="Logo FST UIN Jakarta"
+                className="h-full w-full rounded-full object-contain"
+              />
             </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-white">FST EventHub</div>
-              <div className="font-mono text-[11px] text-blue-300">Admin & Panitia Panel</div>
+            <div className="leading-tight">
+              <div className="text-base font-extrabold tracking-tight text-white">Folio</div>
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-sky-400">
+                Admin Panel
+              </div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="p-1 text-slate-400 hover:text-white lg:hidden"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Role Indicator Badge [Utama-K] */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 px-4 py-3 text-xs">
+        {/* Role Indicator Badge */}
+        <div className="flex items-center justify-between border-b border-sky-400/10 bg-[#070d1f] px-5 py-3 text-xs">
           <span className="font-mono text-[11px] text-slate-400">{t('admin.shell.roleLabel')}</span>
-          <div className="flex items-center gap-1.5">
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-              Admin / Panitia
-            </span>
-            <span className="spec-badge spec-utama">[Utama-K]</span>
-          </div>
+          <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+            Admin / Panitia
+          </span>
         </div>
 
-        {/* 7 Navigation Menu Items */}
+        {/* Navigation Menu Items */}
         <nav className="flex-1 space-y-1 overflow-y-auto p-3.5 text-xs font-medium">
           <div className="px-3 pb-2 pt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
             {t('admin.shell.menuGroupMain')}
@@ -155,7 +170,7 @@ export function AdminLayout() {
               <Home className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navDashboard')}</span>
             </span>
-            <span className="rounded bg-blue-900/80 px-1.5 py-0.5 font-mono text-[10px] text-blue-200">
+            <span className="rounded-md bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white">
               KPI
             </span>
           </NavLink>
@@ -165,7 +180,7 @@ export function AdminLayout() {
               <Calendar className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navEvents')}</span>
             </span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+            <span className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {counts.events}
             </span>
           </NavLink>
@@ -182,7 +197,7 @@ export function AdminLayout() {
               <Mic className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navSpeakers')}</span>
             </span>
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+            <span className="rounded-md bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
               {counts.speakers}
             </span>
           </NavLink>
@@ -196,12 +211,12 @@ export function AdminLayout() {
               <Users className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navRegistrations')}</span>
             </span>
-            <span className="rounded-full bg-amber-500 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-950">
+            <span className="rounded-full bg-amber-400 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-950">
               {counts.pending}
             </span>
           </NavLink>
 
-          <div className="px-3 pb-2 pt-4 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+          <div className="px-3 pb-2 pt-5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
             {t('admin.shell.menuGroupOutput')}
           </div>
 
@@ -223,7 +238,11 @@ export function AdminLayout() {
             </span>
           </NavLink>
 
-          <NavLink to="/admin/certificate-templates" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+          <NavLink
+            to="/admin/certificate-templates"
+            className={navLinkClass}
+            onClick={() => setMobileOpen(false)}
+          >
             <span className="flex items-center gap-2.5">
               <Palette className="h-4 w-4 shrink-0" />
               <span>{t('admin.shell.navTemplates')}</span>
@@ -231,110 +250,89 @@ export function AdminLayout() {
           </NavLink>
         </nav>
 
-        {/* Bottom Spec Checklist Shortcut */}
-        <div className="border-t border-slate-800 p-4">
-          <button
-            type="button"
-            onClick={() => setChecklistOpen(true)}
-            className="flex w-full items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 font-mono text-xs text-blue-300 transition hover:bg-slate-700"
-          >
-            <span>📋 Peta Fitur UAS (25/25)</span>
-            <span>→</span>
-          </button>
+        {/* Footer Info */}
+        <div className="border-t border-sky-400/10 px-5 py-4 text-center font-mono text-[10px] tracking-wider text-slate-500">
+          FST • UIN JAKARTA
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Main Content Area (Fixed Width Box, Left-Aligned, Scrollable) */}
+      <div className="relative z-10 flex h-screen min-w-0 flex-1 flex-col overflow-auto bg-[#020510]">
+        <AdminStarfield />
+
         {/* Topbar Header */}
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Left: Hamburger & Page Breadcrumb */}
+        <header className="sticky top-0 z-20 shrink-0 border-b border-sky-400/15 bg-[#050a18]/85 px-6 py-3.5 backdrop-blur-xl">
+          <div className="flex w-[1200px] items-center justify-between gap-3">
+            {/* Left: Hamburger & Page Title */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+                className="rounded-xl border border-sky-400/20 bg-[#0b1224] p-2 text-slate-200 hover:bg-slate-800 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold text-slate-900 sm:text-lg">{getPageTitle()}</h1>
-                  <span className="hidden font-mono text-xs text-slate-400 sm:inline-block">
+                  <h1 className="text-lg font-bold tracking-tight text-white">
+                    {getPageTitle()}
+                  </h1>
+                  <span className="font-mono text-xs text-sky-400/70">
                     / Fakultas Sains dan Teknologi
                   </span>
                 </div>
-                <p className="hidden text-xs text-slate-500 sm:block">{t('admin.shell.topbarSub')}</p>
+                <p className="text-xs text-slate-400">{t('admin.shell.topbarSub')}</p>
               </div>
             </div>
 
-            {/* Right: Spec Toggle, Language Switcher, Notifications, Admin Profile */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Mode Anotasi Spesifikasi */}
-              <label className="flex cursor-pointer select-none items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs hover:bg-slate-100">
-                <input
-                  type="checkbox"
-                  checked={showSpecs}
-                  onChange={(e) => setShowSpecs(e.target.checked)}
-                  className="rounded accent-blue-700"
-                />
-                <span className="hidden font-mono text-[11px] font-semibold text-slate-700 md:inline">
-                  {t('admin.shell.specMode')}
-                </span>
-                <span className="font-mono text-[11px] font-semibold text-slate-700 md:hidden">
-                  Spec
-                </span>
-              </label>
+            {/* Right: Theme Switcher, Language Switcher, Notifications, Admin Profile */}
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <LanguageToggle />
 
-              {/* Language Switcher [Utama-L] */}
-              <div className="flex items-center gap-1">
-                <LanguageToggle />
-                <span className="spec-badge spec-utama hidden sm:inline-flex">[Utama-L]</span>
-              </div>
-
-              {/* Notification Bell [Bonus-G] */}
-              <div className="relative flex items-center gap-1">
+              {/* Notification Bell */}
+              <div className="relative">
                 <button
                   type="button"
                   onClick={() => setNotifOpen((prev) => !prev)}
-                  className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-700 transition hover:bg-slate-50"
+                  className="relative rounded-xl border border-sky-400/20 bg-[#0b1224] p-2 text-slate-200 transition hover:border-sky-400/40 hover:bg-[#111c36]"
                   title="Notifikasi & Log Aktivitas"
                 >
                   <Bell className="h-4 w-4" />
                   {notifications.length > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-amber-500 font-mono text-[10px] font-bold text-slate-950">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-[#050a18] bg-amber-400 font-mono text-[10px] font-bold text-slate-950">
                       {notifications.length}
                     </span>
                   )}
                 </button>
-                <span className="spec-badge spec-bonus hidden xl:inline-flex">[Bonus-G]</span>
 
                 {notifOpen && (
-                  <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xl sm:w-96">
-                    <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2.5">
-                      <span className="text-xs font-bold text-slate-800">{t('admin.notifications.title')}</span>
+                  <div className="absolute right-0 top-12 z-50 w-96 rounded-2xl border border-sky-400/25 bg-[#070d1f] p-4 shadow-2xl shadow-black/80">
+                    <div className="mb-3 flex items-center justify-between border-b border-sky-400/15 pb-2.5">
+                      <span className="text-xs font-bold text-white">
+                        {t('admin.notifications.title')}
+                      </span>
                       <button
                         type="button"
                         onClick={() => setNotifOpen(false)}
-                        className="text-[11px] font-medium text-blue-700 hover:underline"
+                        className="text-[11px] font-semibold text-sky-400 hover:underline"
                       >
                         Tutup
                       </button>
                     </div>
                     <div className="max-h-64 space-y-2 overflow-y-auto text-xs">
                       {notifications.length === 0 ? (
-                        <p className="py-4 text-center text-slate-400">
+                        <p className="py-5 text-center text-slate-400">
                           Belum ada log aktivitas notifikasi.
                         </p>
                       ) : (
                         notifications.map((item) => (
                           <div
                             key={item.id}
-                            className="rounded-lg border border-blue-200 bg-blue-50/70 p-2.5"
+                            className="rounded-xl border border-sky-400/15 bg-[#0b1224] p-3"
                           >
-                            <div className="font-semibold text-slate-800">{item.title}</div>
-                            <p className="mt-0.5 text-slate-600">{item.message}</p>
+                            <div className="font-semibold text-sky-200">{item.title}</div>
+                            <p className="mt-1 text-slate-400">{item.message}</p>
                           </div>
                         ))
                       )}
@@ -343,40 +341,37 @@ export function AdminLayout() {
                 )}
               </div>
 
-              {/* Admin Profile & Logout [Utama-A] */}
-              <div className="flex items-center gap-2 border-l border-slate-200 pl-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-blue-200 bg-blue-100 text-xs font-bold text-blue-800">
+              {/* Admin Profile & Logout */}
+              <div className="flex items-center gap-2.5 border-l border-sky-400/15 pl-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-300/35 bg-sky-500/20 text-xs font-bold text-sky-200">
                   {initials}
                 </div>
-                <div className="hidden text-left leading-tight md:block">
-                  <div className="text-xs font-semibold text-slate-800">
+                <div className="text-left leading-tight">
+                  <div className="text-xs font-semibold text-white">
                     {profile?.full_name || 'Admin FST'}
                   </div>
-                  <div className="font-mono text-[10px] text-slate-500">
+                  <div className="font-mono text-[10px] text-slate-400">
                     {profile?.email || 'admin.fst@ac.id'}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
                   title={t('nav.signOut')}
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
-                <span className="spec-badge spec-utama hidden xl:inline-flex">[Utama-A]</span>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Dynamic Workspace Container */}
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6">
+        {/* Dynamic Workspace Container (Fixed Width Box, Left-Aligned) */}
+        <main className="relative z-10 w-[1200px] shrink-0 space-y-6 p-6">
           <Outlet />
         </main>
       </div>
-
-      <SpecChecklistModal open={checklistOpen} onClose={() => setChecklistOpen(false)} />
     </div>
   )
 }

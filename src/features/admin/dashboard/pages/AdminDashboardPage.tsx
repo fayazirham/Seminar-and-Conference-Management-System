@@ -176,8 +176,8 @@ export function AdminDashboardPage() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
-          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
+          <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-400">Total Kegiatan</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/15 text-sky-300">
@@ -192,7 +192,7 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
+          <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-400">Total Peserta Terdaftar</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-500/15 text-indigo-300">
@@ -207,7 +207,7 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
+          <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-400">Total Narasumber</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/15 text-violet-300">
@@ -222,7 +222,7 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
+          <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-400">
                 Dana Terverifikasi / Pending
@@ -244,8 +244,8 @@ export function AdminDashboardPage() {
       </div>
 
       {/* Middle Row: Bar Chart + Quick Action Verification Queue (Fixed 7/5 Columns) */}
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-7 flex flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:gap-6">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md sm:p-6 xl:col-span-7">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
               <div>
@@ -328,7 +328,7 @@ export function AdminDashboardPage() {
         </div>
 
         {/* Quick Action Verification Queue */}
-        <div className="col-span-5 flex flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md sm:p-6 xl:col-span-5">
           <div>
             <div className="flex items-center justify-between border-b border-sky-400/15 pb-4">
               <div>

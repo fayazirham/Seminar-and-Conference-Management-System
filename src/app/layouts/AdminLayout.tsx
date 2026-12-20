@@ -257,14 +257,14 @@ export function AdminLayout() {
       </aside>
 
       {/* Main Content Area (Fixed Width Box, Left-Aligned, Scrollable) */}
-      <div className="relative z-10 flex h-screen min-w-0 flex-1 flex-col overflow-auto bg-[#020510]">
+      <div className="relative z-10 flex h-screen min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-[#020510]">
         <AdminStarfield />
 
         {/* Topbar Header */}
-        <header className="sticky top-0 z-20 shrink-0 border-b border-sky-400/15 bg-[#050a18]/85 px-6 py-3.5 backdrop-blur-xl">
-          <div className="flex w-[1200px] items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 w-full shrink-0 border-b border-sky-400/15 bg-[#050a18]/85 px-3 py-3 backdrop-blur-xl sm:px-5 lg:px-6">
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:gap-3">
             {/* Left: Hamburger & Page Title */}
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
@@ -274,19 +274,19 @@ export function AdminLayout() {
               </button>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold tracking-tight text-white">
+                  <h1 className="truncate text-sm font-bold tracking-tight text-white sm:text-lg">
                     {getPageTitle()}
                   </h1>
-                  <span className="font-mono text-xs text-sky-400/70">
+                  <span className="hidden font-mono text-xs text-sky-400/70 xl:inline">
                     / Fakultas Sains dan Teknologi
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">{t('admin.shell.topbarSub')}</p>
+                <p className="hidden text-xs text-slate-400 lg:block">{t('admin.shell.topbarSub')}</p>
               </div>
             </div>
 
             {/* Right: Theme Switcher, Language Switcher, Notifications, Admin Profile */}
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-3">
               <ThemeToggle />
               <LanguageToggle />
 
@@ -342,13 +342,13 @@ export function AdminLayout() {
               </div>
 
               {/* Admin Profile & Logout */}
-              <div className="flex items-center gap-2.5 border-l border-sky-400/15 pl-3">
+              <div className="flex items-center gap-1.5 border-l border-sky-400/15 pl-1.5 sm:gap-2.5 sm:pl-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-300/35 bg-sky-500/20 text-xs font-bold text-sky-200">
                   {initials}
                 </div>
-                <div className="text-left leading-tight">
+                <div className="hidden min-w-0 max-w-36 text-left leading-tight lg:block">
                   <div className="text-xs font-semibold text-white">
-                    {profile?.full_name || 'Admin FST'}
+                    <span className="block truncate">{profile?.full_name || 'Admin FST'}</span>
                   </div>
                   <div className="font-mono text-[10px] text-slate-400">
                     {profile?.email || 'admin.fst@ac.id'}
@@ -368,7 +368,7 @@ export function AdminLayout() {
         </header>
 
         {/* Dynamic Workspace Container (Fixed Width Box, Left-Aligned) */}
-        <main className="relative z-10 w-[1200px] shrink-0 space-y-6 p-6">
+        <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1440px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-5 lg:px-8 lg:py-6">
           <Outlet />
         </main>
       </div>

@@ -321,6 +321,8 @@ export const id = {
   'admin.rundown.eyebrow': 'ADMIN / RUNDOWN',
   'admin.rundown.chooseEvent': 'Pilih kegiatan',
   'admin.rundown.empty': 'Belum ada sesi rundown.',
+  'admin.rundown.outOfRange': 'Waktu sesi harus berada di antara {{start}} dan {{end}} waktu acara.',
+  'admin.rundown.invalidTime': 'Waktu mulai dan selesai sesi tidak valid.',
   'admin.reports.eyebrow': 'ADMIN / LAPORAN & RATING',
   'admin.reports.empty': 'Belum ada data laporan.',
   'admin.certificates.loading': 'Memuat peserta eligible...',

@@ -14,6 +14,7 @@ export function AdminRundownPage() {
   const [selectedEventId, setSelectedEventId] = useState('')
   const [schedules, setSchedules] = useState<ScheduleRow[]>([])
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const [form, setForm] = useState({
     starts_at: '',
@@ -56,6 +57,35 @@ export function AdminRundownPage() {
   async function handleSaveRundown(e: FormEvent) {
     e.preventDefault()
     if (!supabase || !selectedEventId) return
+
+    if (!activeEvent || !form.starts_at || !form.ends_at) {
+      setFormError(t('admin.rundown.invalidTime'))
+      return
+    }
+
+    const eventStart = new Date(activeEvent.starts_at).getTime()
+    const eventEnd = new Date(activeEvent.ends_at).getTime()
+    const sessionStart = new Date(form.starts_at).getTime()
+    const sessionEnd = new Date(form.ends_at).getTime()
+    if (
+      Number.isNaN(sessionStart) ||
+      Number.isNaN(sessionEnd) ||
+      sessionEnd <= sessionStart
+    ) {
+      setFormError(t('admin.rundown.invalidTime'))
+      return
+    }
+    if (sessionStart < eventStart || sessionEnd > eventEnd) {
+      setFormError(
+        t('admin.rundown.outOfRange', {
+          start: new Date(activeEvent.starts_at).toLocaleString(),
+          end: new Date(activeEvent.ends_at).toLocaleString(),
+        })
+      )
+      return
+    }
+
+    setFormError(null)
 
     const payload = {
       event_id: selectedEventId,
@@ -158,10 +188,15 @@ export function AdminRundownPage() {
         )}
 
         {/* Inline Add / Edit Rundown Form */}
-        <form
-          onSubmit={handleSaveRundown}
-          className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4"
-        >
+          <form
+            onSubmit={handleSaveRundown}
+            className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4"
+          >
+          {formError && (
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-300">
+              {formError}
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-white">
               {editingId ? 'Edit Sesi Rundown' : '+ Tambah Sesi Rundown Baru'}

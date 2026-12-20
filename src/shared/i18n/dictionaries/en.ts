@@ -323,6 +323,8 @@ export const en: Dictionary = {
   'admin.rundown.eyebrow': 'ADMIN / RUNDOWN',
   'admin.rundown.chooseEvent': 'Choose event',
   'admin.rundown.empty': 'No rundown sessions yet.',
+  'admin.rundown.outOfRange': 'The session must be between the event start ({{start}}) and end ({{end}}).',
+  'admin.rundown.invalidTime': 'The session start and end times are invalid.',
   'admin.reports.eyebrow': 'ADMIN / REPORTS & RATINGS',
   'admin.reports.empty': 'No report data yet.',
   'admin.certificates.loading': 'Loading eligible participants...',

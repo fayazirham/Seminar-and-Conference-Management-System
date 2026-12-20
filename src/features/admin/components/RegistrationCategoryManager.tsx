@@ -59,6 +59,9 @@ function toRequirementForm(requirement: RegistrationRequirementRow): Requirement
   }
 }
 
+const inputCls =
+  'rounded-lg border border-slate-700 bg-slate-950/80 p-2 text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500'
+
 export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Props) {
   const [categories, setCategories] = useState<EventRegistrationCategoryRow[]>([])
   const [requirements, setRequirements] = useState<RegistrationRequirementRow[]>([])
@@ -263,62 +266,62 @@ export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Pr
     >
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-3">
-          <form onSubmit={handleAddCategory} className="grid gap-2 rounded border border-[#dfe5dc] bg-[#f7f8f6] p-3 text-xs">
-            <strong>Tambah kategori</strong>
-            <input required placeholder="Nama kategori, contoh: Mahasiswa" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="border border-[#dfe5dc] p-2" />
-            <input placeholder="Deskripsi (opsional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="border border-[#dfe5dc] p-2" />
+          <form onSubmit={handleAddCategory} className="grid gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 p-4 text-xs">
+            <strong className="text-white">Tambah kategori</strong>
+            <input required placeholder="Nama kategori, contoh: Mahasiswa" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
+            <input placeholder="Deskripsi (opsional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputCls} />
             <div className="grid grid-cols-2 gap-2">
-              <input required type="number" min="0" step="1000" placeholder="Harga" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="border border-[#dfe5dc] p-2" />
-              <input type="number" min="1" placeholder="Kuota kategori" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input required type="number" min="0" step="1000" placeholder="Harga" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={inputCls} />
+              <input type="number" min="1" placeholder="Kuota kategori" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className={inputCls} />
             </div>
-            <label><input type="checkbox" checked={form.requires_student_number} onChange={(e) => setForm({ ...form, requires_student_number: e.target.checked })} /> <span className="ml-1">NIM/NIP wajib</span></label>
-            <label><input type="checkbox" checked={form.requires_student_card} onChange={(e) => setForm({ ...form, requires_student_card: e.target.checked })} /> <span className="ml-1">Kartu mahasiswa wajib</span></label>
-            <button className="inline-flex items-center justify-center gap-1 bg-[#263a30] px-3 py-2 font-semibold text-white"><Plus className="h-3.5 w-3.5" /> Tambah kategori</button>
+            <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={form.requires_student_number} onChange={(e) => setForm({ ...form, requires_student_number: e.target.checked })} className="accent-blue-500" /> NIM/NIP wajib</label>
+            <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={form.requires_student_card} onChange={(e) => setForm({ ...form, requires_student_card: e.target.checked })} className="accent-blue-500" /> Kartu mahasiswa wajib</label>
+            <button className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white transition hover:bg-blue-500"><Plus className="h-3.5 w-3.5" /> Tambah kategori</button>
           </form>
 
-          {loading ? <p className="text-xs text-[#78827c]">Memuat kategori...</p> : categories.map((category) => {
+          {loading ? <p className="text-xs text-slate-400">Memuat kategori...</p> : categories.map((category) => {
             const isSelected = selectedCategoryId === category.id
             const isEditing = editingCategoryId === category.id
             return (
               <div
                 key={category.id}
-                className={`border p-3 text-xs transition ${
+                className={`rounded-xl border p-3.5 text-xs transition ${
                   isSelected
-                    ? 'border-[#82984c] bg-[#eff3e8] ring-1 ring-[#82984c]'
-                    : 'border-[#dfe5dc] bg-white hover:border-[#82984c]/60'
+                    ? 'border-sky-500/70 bg-blue-950/40 ring-1 ring-sky-500/40'
+                    : 'border-slate-700/70 bg-slate-800/40 hover:border-slate-500'
                 }`}
               >
                 {isEditing ? (
                   <div className="grid gap-2">
-                    <input value={categoryEdit.name} onChange={(e) => setCategoryEdit({ ...categoryEdit, name: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Nama kategori" />
-                    <input value={categoryEdit.description} onChange={(e) => setCategoryEdit({ ...categoryEdit, description: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Deskripsi" />
+                    <input value={categoryEdit.name} onChange={(e) => setCategoryEdit({ ...categoryEdit, name: e.target.value })} className={inputCls} placeholder="Nama kategori" />
+                    <input value={categoryEdit.description} onChange={(e) => setCategoryEdit({ ...categoryEdit, description: e.target.value })} className={inputCls} placeholder="Deskripsi" />
                     <div className="grid grid-cols-2 gap-2">
-                      <input type="number" min="0" step="1000" value={categoryEdit.price} onChange={(e) => setCategoryEdit({ ...categoryEdit, price: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Harga" />
-                      <input type="number" min="1" value={categoryEdit.capacity} onChange={(e) => setCategoryEdit({ ...categoryEdit, capacity: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Kuota" />
+                      <input type="number" min="0" step="1000" value={categoryEdit.price} onChange={(e) => setCategoryEdit({ ...categoryEdit, price: e.target.value })} className={inputCls} placeholder="Harga" />
+                      <input type="number" min="1" value={categoryEdit.capacity} onChange={(e) => setCategoryEdit({ ...categoryEdit, capacity: e.target.value })} className={inputCls} placeholder="Kuota" />
                     </div>
-                    <label><input type="checkbox" checked={categoryEdit.requires_student_number} onChange={(e) => setCategoryEdit({ ...categoryEdit, requires_student_number: e.target.checked })} /> <span className="ml-1">NIM/NIP wajib</span></label>
-                    <label><input type="checkbox" checked={categoryEdit.requires_student_card} onChange={(e) => setCategoryEdit({ ...categoryEdit, requires_student_card: e.target.checked })} /> <span className="ml-1">Kartu mahasiswa wajib</span></label>
+                    <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={categoryEdit.requires_student_number} onChange={(e) => setCategoryEdit({ ...categoryEdit, requires_student_number: e.target.checked })} className="accent-blue-500" /> NIM/NIP wajib</label>
+                    <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={categoryEdit.requires_student_card} onChange={(e) => setCategoryEdit({ ...categoryEdit, requires_student_card: e.target.checked })} className="accent-blue-500" /> Kartu mahasiswa wajib</label>
                     <div className="flex gap-2">
-                      <button type="button" onClick={saveCategory} className="bg-[#263a30] px-3 py-1.5 font-semibold text-white">Simpan</button>
-                      <button type="button" onClick={() => setEditingCategoryId(null)} className="border border-[#dfe5dc] px-3 py-1.5">Batal</button>
+                      <button type="button" onClick={saveCategory} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-500">Simpan</button>
+                      <button type="button" onClick={() => setEditingCategoryId(null)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800">Batal</button>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-start justify-between gap-3">
                     <button type="button" aria-pressed={isSelected} className="text-left" onClick={() => { setSelectedCategoryId(category.id); loadRequirements(category.id) }}>
-                      <strong className="block text-[#182321]">{category.name}</strong>
-                      <span className="text-[#78827c]">{category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · Kuota {category.capacity ?? 'tanpa batas'}</span>
-                      <span className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-[#78827c]">
+                      <strong className="block text-white">{category.name}</strong>
+                      <span className="text-slate-300">{category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · Kuota {category.capacity ?? 'tanpa batas'}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
                         {isSelected && (
-                          <span className="rounded bg-[#263a30] px-1.5 py-0.5 font-semibold text-[#d9f36a]">Sedang diedit</span>
+                          <span className="rounded bg-blue-600 px-1.5 py-0.5 font-semibold text-white">Sedang diedit</span>
                         )}
                         <span>Klik untuk mengatur dokumen · {category.is_active ? 'Aktif' : 'Nonaktif'}</span>
                       </span>
                     </button>
                     <div className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => startEditCategory(category)} className="border border-[#dfe5dc] bg-white p-1 text-[#4b5850]" title="Edit kategori"><Pencil className="h-3.5 w-3.5" /></button>
-                      <button type="button" onClick={() => toggleCategory(category)} className="border border-[#dfe5dc] bg-white px-2 py-1 text-[10px]">{category.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-                      <button type="button" onClick={() => deleteCategory(category)} className="bg-white p-1 text-[#9b453a]"><Trash2 className="h-3.5 w-3.5" /></button>
+                      <button type="button" onClick={() => startEditCategory(category)} className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:bg-slate-800" title="Edit kategori"><Pencil className="h-3.5 w-3.5" /></button>
+                      <button type="button" onClick={() => toggleCategory(category)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] text-slate-300 hover:bg-slate-800">{category.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                      <button type="button" onClick={() => deleteCategory(category)} className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-400 hover:bg-rose-500/20"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   </div>
                 )}
@@ -327,61 +330,61 @@ export function RegistrationCategoryManager({ eventId, eventTitle, onClose }: Pr
           })}
         </div>
 
-        <div className="rounded border border-[#dfe5dc] bg-[#fafbf9] p-4 text-xs">
-          <strong className="block text-[#182321]">
+        <div className="rounded-xl border border-slate-700/80 bg-slate-800/40 p-4 text-xs">
+          <strong className="block text-white">
             Persyaratan dokumen{selectedCategoryId && categories.find((category) => category.id === selectedCategoryId)
               ? ` — ${categories.find((category) => category.id === selectedCategoryId)?.name}`
               : ''}
           </strong>
           {!selectedCategoryId ? (
-            <p className="mt-3 text-[#78827c]">Pilih kategori di sebelah kiri.</p>
+            <p className="mt-3 text-slate-400">Pilih kategori di sebelah kiri.</p>
           ) : (
             <>
-              <form onSubmit={addRequirement} className="mt-3 grid gap-2 border-b border-[#e6eae3] pb-4">
-                <input required placeholder="Label dokumen, contoh: Surat Tugas" value={requirementLabel} onChange={(e) => setRequirementLabel(e.target.value)} className="border border-[#dfe5dc] p-2" />
-                <select value={requirementType} onChange={(e) => setRequirementType(e.target.value as typeof requirementType)} className="border border-[#dfe5dc] p-2">
+              <form onSubmit={addRequirement} className="mt-3 grid gap-2 border-b border-slate-700/70 pb-4">
+                <input required placeholder="Label dokumen, contoh: Surat Tugas" value={requirementLabel} onChange={(e) => setRequirementLabel(e.target.value)} className={inputCls} />
+                <select value={requirementType} onChange={(e) => setRequirementType(e.target.value as typeof requirementType)} className={inputCls}>
                   <option value="custom">Dokumen custom</option>
                   <option value="student_card" disabled={usedRequirementTypes.has('student_card')}>Kartu mahasiswa</option>
                   <option value="paper" disabled={usedRequirementTypes.has('paper')}>Makalah PDF</option>
                 </select>
-                <button className="bg-[#263a30] px-3 py-2 font-semibold text-white">+ Tambah persyaratan</button>
-                <p className="text-[10px] text-[#78827c]">Kategori dapat memiliki banyak dokumen custom, tetapi hanya satu kartu mahasiswa dan satu makalah.</p>
+                <button className="rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-500">+ Tambah persyaratan</button>
+                <p className="text-[10px] text-slate-400">Kategori dapat memiliki banyak dokumen custom, tetapi hanya satu kartu mahasiswa dan satu makalah.</p>
               </form>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3 space-y-2.5">
                 {requirements.map((requirement) => (
-                  <li key={requirement.id} className="border-b border-[#edf0eb] pb-2">
+                  <li key={requirement.id} className="border-b border-slate-700/60 pb-2.5">
                     {editingRequirementId === requirement.id && requirementEdit ? (
                       <div className="grid gap-2">
-                        <input value={requirementEdit.label} onChange={(e) => setRequirementEdit({ ...requirementEdit, label: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Label" />
-                        <select value={requirementEdit.requirement_type} onChange={(e) => setRequirementEdit({ ...requirementEdit, requirement_type: e.target.value as RequirementFormState['requirement_type'] })} className="border border-[#dfe5dc] p-2">
+                        <input value={requirementEdit.label} onChange={(e) => setRequirementEdit({ ...requirementEdit, label: e.target.value })} className={inputCls} placeholder="Label" />
+                        <select value={requirementEdit.requirement_type} onChange={(e) => setRequirementEdit({ ...requirementEdit, requirement_type: e.target.value as RequirementFormState['requirement_type'] })} className={inputCls}>
                           <option value="custom">Dokumen custom</option>
                           <option value="student_card">Kartu mahasiswa</option>
                           <option value="paper">Makalah PDF</option>
                         </select>
-                        <select value={requirementEdit.mimePreset} onChange={(e) => setRequirementEdit({ ...requirementEdit, mimePreset: e.target.value as RequirementFormState['mimePreset'] })} className="border border-[#dfe5dc] p-2">
+                        <select value={requirementEdit.mimePreset} onChange={(e) => setRequirementEdit({ ...requirementEdit, mimePreset: e.target.value as RequirementFormState['mimePreset'] })} className={inputCls}>
                           <option value="pdf">PDF saja</option>
                           <option value="pdf_image">PDF / JPG / PNG</option>
                         </select>
-                        <input type="number" min="1" value={requirementEdit.max_file_size} onChange={(e) => setRequirementEdit({ ...requirementEdit, max_file_size: e.target.value })} className="border border-[#dfe5dc] p-2" placeholder="Ukuran maksimal (byte)" />
-                        <label><input type="checkbox" checked={requirementEdit.is_required} onChange={(e) => setRequirementEdit({ ...requirementEdit, is_required: e.target.checked })} /> <span className="ml-1">Wajib</span></label>
-                        <label><input type="checkbox" checked={requirementEdit.is_active} onChange={(e) => setRequirementEdit({ ...requirementEdit, is_active: e.target.checked })} /> <span className="ml-1">Aktif</span></label>
+                        <input type="number" min="1" value={requirementEdit.max_file_size} onChange={(e) => setRequirementEdit({ ...requirementEdit, max_file_size: e.target.value })} className={inputCls} placeholder="Ukuran maksimal (byte)" />
+                        <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={requirementEdit.is_required} onChange={(e) => setRequirementEdit({ ...requirementEdit, is_required: e.target.checked })} className="accent-blue-500" /> Wajib</label>
+                        <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={requirementEdit.is_active} onChange={(e) => setRequirementEdit({ ...requirementEdit, is_active: e.target.checked })} className="accent-blue-500" /> Aktif</label>
                         <div className="flex gap-2">
-                          <button type="button" onClick={saveRequirement} className="bg-[#263a30] px-3 py-1.5 font-semibold text-white">Simpan</button>
-                          <button type="button" onClick={() => { setEditingRequirementId(null); setRequirementEdit(null) }} className="border border-[#dfe5dc] px-3 py-1.5">Batal</button>
+                          <button type="button" onClick={saveRequirement} className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white">Simpan</button>
+                          <button type="button" onClick={() => { setEditingRequirementId(null); setRequirementEdit(null) }} className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">Batal</button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between gap-2">
-                        <span>
+                        <span className="text-slate-100">
                           {requirement.label}{' '}
-                          <small className="text-[#78827c]">({requirement.requirement_type}
+                          <small className="text-slate-400">({requirement.requirement_type}
                           {requirement.is_required ? ', wajib' : ', opsional'}
                           {requirement.is_active ? '' : ', nonaktif'})</small>
                         </span>
                         <div className="flex shrink-0 gap-1">
-                          <button type="button" onClick={() => startEditRequirement(requirement)} className="border border-[#dfe5dc] bg-white p-1 text-[#4b5850]" title="Edit persyaratan"><Pencil className="h-3 w-3" /></button>
-                          <button type="button" onClick={() => toggleRequirement(requirement)} className="border border-[#dfe5dc] bg-white px-1.5 py-0.5 text-[10px]">{requirement.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-                          <button type="button" onClick={() => deleteRequirement(requirement)} className="text-[#9b453a]">Hapus</button>
+                          <button type="button" onClick={() => startEditRequirement(requirement)} className="rounded border border-slate-700 bg-slate-900 p-1 text-slate-300 hover:bg-slate-800" title="Edit persyaratan"><Pencil className="h-3 w-3" /></button>
+                          <button type="button" onClick={() => toggleRequirement(requirement)} className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-slate-800">{requirement.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                          <button type="button" onClick={() => deleteRequirement(requirement)} className="text-rose-400 hover:underline">Hapus</button>
                         </div>
                       </div>
                     )}

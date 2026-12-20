@@ -36,6 +36,9 @@ const defaultTemplate: TemplateForm = {
   signature_url: '',
 }
 
+const inputCls =
+  'rounded-lg border border-slate-700 bg-slate-950/80 p-2 text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500'
+
 function toForm(template: CertificateTemplateRow): TemplateForm {
   return {
     name: template.name,
@@ -132,6 +135,10 @@ export function AdminCertificateTemplatesPage() {
 
   const borderStyle = form.border_style === 'double' ? 'double' : form.border_style === 'simple' ? 'solid' : 'none'
 
+  const isErrorMessage =
+    message !== null &&
+    (message.startsWith('Gagal') || message.startsWith('Asset harus') || message.startsWith('Ukuran'))
+
   return (
     <section className="workspace-page">
       <p className="eyebrow">{t('admin.shell.navTemplates')}</p>
@@ -142,86 +149,187 @@ export function AdminCertificateTemplatesPage() {
         </div>
       </div>
 
-      {message && <div className="mt-4 border border-[#c5d695] bg-[#eff3e8] px-3 py-2 text-xs text-[#3c5128]">{message}</div>}
+      {message && (
+        <div
+          className={`mt-4 rounded-xl border px-3.5 py-2.5 text-xs ${
+            isErrorMessage
+              ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+              : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+          }`}
+        >
+          {message}
+        </div>
+      )}
 
       {loading ? (
-        <div className="mt-7 p-8 text-center text-xs text-[#78827c]">Memuat template...</div>
+        <div className="mt-7 p-8 text-center text-xs text-slate-400">Memuat template...</div>
       ) : (
         <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
-          <form onSubmit={saveTemplate} className="space-y-4 border border-[#e6eae3] bg-white p-5 text-xs">
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+          <form
+            onSubmit={saveTemplate}
+            className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/75 p-5 text-xs backdrop-blur"
+          >
+            <label className="grid gap-1 font-semibold text-slate-300">
               Nama template
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={inputCls}
+              />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Deskripsi
-              <textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <textarea
+                rows={2}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className={inputCls}
+              />
             </label>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(['background_color', 'primary_color', 'secondary_color', 'text_color'] as const).map((field) => (
-                <label key={field} className="grid gap-1 font-semibold text-[#4b5850]">
+                <label key={field} className="grid gap-1 font-semibold capitalize text-slate-300">
                   {field.replace('_color', '').replace('_', ' ')}
-                  <input type="color" value={form[field]} onChange={(e) => setForm({ ...form, [field]: e.target.value })} className="h-10 w-full border border-[#dfe5dc] bg-white p-1" />
+                  <input
+                    type="color"
+                    value={form[field]}
+                    onChange={(e) => setForm({ ...form, [field]: e.target.value })}
+                    className="h-10 w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-950 p-1"
+                  />
                 </label>
               ))}
             </div>
 
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Gaya border
-              <select value={form.border_style} onChange={(e) => setForm({ ...form, border_style: e.target.value as CertificateBorderStyle })} className="border border-[#dfe5dc] p-2">
+              <select
+                value={form.border_style}
+                onChange={(e) => setForm({ ...form, border_style: e.target.value as CertificateBorderStyle })}
+                className={inputCls}
+              >
                 <option value="none">Tanpa border</option>
                 <option value="simple">Simple</option>
                 <option value="double">Double</option>
               </select>
             </label>
 
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Nama lembaga
-              <input required value={form.institution_name} onChange={(e) => setForm({ ...form, institution_name: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input
+                required
+                value={form.institution_name}
+                onChange={(e) => setForm({ ...form, institution_name: e.target.value })}
+                className={inputCls}
+              />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Judul sertifikat
-              <input required value={form.title_text} onChange={(e) => setForm({ ...form, title_text: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input
+                required
+                value={form.title_text}
+                onChange={(e) => setForm({ ...form, title_text: e.target.value })}
+                className={inputCls}
+              />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Subjudul
-              <input required value={form.subtitle_text} onChange={(e) => setForm({ ...form, subtitle_text: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input
+                required
+                value={form.subtitle_text}
+                onChange={(e) => setForm({ ...form, subtitle_text: e.target.value })}
+                className={inputCls}
+              />
             </label>
-            <label className="grid gap-1 font-semibold text-[#4b5850]">
+            <label className="grid gap-1 font-semibold text-slate-300">
               Nama penerbit / penandatangan
-              <input required value={form.issuer_name} onChange={(e) => setForm({ ...form, issuer_name: e.target.value })} className="border border-[#dfe5dc] p-2" />
+              <input
+                required
+                value={form.issuer_name}
+                onChange={(e) => setForm({ ...form, issuer_name: e.target.value })}
+                className={inputCls}
+              />
             </label>
 
             <div className="grid gap-3 sm:grid-cols-2">
               {(['logo_url', 'signature_url'] as const).map((field) => (
-                <label key={field} className="grid gap-1 font-semibold text-[#4b5850]">
+                <label key={field} className="grid gap-1.5 font-semibold text-slate-300">
                   {field === 'logo_url' ? 'Logo' : 'Tanda tangan'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => uploadAsset(e, field)} className="w-full text-xs file:mr-2 file:rounded file:border-0 file:bg-[#263a30] file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white" />
-                  {form[field] && <img src={form[field]} alt="Preview asset" className="h-16 max-w-full object-contain object-left" />}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => uploadAsset(e, field)}
+                    className="w-full text-xs text-slate-300 file:mr-2.5 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-500"
+                  />
+                  {form[field] && (
+                    <img
+                      src={form[field]}
+                      alt="Preview asset"
+                      className="h-16 max-w-full rounded-lg border border-slate-700 bg-slate-950/60 object-contain object-left p-1"
+                    />
+                  )}
                 </label>
               ))}
             </div>
 
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 bg-[#263a30] px-4 py-2.5 font-semibold text-white disabled:opacity-50">
-              <Save className="h-3.5 w-3.5 text-[#d9f36a]" /> {saving ? 'Menyimpan...' : 'Simpan Template Default'}
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+            >
+              <Save className="h-3.5 w-3.5" /> {saving ? 'Menyimpan...' : 'Simpan Template Default'}
             </button>
           </form>
 
-          <div className="border border-[#e6eae3] bg-[#f7f8f6] p-5">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#78827c]">Preview</p>
-            <div className="border-4 p-8 text-center shadow-sm" style={{ backgroundColor: form.background_color, borderColor: form.primary_color, borderStyle }}>
-              {form.logo_url && <img src={form.logo_url} alt="Logo" className="mx-auto mb-4 h-16 max-w-[180px] object-contain" />}
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: form.secondary_color }}>{form.institution_name}</p>
-              <h2 className="mt-3 text-2xl font-bold" style={{ color: form.text_color }}>{form.title_text}</h2>
-              <p className="mt-6 text-xs" style={{ color: form.text_color }}>{form.subtitle_text}</p>
-              <p className="mt-2 border-b pb-2 text-xl font-bold" style={{ color: form.primary_color, borderColor: form.primary_color }}>Nama Peserta</p>
-              <p className="mt-4 text-xs" style={{ color: form.text_color }}>Atas partisipasi aktif dalam kegiatan akademik &quot;Nama Kegiatan&quot;.</p>
-              <div className="mt-8 flex items-end justify-between gap-3 border-t pt-4 text-xs" style={{ borderColor: `${form.primary_color}40`, color: form.text_color }}>
-                <div className="h-16 w-16 border p-1" style={{ borderColor: form.primary_color }}>QR</div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 backdrop-blur">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Preview</p>
+            <div
+              className="rounded-lg border-4 p-8 text-center shadow-lg"
+              style={{ backgroundColor: form.background_color, borderColor: form.primary_color, borderStyle }}
+            >
+              {form.logo_url && (
+                <img src={form.logo_url} alt="Logo" className="mx-auto mb-4 h-16 max-w-[180px] object-contain" />
+              )}
+              <p
+                className="text-[10px] font-bold uppercase tracking-[0.25em]"
+                style={{ color: form.secondary_color }}
+              >
+                {form.institution_name}
+              </p>
+              <h2 className="mt-3 text-2xl font-bold" style={{ color: form.text_color }}>
+                {form.title_text}
+              </h2>
+              <p className="mt-6 text-xs" style={{ color: form.text_color }}>
+                {form.subtitle_text}
+              </p>
+              <p
+                className="mt-2 border-b pb-2 text-xl font-bold"
+                style={{ color: form.primary_color, borderColor: form.primary_color }}
+              >
+                Nama Peserta
+              </p>
+              <p className="mt-4 text-xs" style={{ color: form.text_color }}>
+                Atas partisipasi aktif dalam kegiatan akademik &quot;Nama Kegiatan&quot;.
+              </p>
+              <div
+                className="mt-8 flex items-end justify-between gap-3 border-t pt-4 text-xs"
+                style={{ borderColor: `${form.primary_color}40`, color: form.text_color }}
+              >
+                <div className="h-16 w-16 border p-1" style={{ borderColor: form.primary_color }}>
+                  QR
+                </div>
                 <div className="text-center">
-                  {form.signature_url && <img src={form.signature_url} alt="Tanda tangan" className="mx-auto h-12 max-w-[120px] object-contain" />}
-                  <div className="mt-3 border-t px-4 pt-1 font-semibold" style={{ borderColor: form.primary_color }}>{form.issuer_name}</div>
+                  {form.signature_url && (
+                    <img
+                      src={form.signature_url}
+                      alt="Tanda tangan"
+                      className="mx-auto h-12 max-w-[120px] object-contain"
+                    />
+                  )}
+                  <div className="mt-3 border-t px-4 pt-1 font-semibold" style={{ borderColor: form.primary_color }}>
+                    {form.issuer_name}
+                  </div>
                 </div>
               </div>
             </div>

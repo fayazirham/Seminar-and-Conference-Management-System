@@ -81,7 +81,7 @@ function getStatusStyle(startsAt: string, endsAt?: string | null, rawStatus?: st
 
   if (now < start) return { label: 'Mendatang', bg: '#A8DADC' }
   if (now >= start && now <= end) return { label: 'Berlangsung', bg: '#A3E635' }
-  return { label: 'Selesai', bg: '#E2E8F0' }
+  return { label: 'Selesai', bg: '#CBD5E1' }
 }
 
 const FALLBACK_DOMINANT_COLOR = '29, 59, 139'
@@ -100,8 +100,6 @@ function getDominantColor(image: HTMLImageElement) {
 
   for (let index = 0; index < pixels.length; index += 4) {
     if (pixels[index + 3] < 160) continue
-
-    // Quantizing reduces noise so nearby shades count as one dominant color.
     const red = Math.round(pixels[index] / 32) * 32
     const green = Math.round(pixels[index + 1] / 32) * 32
     const blue = Math.round(pixels[index + 2] / 32) * 32
@@ -139,7 +137,7 @@ export function EventCatalogCard({
   return (
     <article
       onClick={onOpenDetail}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-sky-400/15 bg-slate-900/75 shadow-lg shadow-black/20 backdrop-blur transition duration-200 hover:-translate-y-1 hover:border-sky-400/40"
     >
       <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-[#1d3b8b] via-[#1e3a8a] to-[#0f172a]">
         {previewImg ? (
@@ -152,7 +150,6 @@ export function EventCatalogCard({
               try {
                 setDominantColor(getDominantColor(imageEvent.currentTarget))
               } catch {
-                // External images may reject canvas pixel access because of CORS.
                 setDominantColor(FALLBACK_DOMINANT_COLOR)
               }
             }}
@@ -161,9 +158,9 @@ export function EventCatalogCard({
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center px-6 pt-6 text-center">
             <div className="flex items-center gap-2 font-mono text-2xl font-extrabold tracking-tight text-slate-100/95">
-              <span className="text-blue-400">{'{'}</span>
+              <span className="text-sky-400">{'{'}</span>
               <span className="line-clamp-1">{event.theme || event.title}</span>
-              <span className="text-blue-400">{'}'}</span>
+              <span className="text-sky-400">{'}'}</span>
             </div>
             <span className="mt-2 rounded-full bg-blue-600/90 px-4 py-0.5 text-[11px] font-semibold text-white shadow">
               {event.location}
@@ -181,52 +178,52 @@ export function EventCatalogCard({
         <div className="absolute inset-x-4 top-3 flex justify-center">
           <span
             className="w-44 rounded-full py-1 text-center text-xs font-bold tracking-wide shadow-sm"
-            style={{ backgroundColor: status.bg, color: '#0C2126' }}
+            style={{ backgroundColor: status.bg, color: '#0f172a' }}
           >
             {status.label}
           </span>
         </div>
       </div>
 
-      <div className="relative z-10 -mt-3 flex flex-1 flex-col justify-between rounded-t-[20px] bg-white px-5 pb-5 pt-4 text-center">
+      <div className="relative z-10 -mt-3 flex flex-1 flex-col justify-between rounded-t-[20px] bg-[#070d1f] px-5 pb-5 pt-4 text-center">
         <div>
           <h3
             title={event.title}
-            className="line-clamp-2 min-h-[2.75rem] text-lg font-extrabold leading-snug tracking-tight text-slate-950"
+            className="line-clamp-2 min-h-[2.75rem] text-base font-extrabold leading-snug tracking-tight text-white"
           >
             {event.title}
           </h3>
 
-          <div className="mt-2.5 space-y-0.5 text-[13px] font-medium leading-snug text-slate-700">
+          <div className="mt-2.5 space-y-0.5 text-xs font-medium leading-snug text-slate-300">
             <div>{dateText}</div>
-            <div>{timeText}</div>
-             <div className="line-clamp-1">
-               {event.delivery_mode === 'offline'
-                 ? event.location
-                 : event.delivery_mode === 'hybrid'
-                   ? 'Hybrid'
-                   : 'Online'}
-             </div>
+            <div className="font-mono text-[11px] text-slate-400">{timeText}</div>
+            <div className="line-clamp-1 text-sky-300">
+              {event.delivery_mode === 'offline'
+                ? event.location
+                : event.delivery_mode === 'hybrid'
+                  ? `Hybrid · ${event.location}`
+                  : 'Online'}
+            </div>
           </div>
         </div>
 
         <div className="mt-3.5 space-y-2.5">
           <div
-            className={`text-xs font-extrabold ${
-              isFull ? 'text-rose-600' : 'text-slate-900'
+            className={`text-xs font-bold ${
+              isFull ? 'text-rose-300' : 'text-emerald-300'
             }`}
           >
             {quotaLabel}
           </div>
 
-          <div className="w-full rounded-full bg-[#e8f3ea] py-1.5 text-xs font-bold text-[#0C2126]">
+          <div className="w-full rounded-full border border-sky-400/20 bg-sky-500/15 py-1.5 text-xs font-semibold text-sky-200">
             {categoryName}
           </div>
 
-          <div className="text-[11px] font-bold text-slate-700">
+          <div className="text-[11px] font-bold text-slate-200">
             {priceLabel}
             {categoryCount > 1 && (
-              <span className="ml-1 font-medium font-normal text-slate-500">
+              <span className="ml-1 font-normal text-slate-400">
                 ({categoryCount} kategori)
               </span>
             )}
@@ -239,16 +236,16 @@ export function EventCatalogCard({
             <button
               type="button"
               onClick={onOpenDetail}
-              className="flex-1 rounded-full border border-slate-300 bg-white py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="flex-1 rounded-full border border-slate-700 bg-slate-800/80 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-700 hover:text-white"
             >
               Detail & Rundown
             </button>
             {isRegistered ? (
-              <span className="flex-1 rounded-full bg-emerald-100 py-1.5 text-[11px] font-bold text-emerald-900">
+              <span className="flex-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 py-1.5 text-[11px] font-bold text-emerald-300">
                 ✓ Terdaftar
               </span>
             ) : cooldownLabel ? (
-              <span className="flex-1 rounded-full bg-slate-100 py-1.5 text-[11px] font-semibold text-slate-500">
+              <span className="flex-1 rounded-full border border-slate-700 bg-slate-800 py-1.5 text-[11px] font-semibold text-slate-400">
                 {cooldownLabel}
               </span>
             ) : (
@@ -256,7 +253,7 @@ export function EventCatalogCard({
                 type="button"
                 disabled={isClosed}
                 onClick={onOpenRegister}
-                className="flex-1 rounded-full bg-blue-700 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                className="flex-1 rounded-full bg-blue-600 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
               >
                 {isFull ? 'Penuh' : 'Daftar Sekarang'}
               </button>

@@ -52,12 +52,17 @@ export function AdminDashboardPage() {
     if (!supabase) return
 
     const [evRes, catRes, spRes, regRes, revRes] = await Promise.all([
-      supabase.from('events').select('id, title, capacity, registration_fee').order('created_at', { ascending: false }),
+      supabase
+        .from('events')
+        .select('id, title, capacity, registration_fee')
+        .order('created_at', { ascending: false }),
       supabase.from('categories').select('id', { count: 'exact', head: true }),
       supabase.from('speaker').select('id', { count: 'exact', head: true }),
       supabase
         .from('registration')
-        .select('id, event_id, participant_id, status, payment_status, registration_category_id, registration_price, profiles:participant_id(full_name), events:event_id(id, title, registration_fee)')
+        .select(
+          'id, event_id, participant_id, status, payment_status, registration_category_id, registration_price, profiles:participant_id(full_name), events:event_id(id, title, registration_fee)'
+        )
         .order('registered_at', { ascending: false }),
       supabase
         .from('event_reviews')
@@ -67,19 +72,15 @@ export function AdminDashboardPage() {
     ])
 
     const events = evRes.data || []
-    const regs = (regRes.data as unknown as Array<
-      PendingRegItem & { event_id: string; status: string }
-    >) || []
+    const regs =
+      (regRes.data as unknown as Array<PendingRegItem & { event_id: string; status: string }>) || []
 
     const activeRegs = regs.filter((r) => r.status !== 'rejected' && r.status !== 'cancelled')
     const acceptedRegs = regs.filter((r) => r.status === 'accepted' || r.status === 'attended')
     const pendingRegs = regs.filter((r) => r.status === 'pending')
     const verifiedRevenue = regs
       .filter((r) => r.payment_status === 'verified' && r.status !== 'cancelled')
-      .reduce(
-        (sum, r) => sum + Number(r.registration_price ?? r.events?.registration_fee ?? 0),
-        0
-      )
+      .reduce((sum, r) => sum + Number(r.registration_price ?? r.events?.registration_fee ?? 0), 0)
 
     setKpis({
       events: events.length,
@@ -150,7 +151,8 @@ export function AdminDashboardPage() {
 
     await supabase.from('notifications').insert({
       user_id: item.participant_id,
-      title: decision === 'accepted' ? 'Pendaftaran & Pembayaran Diterima' : 'Pendaftaran Ditolak',
+      title:
+        decision === 'accepted' ? 'Pendaftaran & Pembayaran Diterima' : 'Pendaftaran Ditolak',
       message: `Status pendaftaran Anda untuk "${item.events?.title || ''}" telah diperbarui oleh panitia.`,
     })
 
@@ -166,79 +168,74 @@ export function AdminDashboardPage() {
 
   return (
     <section className="space-y-6">
-      {/* 4 KPI Summary Cards [Bonus-A] */}
+      {/* 4 KPI Summary Cards (Fixed 4 Columns) */}
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">
-             {t('admin.dashboard.title')}
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-sky-400">
+            Ringkasan Statistik Akademik
           </h2>
-          <span className="spec-badge spec-bonus">
-            [Bonus-A: Dashboard Statistik Kegiatan, Peserta, Narasumber]
-          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="grid grid-cols-4 gap-4">
+          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Total Kegiatan</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+              <span className="text-xs font-medium text-slate-400">Total Kegiatan</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/15 text-sky-300">
                 📅
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold text-slate-900">{kpis.events}</span>
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] text-emerald-600">
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="font-mono text-3xl font-bold text-white">{kpis.events}</span>
+              <span className="rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
                 {kpis.categories} Kategori
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Total Peserta Terdaftar</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+              <span className="text-xs font-medium text-slate-400">Total Peserta Terdaftar</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-500/15 text-indigo-300">
                 👥
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold text-slate-900">
-                {kpis.participants}
-              </span>
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[11px] text-blue-700">
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="font-mono text-3xl font-bold text-white">{kpis.participants}</span>
+              <span className="rounded-full border border-sky-400/25 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-300">
                 {kpis.accepted} Diterima
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Total Narasumber</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-700">
+              <span className="text-xs font-medium text-slate-400">Total Narasumber</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/15 text-violet-300">
                 🎙️
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="font-mono text-2xl font-bold text-slate-900">{kpis.speakers}</span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="font-mono text-3xl font-bold text-white">{kpis.speakers}</span>
+              <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
                 Nasional & Int'l
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-400">
                 Dana Terverifikasi / Pending
               </span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-500/15 text-amber-300">
                 💳
               </span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between gap-2">
-              <span className="font-mono text-lg font-bold text-slate-900">
+            <div className="mt-4 flex items-baseline justify-between gap-2">
+              <span className="font-mono text-xl font-bold text-white">
                 Rp {kpis.verifiedRevenue.toLocaleString('id-ID')}
               </span>
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
+              <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-300">
                 {kpis.pendingCount} Menunggu
               </span>
             </div>
@@ -246,33 +243,30 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Middle Row: Bar Chart + Quick Action Verification Queue */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+      {/* Middle Row: Bar Chart + Quick Action Verification Queue (Fixed 7/5 Columns) */}
+      <div className="grid grid-cols-12 gap-6">
+        <div className="col-span-7 flex flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Grafik Jumlah Peserta per Kegiatan
-                  </h3>
-                  <span className="spec-badge spec-bonus">[Bonus-K]</span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <h3 className="text-sm font-bold text-white">
+                  Grafik Jumlah Peserta per Kegiatan
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-400">
                   Distribusi pendaftar berdasarkan status verifikasi
                 </p>
               </div>
 
-              <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+              <div className="inline-flex rounded-xl border border-sky-400/15 bg-[#060b18]/90 p-1 text-xs font-medium">
                 {(['all', 'accepted', 'pending'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setChartFilter(mode)}
-                    className={`rounded-md px-2.5 py-1 ${
+                    className={`rounded-lg px-3 py-1 transition ${
                       chartFilter === mode
-                        ? 'bg-white font-semibold text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 font-semibold text-white shadow-sm'
+                        : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     {mode === 'all' ? 'Semua' : mode === 'accepted' ? 'Diterima' : 'Menunggu'}
@@ -283,7 +277,7 @@ export function AdminDashboardPage() {
 
             <div className="mt-5 space-y-4">
               {chartRows.length === 0 ? (
-             <p className="text-xs text-slate-400">{t('ui.noData')}</p>
+                <p className="py-6 text-center text-xs text-slate-400">Belum ada data kegiatan.</p>
               ) : (
                 chartRows.map((d) => {
                   const val =
@@ -295,23 +289,21 @@ export function AdminDashboardPage() {
                   const widthPct = Math.round((val / maxChartCount) * 100)
                   const barColor =
                     chartFilter === 'pending'
-                      ? 'bg-amber-500'
+                      ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
                       : chartFilter === 'accepted'
-                        ? 'bg-emerald-600'
-                        : 'bg-blue-700'
+                        ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+                        : 'bg-gradient-to-r from-blue-600 to-sky-400'
 
                   return (
                     <div key={d.id} className="space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-medium text-slate-800">{d.title}</span>
-                        <span className="shrink-0 font-mono font-bold text-slate-900">
+                        <span className="truncate font-medium text-slate-200">{d.title}</span>
+                        <span className="shrink-0 font-mono font-bold text-white">
                           {val}{' '}
-                          <span className="font-normal text-slate-400">
-                            / {d.quota ?? '∞'}
-                          </span>
+                          <span className="font-normal text-slate-500">/ {d.quota ?? '∞'}</span>
                         </span>
                       </div>
-                      <div className="h-3 w-full overflow-hidden rounded-full border border-slate-200/80 bg-slate-100">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full border border-sky-400/15 bg-[#060b18]/90">
                         <div
                           className={`${barColor} h-full rounded-full transition-all duration-300`}
                           style={{ width: `${Math.max(4, widthPct)}%` }}
@@ -324,61 +316,63 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+          <div className="mt-6 flex items-center justify-between border-t border-sky-400/15 pt-3.5 text-xs text-slate-400">
             <span>Data diperbarui secara real-time dari Supabase</span>
-            <Link to="/admin/reports" className="font-semibold text-blue-700 hover:underline">
+            <Link
+              to="/admin/reports"
+              className="font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+            >
               Lihat Laporan Lengkap →
             </Link>
           </div>
         </div>
 
         {/* Quick Action Verification Queue */}
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+        <div className="col-span-5 flex flex-col justify-between rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between border-b border-sky-400/15 pb-4">
               <div>
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900">Antrean Verifikasi Cepat</h3>
-                  <span className="spec-badge spec-utama">[Utama-I]</span>
-                  <span className="spec-badge spec-bonus">[Bonus-D]</span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <h3 className="text-sm font-bold text-white">Antrean Verifikasi Cepat</h3>
+                <p className="mt-0.5 text-xs text-slate-400">
                   Bukti bayar & makalah menunggu persetujuan
                 </p>
               </div>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-800">
+              <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-300">
                 {pendingQueue.length}
               </span>
             </div>
 
             <div className="mt-4 space-y-3">
               {pendingQueue.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
+                <div className="rounded-xl border border-dashed border-sky-400/20 bg-[#060b18]/80 p-8 text-center text-xs text-slate-400">
                   Semua pendaftaran dan bukti pembayaran telah diverifikasi.
                 </div>
               ) : (
                 pendingQueue.map((p) => (
                   <div
                     key={p.id}
-                    className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs"
+                    className="space-y-2.5 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5 text-xs"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-bold text-slate-900">
+                        <div className="font-bold text-white">
                           {p.profiles?.full_name || 'Peserta'}
                         </div>
-                        <div className="max-w-[210px] truncate text-[11px] text-slate-600">
+                        <div className="max-w-[210px] truncate text-[11px] text-slate-300">
                           {p.events?.title || '-'}
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] font-bold text-amber-800">
-                        Rp {Number(p.registration_price ?? p.events?.registration_fee ?? 0).toLocaleString('id-ID')}
+                      <span className="font-mono text-[11px] font-bold text-amber-300">
+                        Rp{' '}
+                        {Number(p.registration_price ?? p.events?.registration_fee ?? 0).toLocaleString(
+                          'id-ID'
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-1">
                       <Link
                         to="/admin/registrations"
-                        className="font-semibold text-blue-700 hover:underline"
+                        className="font-semibold text-sky-400 hover:underline"
                       >
                         🧾 Cek Berkas
                       </Link>
@@ -386,14 +380,14 @@ export function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleQuickAction(p, 'accepted')}
-                          className="rounded-md bg-emerald-600 px-2.5 py-1 font-semibold text-white hover:bg-emerald-700"
+                          className="rounded-lg bg-emerald-600 px-2.5 py-1 font-semibold text-white transition hover:bg-emerald-500"
                         >
                           ✓ Terima
                         </button>
                         <button
                           type="button"
                           onClick={() => handleQuickAction(p, 'rejected')}
-                          className="rounded-md bg-rose-600 px-2.5 py-1 font-semibold text-white hover:bg-rose-700"
+                          className="rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition hover:bg-rose-500"
                         >
                           ✕ Tolak
                         </button>
@@ -405,10 +399,10 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="mt-4 border-t border-slate-100 pt-3 text-right">
+          <div className="mt-5 border-t border-sky-400/15 pt-3.5 text-right">
             <Link
               to="/admin/registrations"
-              className="text-xs font-semibold text-blue-700 hover:underline"
+              className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
             >
               Kelola Semua Peserta & Berkas →
             </Link>
@@ -416,42 +410,42 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Bottom Row: Recent Participant Ratings & Reviews */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
-              Ringkasan Rating & Ulasan Peserta Terbaru
-            </h3>
-            <span className="spec-badge spec-bonus">[Bonus-H: Rating & Komentar Peserta]</span>
-          </div>
-          <Link to="/admin/reports" className="text-xs font-semibold text-blue-700 hover:underline">
+      {/* Bottom Row: Recent Participant Ratings & Reviews (Fixed 3 Columns) */}
+      <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sky-400/15 pb-3.5">
+          <h3 className="text-sm font-bold text-white">
+            Ringkasan Rating & Ulasan Peserta Terbaru
+          </h3>
+          <Link
+            to="/admin/reports"
+            className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+          >
             Semua Evaluasi →
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-3 gap-4">
           {recentReviews.length === 0 ? (
              <p className="text-xs text-slate-400">{t('ui.noData')}</p>
           ) : (
             recentReviews.map((r) => (
               <div
                 key={r.id}
-                className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-xs"
+                className="space-y-1.5 rounded-xl border border-sky-400/15 bg-[#060b18]/85 p-4 text-xs"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-800">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-white">
                     {r.profiles?.full_name || 'Peserta'}
                   </span>
-                  <span className="font-mono text-amber-500">
+                  <span className="font-mono text-amber-400">
                     {'★'.repeat(r.rating)}
                     {'☆'.repeat(5 - r.rating)}
                   </span>
                 </div>
-                <div className="truncate text-[11px] font-medium text-blue-700">
+                <div className="truncate text-[11px] font-medium text-sky-400">
                   {r.events?.title}
                 </div>
-                <p className="leading-relaxed text-slate-600">"{r.comment}"</p>
+                <p className="leading-relaxed text-slate-300">"{r.comment}"</p>
               </div>
             ))
           )}

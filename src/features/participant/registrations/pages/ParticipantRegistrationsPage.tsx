@@ -171,7 +171,7 @@ export function ParticipantRegistrationsPage() {
   return (
     <section className="space-y-6">
       {toastMsg && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
+        <div className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-xs font-medium text-emerald-300">
           <span>{toastMsg}</span>
           <button type="button" onClick={() => setToastMsg(null)} className="font-bold">
             ✕
@@ -179,33 +179,28 @@ export function ParticipantRegistrationsPage() {
         </div>
       )}
 
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="space-y-4 rounded-2xl border border-sky-400/15 bg-slate-900/75 p-5 shadow-lg shadow-black/20 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-3">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="text-base font-bold text-slate-900">
-                {t('participant.registrations.title')}
-              </h2>
-              <span className="spec-badge spec-utama">[Utama-E, F, I]</span>
-              <span className="spec-badge spec-bonus">[Bonus-C: Upload Bukti Bayar]</span>
-              <span className="spec-badge spec-bonus">[Bonus-F: E-Ticket]</span>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="text-base font-bold text-white">
+              Status Pendaftaran, Pembayaran, Makalah & E-Ticket
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
               Pantau status verifikasi panitia, unggah ulang bukti transfer atau revisi makalah PDF,
               dan cetak kartu peserta.
             </p>
           </div>
           <Link
             to="/participant"
-            className="rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-800"
+            className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-500"
           >
             + Daftar Kegiatan Lain
           </Link>
         </div>
 
         {registrations.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
-             {t('participant.registrations.empty')}
+          <div className="rounded-xl border border-dashed border-sky-400/20 bg-slate-950/60 p-8 text-center text-xs text-slate-400">
+            Anda belum mendaftar pada kegiatan apa pun. Silakan jelajahi katalog kegiatan.
           </div>
         ) : (
           <div className="space-y-4">
@@ -242,22 +237,22 @@ export function ParticipantRegistrationsPage() {
                       : 'Menunggu Verifikasi'
               const badgeCls =
                 reg.status === 'cancelled'
-                  ? 'bg-slate-100 text-slate-600 border-slate-300'
+                  ? 'border-slate-600 bg-slate-800 text-slate-300'
                   : isApproved
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
                     : reg.status === 'rejected'
-                      ? 'bg-rose-50 text-rose-800 border-rose-300'
-                      : 'bg-amber-50 text-amber-800 border-amber-300'
+                      ? 'border-rose-400/30 bg-rose-500/15 text-rose-300'
+                      : 'border-amber-400/30 bg-amber-500/15 text-amber-300'
 
               return (
                 <div
                   key={reg.id}
-                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-xs sm:p-5"
+                  className="space-y-3 rounded-xl border border-slate-800 bg-[#0b1224] p-4 text-xs sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="mb-1 flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-slate-500">
+                        <span className="font-mono text-[11px] font-bold text-slate-400">
                           REG-{reg.id.slice(0, 6).toUpperCase()}
                         </span>
                         <span
@@ -273,25 +268,24 @@ export function ParticipantRegistrationsPage() {
                                   ? t('ui.pending')
                                   : statusLabel}
                         </span>
-                        <span className="rounded bg-slate-200/70 px-2 py-0.5 font-mono text-[10px] text-slate-700">
+                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-sky-300">
                           {reg.registration_category_name || reg.events?.categories?.name || 'Acara'}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-bold text-white">
                         {reg.events?.title || '-'}
                       </h3>
-                      <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-                        📅{' '}
+                      <div className="mt-0.5 font-mono text-[11px] text-slate-400">
                         {reg.events?.starts_at
                           ? new Date(reg.events.starts_at).toLocaleDateString('id-ID')
                           : '-'}{' '}
-                        • 📍 {reg.events?.location || '-'}
+                        • {reg.events?.location || '-'}
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       {reg.status === 'cancelled' ? (
-                        <span className="rounded-lg bg-slate-100 px-3 py-1.5 font-mono text-[11px] text-slate-600">
+                        <span className="rounded-lg bg-slate-800 px-3 py-1.5 font-mono text-[11px] text-slate-400">
                           Pendaftaran dibatalkan
                         </span>
                       ) : (
@@ -300,12 +294,12 @@ export function ParticipantRegistrationsPage() {
                             <button
                               type="button"
                               onClick={() => openTicket(reg)}
-                              className="rounded-lg bg-blue-700 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800"
+                              className="rounded-lg bg-blue-600 px-3.5 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-500"
                             >
-                              🎫 Cetak Kartu Peserta / E-Ticket
+                              Cetak Kartu Peserta / E-Ticket
                             </button>
                           ) : (
-                            <span className="rounded-lg bg-amber-100/70 px-3 py-1.5 font-mono text-[11px] text-amber-900">
+                            <span className="rounded-lg border border-amber-400/25 bg-amber-500/15 px-3 py-1.5 font-mono text-[11px] text-amber-300">
                               Menunggu Validasi Panitia
                             </span>
                           )}
@@ -313,7 +307,7 @@ export function ParticipantRegistrationsPage() {
                             <button
                               type="button"
                               onClick={() => handleCancelRegistration(reg)}
-                              className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800 transition hover:bg-rose-100"
+                              className="rounded-lg border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/25"
                             >
                               {t('participant.registrations.cancel')}
                             </button>
@@ -324,11 +318,11 @@ export function ParticipantRegistrationsPage() {
                   </div>
 
                   {/* Payment & Paper Strip */}
-                  <div className="grid grid-cols-1 gap-3 border-t border-slate-200/80 pt-2 sm:grid-cols-2">
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+                  <div className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-2">
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
                       <div>
-                        <div className="text-[11px] text-slate-500">Status Pembayaran:</div>
-                        <div className="font-semibold text-slate-800">
+                        <div className="text-[11px] text-slate-400">Status Pembayaran:</div>
+                        <div className="font-semibold text-white">
                           {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) === 0
                             ? 'Gratis (Otomatis Terverifikasi)'
                             : reg.payment_status === 'verified'
@@ -342,7 +336,7 @@ export function ParticipantRegistrationsPage() {
                             href={reg.payment_proof_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-mono text-[10px] text-blue-700 hover:underline"
+                            className="font-mono text-[10px] text-sky-400 hover:underline"
                           >
                             Lihat Bukti Bayar ↗
                           </a>
@@ -350,7 +344,7 @@ export function ParticipantRegistrationsPage() {
                       </div>
 
                       {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0) > 0 && !isApproved && reg.status !== 'cancelled' && (
-                        <label className="cursor-pointer rounded-md border border-slate-300 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-50">
+                        <label className="cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-700">
                           Ganti Bukti Bayar
                           <input
                             type="file"
@@ -365,29 +359,29 @@ export function ParticipantRegistrationsPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
                       <div>
-                        <div className="text-[11px] text-slate-500">
-                          {t('participant.registrations.paper')}:
+                        <div className="text-[11px] text-slate-400">
+                          Dokumen Makalah (Konferensi):
                         </div>
                         {reg.papers ? (
                           <a
                             href={reg.papers.file_path}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-semibold text-indigo-800 hover:underline"
+                            className="font-semibold text-sky-300 hover:underline"
                           >
-                            📄 {reg.papers.title || 'Buka Berkas PDF'} ↗
+                            {reg.papers.title || 'Buka Berkas PDF'} ↗
                           </a>
                         ) : (
-                          <div className="font-mono text-[11px] text-slate-400">
+                          <div className="font-mono text-[11px] text-slate-500">
                             {isPaperRegistration ? 'Belum diunggah' : 'Tidak diwajibkan'}
                           </div>
                         )}
                       </div>
 
                       {isPaperRegistration && reg.status !== 'cancelled' && (
-                        <label className="cursor-pointer rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100">
+                        <label className="cursor-pointer rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-300 hover:bg-indigo-500/25">
                           Revisi PDF
                           <input
                             type="file"
@@ -404,13 +398,13 @@ export function ParticipantRegistrationsPage() {
                   </div>
 
                   {(documentRequirements.length > 0 || missingDocuments.length > 0) && (
-                    <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                    <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="text-[11px] font-semibold text-slate-700">
+                        <div className="text-[11px] font-semibold text-slate-200">
                           Dokumen Pendaftaran
                         </div>
                         {missingDocuments.length > 0 && (
-                          <span className="rounded bg-amber-50 px-2 py-0.5 font-mono text-[10px] text-amber-800">
+                          <span className="rounded border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-300">
                             Wajib belum lengkap: {missingDocuments.map((d) => d.label).join(', ')}
                           </span>
                         )}
@@ -425,14 +419,14 @@ export function ParticipantRegistrationsPage() {
                           return (
                             <li
                               key={requirement.id}
-                              className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"
+                              className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2 last:border-b-0 last:pb-0"
                             >
                               <div>
-                                <span className="font-semibold text-slate-800">
+                                <span className="font-semibold text-white">
                                   {requirement.label}
                                   {requirement.is_required ? ' *' : ' (opsional)'}
                                 </span>
-                                <p className="text-[10px] text-slate-500">
+                                <p className="text-[10px] text-slate-400">
                                   {document
                                     ? `${document.original_name} · status ${document.review_status}${document.reviewer_notes ? ` — ${document.reviewer_notes}` : ''}`
                                     : 'Belum diunggah'}
@@ -443,13 +437,13 @@ export function ParticipantRegistrationsPage() {
                                   <button
                                     type="button"
                                     onClick={() => openDocumentFile(document.file_path)}
-                                    className="rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
+                                    className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-700"
                                   >
                                     Lihat
                                   </button>
                                 )}
                                 {canReplace && (
-                                  <label className="cursor-pointer rounded border border-slate-300 px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">
+                                  <label className="cursor-pointer rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-700">
                                     {document ? 'Ganti' : 'Unggah'}
                                     <input
                                       type="file"

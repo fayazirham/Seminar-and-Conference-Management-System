@@ -409,7 +409,6 @@ export function AdminRegistrationsPage() {
     )
   }
 
-  // Ekspor data peserta ke format Excel (.xls HTML table agar terbaca rapi di MS Excel) [Bonus-M]
   function handleExportExcel() {
     const header = [
       'No',
@@ -453,7 +452,7 @@ export function AdminRegistrationsPage() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `Data_Peserta_SeminarHub_${new Date().toISOString().slice(0, 10)}.xls`
+    link.download = `Data_Peserta_Folio_${new Date().toISOString().slice(0, 10)}.xls`
     link.click()
     URL.revokeObjectURL(url)
   }
@@ -470,31 +469,31 @@ export function AdminRegistrationsPage() {
           type="button"
           onClick={handleExportExcel}
           disabled={!selectedEvent}
-          className="primary-button inline-flex cursor-pointer items-center gap-2"
+          className="primary-button inline-flex items-center gap-2"
         >
-          <Download className="h-3.5 w-3.5 text-[#d9f36a]" /> {t('admin.registrations.export')}
+          <Download className="h-3.5 w-3.5" /> Ekspor ke Excel (.xls)
         </button>
       </div>
 
-      <div className="mt-7 border border-[#e6eae3] bg-white p-4">
+      <div className="mt-7 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 backdrop-blur">
         <div className="relative max-w-3xl">
-          <span className="mb-2 block text-xs font-semibold text-[#4b5850]">
-            {t('admin.registrations.chooseEvent')}
+          <span className="mb-2 block text-xs font-semibold text-slate-300">
+            Pilih event untuk melihat peserta
           </span>
           <button
             type="button"
             onClick={() => setEventPickerOpen((open) => !open)}
-            className="flex w-full items-center justify-between border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2.5 text-left text-sm outline-none hover:border-[#82984c]"
+            className="flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-left text-sm text-slate-100 outline-none transition hover:border-sky-500/60"
             aria-expanded={eventPickerOpen}
           >
-            <span className="truncate">
+            <span className={`truncate ${selectedEvent ? 'text-white' : 'text-slate-400'}`}>
               {selectedEvent ? selectedEvent.title : '-- Pilih event --'}
             </span>
-            <span className="ml-3 text-xs text-[#78827c]">{eventPickerOpen ? '▲' : '▼'}</span>
+            <span className="ml-3 text-xs text-slate-400">{eventPickerOpen ? '▲' : '▼'}</span>
           </button>
 
           {eventPickerOpen && (
-            <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-y-auto border border-[#dfe5dc] bg-white p-1 shadow-xl">
+            <div className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl shadow-black/60">
               <button
                 type="button"
                 onClick={() => {
@@ -505,7 +504,7 @@ export function AdminRegistrationsPage() {
                   setStatusFilter('all')
                   setDraftStatus({})
                 }}
-                className="w-full px-3 py-2 text-left text-xs text-[#78827c] hover:bg-[#f7f8f6]"
+                className="w-full rounded-lg px-3 py-2 text-left text-xs text-slate-400 hover:bg-slate-800"
               >
                 -- Pilih event --
               </button>
@@ -528,27 +527,27 @@ export function AdminRegistrationsPage() {
                         setActionError(null)
                         setActionNotice(null)
                       }}
-                      className={`flex w-full items-center justify-between gap-3 rounded px-3 py-2 text-left transition ${
+                      className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
                         needsAttention
-                          ? 'bg-amber-50 text-amber-950 hover:bg-amber-100'
-                          : 'text-[#263a30] hover:bg-[#f7f8f6]'
+                          ? 'bg-amber-500/15 text-amber-100 hover:bg-amber-500/25'
+                          : 'text-slate-100 hover:bg-slate-800'
                       }`}
                     >
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 truncate text-xs font-semibold">
-                          {needsAttention && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />}
+                          {needsAttention && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
                           {event.title}
                         </span>
-                        <span className="mt-0.5 block truncate pl-5 text-[10px] text-[#78827c]">
+                        <span className="mt-0.5 block truncate pl-5 text-[10px] text-slate-400">
                           {event.categories?.name || 'Tanpa kategori'}
                         </span>
                       </span>
                       {needsAttention ? (
-                        <span className="shrink-0 rounded-full bg-amber-200 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+                        <span className="shrink-0 rounded-full border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">
                           {attention?.total} perlu tindakan
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-700">
+                        <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
                           ✓ Aman
                         </span>
                       )}
@@ -560,15 +559,15 @@ export function AdminRegistrationsPage() {
         </div>
 
         {selectedEvent && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#edf0eb] pt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4">
             <div>
-              <h2 className="text-sm font-bold text-[#182321]">{selectedEvent.title}</h2>
-              <p className="mt-1 text-[11px] text-[#78827c]">
+              <h2 className="text-sm font-bold text-white">{selectedEvent.title}</h2>
+              <p className="mt-1 text-[11px] text-slate-400">
                 {selectedEvent.categories?.name || 'Tanpa kategori'} · {new Date(selectedEvent.starts_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
                 {eventPriceLabel ? ` · ${eventPriceLabel}` : ''}
               </p>
               {selectedAttention && selectedAttention.total > 0 && (
-                <p className="mt-2 text-[11px] font-semibold text-amber-800">
+                <p className="mt-2 text-[11px] font-semibold text-amber-300">
                   {selectedAttention.pendingRegistrations > 0 && `${selectedAttention.pendingRegistrations} pendaftaran pending · `}
                   {selectedAttention.pendingPayments > 0 && `${selectedAttention.pendingPayments} pembayaran pending · `}
                   {selectedAttention.pendingDocuments > 0 && `${selectedAttention.pendingDocuments} dokumen perlu ditinjau · `}
@@ -577,11 +576,11 @@ export function AdminRegistrationsPage() {
               )}
             </div>
             <div className="flex flex-wrap gap-2 text-[11px]">
-              <span className="border border-[#dfe5dc] bg-[#f7f8f6] px-2.5 py-1.5">Aktif: {activeEventRows.length}</span>
-              <span className="border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-amber-800">Pending: {pendingRows.length}</span>
-              <span className="border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-slate-600">Dibatalkan: {cancelledCount}</span>
+              <span className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-200">Aktif: {activeEventRows.length}</span>
+              <span className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-amber-300">Pending: {pendingRows.length}</span>
+              <span className="rounded-lg border border-slate-600 bg-slate-800/70 px-2.5 py-1.5 text-slate-400">Dibatalkan: {cancelledCount}</span>
               {selectedAttention && selectedAttention.total > 0 && (
-                <span className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-2.5 py-1.5 font-semibold text-amber-900">
+                <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/50 bg-amber-500/20 px-2.5 py-1.5 font-semibold text-amber-200">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Perlu tindakan: {selectedAttention.total}
                 </span>
@@ -591,7 +590,7 @@ export function AdminRegistrationsPage() {
                   type="button"
                   disabled={pendingRows.length === 0 || bulkProcessing || loading}
                   onClick={acceptAllPendingForFreeEvent}
-                  className="bg-[#263a30] px-3 py-1.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {bulkProcessing ? 'Memproses...' : `Terima Semua Peserta Pending (${pendingRows.length})`}
                 </button>
@@ -602,7 +601,7 @@ export function AdminRegistrationsPage() {
       </div>
 
       {actionError && (
-        <div className="mt-4 flex items-start justify-between gap-3 border border-[#efd4cf] bg-[#fff8f6] px-3 py-2 text-xs text-[#9b453a]">
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           <span>{actionError}</span>
           <button
             type="button"
@@ -616,7 +615,7 @@ export function AdminRegistrationsPage() {
       )}
 
       {actionNotice && (
-        <div className="mt-4 flex items-start justify-between gap-3 border border-[#c5d695] bg-[#eff3e8] px-3 py-2 text-xs text-[#3c5128]">
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           <span>{actionNotice}</span>
           <button
             type="button"
@@ -630,174 +629,165 @@ export function AdminRegistrationsPage() {
       )}
 
       {!selectedEvent ? (
-        <div className="mt-5 border border-dashed border-[#cbd3c6] bg-white p-10 text-center text-sm text-[#78827c]">
+        <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center text-sm text-slate-400">
           Pilih event terlebih dahulu untuk melihat data peserta dan melakukan verifikasi.
         </div>
       ) : (
-      <>
-      <div className="mt-5 grid grid-cols-1 gap-3 border border-[#e6eae3] bg-white p-4 sm:grid-cols-3">
-        <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#89928c]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
-            }}
-            placeholder="Cari nama peserta, NIM/NIP, atau email..."
-            className="w-full border border-[#dfe5dc] bg-[#fdfefd] py-2 pl-8 pr-3 text-xs outline-none"
-          />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value)
-            setPage(1)
-          }}
-          className="border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2 text-xs outline-none"
-        >
-          <option value="all">Semua Status Pendaftaran</option>
-          <option value="pending">Menunggu Verifikasi (Pending)</option>
-          <option value="accepted">Diterima (Accepted)</option>
-          <option value="attended">Hadir (Attended)</option>
-          <option value="rejected">Ditolak (Rejected)</option>
-          <option value="cancelled">Dibatalkan (Cancelled)</option>
-        </select>
-      </div>
+        <>
+          <div className="mt-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 sm:grid-cols-3">
+            <div className="relative sm:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value)
+                  setPage(1)
+                }}
+                placeholder="Cari nama peserta, NIM/NIP, atau email..."
+                className="w-full rounded-lg border border-slate-700 bg-slate-950/80 py-2 pl-8 pr-3 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value)
+                setPage(1)
+              }}
+              className="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
+            >
+              <option value="all">Semua Status Pendaftaran</option>
+              <option value="pending">Menunggu Verifikasi (Pending)</option>
+              <option value="accepted">Diterima (Accepted)</option>
+              <option value="attended">Hadir (Attended)</option>
+              <option value="rejected">Ditolak (Rejected)</option>
+              <option value="cancelled">Dibatalkan (Cancelled)</option>
+            </select>
+          </div>
 
-      <div className="mt-5 overflow-x-auto border border-[#e6eae3] bg-white">
-        <table className="w-full border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#e6eae3] bg-[#f7f8f6] text-[10px] font-bold uppercase tracking-wider text-[#647068]">
-              <th className="p-3.5">Peserta (NIM/NIP)</th>
-              <th className="p-3.5">Kegiatan</th>
-              <th className="p-3.5">Pembayaran & Makalah</th>
-              <th className="p-3.5">Status Pendaftaran</th>
-              <th className="p-3.5 text-right">Tindakan</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#edf0eb]">
-            {loading ? (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-[#78827c]">
-                  {t('admin.common.loading')}
-                </td>
-              </tr>
-            ) : paginated.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-[#78827c]">
-                  {t('admin.registrations.empty')}
-                </td>
-              </tr>
-            ) : (
-              paginated.map((reg) => {
-                const draft = draftStatus[reg.id]
-                const isDirty = draft !== undefined && draft !== reg.status
-                const isSaving = savingId === reg.id
-
-                return (
-                  <tr key={reg.id} className="hover:bg-[#fafbf9]">
-                    <td className="p-3.5">
-                      <div className="flex items-center gap-2.5">
-                        {reg.profiles?.avatar_url ? (
-                          <img src={reg.profiles.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
-                        ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#eff3e8] text-[10px] font-bold text-[#3c5128]">
-                            {(reg.profiles?.full_name || '?').slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <strong className="block text-[#182321]">{reg.profiles?.full_name || '-'}</strong>
-                      </div>
-                      <span className="text-[11px] text-[#78827c]">
-                        {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
-                      </span>
-                    </td>
-                    <td className="p-3.5">
-                      <span className="font-medium text-[#182321]">{reg.events?.title || '-'}</span>
-                      <span className="block text-[10px] text-[#89928c]">
-                        {reg.registration_category_name || 'Peserta Umum'} · Rp {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0).toLocaleString('id-ID')}
-                      </span>
-                      <span className="block text-[10px] text-[#89928c]">{reg.profiles?.email}</span>
-                    </td>
-                    <td className="p-3.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openInspect(reg)}
-                          className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-[#f7f8f6] px-2 py-1 text-[10px] font-semibold text-[#263a30]"
-                        >
-                          <Receipt className="h-3 w-3" /> Bayar: {reg.payment_status}
-                        </button>
-                        {reg.papers && (
-                          <button
-                            type="button"
-                            onClick={() => openInspect(reg)}
-                            className="inline-flex items-center gap-1 border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128]"
-                          >
-                            <FileText className="h-3 w-3" /> Makalah PDF
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                    <td className="p-3.5">
-                      {reg.status === 'cancelled' ? (
-                        <span className="border border-slate-300 bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
-                          Dibatalkan
-                        </span>
-                      ) : (
-                        <>
-                          <select
-                            value={draft ?? reg.status}
-                            onChange={(e) =>
-                              setDraftStatus((prev) => ({
-                                ...prev,
-                                [reg.id]: e.target.value as RegistrationRow['status'],
-                              }))
-                            }
-                            className={`border px-2 py-1 text-[11px] font-semibold ${
-                              isDirty
-                                ? 'border-amber-400 bg-amber-50 text-amber-900'
-                                : 'border-[#dfe5dc] bg-white text-[#263a30]'
-                            }`}
-                          >
-                            <option value="pending">Menunggu Verifikasi</option>
-                            <option value="accepted">Diterima</option>
-                            <option value="attended">Hadir (Selesai)</option>
-                            <option value="rejected">Ditolak</option>
-                          </select>
-                          {isDirty && (
-                            <span className="mt-1 block text-[10px] font-semibold text-amber-700">
-                              Belum disimpan
-                            </span>
-                          )}
-                        </>
-                      )}
-                    </td>
-                    <td className="p-3.5 text-right">
-                      {reg.status === 'cancelled' ? (
-                        <span className="text-[10px] text-[#89928c]">Read-only</span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!isDirty || isSaving}
-                          onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
-                          className="border border-[#263a30] bg-[#263a30] px-2.5 py-1.5 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:border-[#dfe5dc] disabled:bg-[#f2f5ef] disabled:text-[#a3aba5]"
-                        >
-                          {isSaving ? 'Menyimpan...' : 'Terapkan'}
-                        </button>
-                      )}
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-800 bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <th className="p-3.5">Peserta (NIM/NIP)</th>
+                  <th className="p-3.5">Kegiatan</th>
+                  <th className="p-3.5">Pembayaran & Makalah</th>
+                  <th className="p-3.5">Status Pendaftaran</th>
+                  <th className="p-3.5 text-right">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {loading ? (
+                  <tr>
+                    <td colSpan={5} className="p-8 text-center text-slate-400">
+                      Memuat data pendaftaran...
                     </td>
                   </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                ) : paginated.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-8 text-center text-slate-400">
+                      Belum ada data pendaftaran peserta.
+                    </td>
+                  </tr>
+                ) : (
+                  paginated.map((reg) => {
+                    const draft = draftStatus[reg.id]
+                    const isDirty = draft !== undefined && draft !== reg.status
+                    const isSaving = savingId === reg.id
 
-      <PaginationBar page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
-      </>
+                    return (
+                      <tr key={reg.id} className="transition hover:bg-slate-800/40">
+                        <td className="p-3.5">
+                          <strong className="block text-white">{reg.profiles?.full_name || '-'}</strong>
+                          <span className="text-[11px] text-slate-400">
+                            {reg.profiles?.student_or_employee_number || 'Umum'} • {reg.profiles?.institution || '-'}
+                          </span>
+                        </td>
+                        <td className="p-3.5">
+                          <span className="font-medium text-slate-100">{reg.events?.title || '-'}</span>
+                          <span className="block text-[10px] text-slate-400">
+                            {reg.registration_category_name || 'Peserta Umum'} · Rp {Number(reg.registration_price ?? reg.events?.registration_fee ?? 0).toLocaleString('id-ID')}
+                          </span>
+                          <span className="block text-[10px] text-slate-500">{reg.profiles?.email}</span>
+                        </td>
+                        <td className="p-3.5">
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openInspect(reg)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[10px] font-semibold text-slate-200 hover:border-sky-500/50"
+                            >
+                              <Receipt className="h-3 w-3 text-sky-400" /> Bayar: {reg.payment_status}
+                            </button>
+                            {reg.papers && (
+                              <button
+                                type="button"
+                                onClick={() => openInspect(reg)}
+                                className="inline-flex items-center gap-1 rounded-lg border border-blue-500/40 bg-blue-500/15 px-2.5 py-1 text-[10px] font-semibold text-sky-300 hover:bg-blue-500/25"
+                              >
+                                <FileText className="h-3 w-3" /> Makalah PDF
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-3.5">
+                          {reg.status === 'cancelled' ? (
+                            <span className="rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-400">
+                              Dibatalkan
+                            </span>
+                          ) : (
+                            <>
+                              <select
+                                value={draft ?? reg.status}
+                                onChange={(e) =>
+                                  setDraftStatus((prev) => ({
+                                    ...prev,
+                                    [reg.id]: e.target.value as RegistrationRow['status'],
+                                  }))
+                                }
+                                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold outline-none ${
+                                  isDirty
+                                    ? 'border-amber-500/60 bg-amber-500/15 text-amber-200'
+                                    : 'border-slate-700 bg-slate-950/80 text-slate-100'
+                                }`}
+                              >
+                                <option value="pending">Menunggu Verifikasi</option>
+                                <option value="accepted">Diterima</option>
+                                <option value="attended">Hadir (Selesai)</option>
+                                <option value="rejected">Ditolak</option>
+                              </select>
+                              {isDirty && (
+                                <span className="mt-1 block text-[10px] font-semibold text-amber-300">
+                                  Belum disimpan
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        <td className="p-3.5 text-right">
+                          {reg.status === 'cancelled' ? (
+                            <span className="text-[10px] text-slate-500">Read-only</span>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={!isDirty || isSaving}
+                              onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
+                              className="rounded-lg bg-blue-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                            >
+                              {isSaving ? 'Menyimpan...' : 'Terapkan'}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <PaginationBar page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} />
+        </>
       )}
 
       {/* Modal Pemeriksaan Bukti Pembayaran & Makalah Konferensi */}
@@ -810,16 +800,16 @@ export function AdminRegistrationsPage() {
         {inspectReg && (
           <div className="space-y-4 text-xs">
             {inspectMissingDocs.length > 0 && (
-              <div className="border border-[#efd4cf] bg-[#fff8f6] p-3 text-[#9b453a]">
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
                 <strong>Dokumen wajib belum lengkap:</strong> {inspectMissingDocs.join(', ')}
               </div>
             )}
-            <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
-              <strong className="block text-[#182321]">1. Status Pembayaran</strong>
-              <p className="mt-1 text-[#647068]">
-                Kategori: <strong>{inspectReg.registration_category_name || 'Peserta Umum'}</strong> • Biaya:{' '}
+            <div className="rounded-xl border border-slate-700/80 bg-slate-800/50 p-4">
+              <strong className="block text-white">1. Status Pembayaran</strong>
+              <p className="mt-1 text-slate-300">
+                Kategori: <strong className="text-white">{inspectReg.registration_category_name || 'Peserta Umum'}</strong> • Biaya:{' '}
                 Rp {Number(inspectReg.registration_price ?? inspectReg.events?.registration_fee ?? 0).toLocaleString('id-ID')} • Status:{' '}
-                <strong className="uppercase">{inspectReg.payment_status}</strong>
+                <strong className="uppercase text-sky-400">{inspectReg.payment_status}</strong>
               </p>
               {inspectReg.payment_proof_url ? (
                 <a
@@ -831,20 +821,20 @@ export function AdminRegistrationsPage() {
                   Buka file bukti pembayaran →
                 </a>
               ) : (
-                <p className="mt-1 text-[11px] text-[#89928c]">Tidak ada berkas bukti pembayaran yang diunggah.</p>
+                <p className="mt-1 text-[11px] text-slate-400">Tidak ada berkas bukti pembayaran yang diunggah.</p>
               )}
               <div className="mt-3 flex gap-2">
                 <button
                   type="button"
                   onClick={() => verifyPayment(inspectReg, 'verified')}
-                  className="bg-[#263a30] px-3 py-1.5 font-medium text-white"
+                  className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-500"
                 >
                   Verifikasi Valid
                 </button>
                 <button
                   type="button"
                   onClick={() => verifyPayment(inspectReg, 'rejected')}
-                  className="border border-[#efd4cf] bg-[#fff8f6] px-3 py-1.5 font-medium text-[#9b453a]"
+                  className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20"
                 >
                   Tolak Bukti Bayar
                 </button>
@@ -852,11 +842,11 @@ export function AdminRegistrationsPage() {
             </div>
 
             {inspectReg.papers && (
-              <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
-                <strong className="block text-[#182321]">2. Makalah Ilmiah Konferensi (PDF)</strong>
-                <p className="mt-1 font-semibold text-[#263a30]">{inspectReg.papers.title}</p>
+              <div className="rounded-xl border border-slate-700/80 bg-slate-800/50 p-4">
+                <strong className="block text-white">2. Makalah Ilmiah Konferensi (PDF)</strong>
+                <p className="mt-1 font-semibold text-sky-300">{inspectReg.papers.title}</p>
                 {inspectReg.papers.abstract && (
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#647068]">
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
                     {inspectReg.papers.abstract}
                   </p>
                 )}
@@ -868,29 +858,29 @@ export function AdminRegistrationsPage() {
                 >
                   Unduh / Baca PDF Makalah →
                 </a>
-                <p className="mt-2 text-[11px] text-[#78827c]">
-                  Status review: <strong className="uppercase">{inspectReg.papers.review_status}</strong>
+                <p className="mt-2 text-[11px] text-slate-400">
+                  Status review: <strong className="uppercase text-white">{inspectReg.papers.review_status}</strong>
                   {inspectReg.papers.reviewer_notes ? ` — ${inspectReg.papers.reviewer_notes}` : ''}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => reviewPaper(inspectReg, 'under_review')}
-                    className="border border-[#dfe5dc] bg-white px-3 py-1.5 font-medium text-[#263a30]"
+                    className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 font-medium text-slate-200 hover:bg-slate-700"
                   >
                     Tandai Direview
                   </button>
                   <button
                     type="button"
                     onClick={() => reviewPaper(inspectReg, 'accepted')}
-                    className="bg-[#263a30] px-3 py-1.5 font-medium text-white"
+                    className="rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-500"
                   >
                     Terima Makalah
                   </button>
                   <button
                     type="button"
                     onClick={() => reviewPaper(inspectReg, 'rejected')}
-                    className="border border-[#efd4cf] bg-[#fff8f6] px-3 py-1.5 font-medium text-[#9b453a]"
+                    className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20"
                   >
                     Tolak Makalah
                   </button>
@@ -899,18 +889,18 @@ export function AdminRegistrationsPage() {
             )}
 
             {inspectReg.registration_documents && inspectReg.registration_documents.length > 0 && (
-              <div className="border border-[#e6eae3] bg-[#fafbf9] p-4">
-                <strong className="block text-[#182321]">3. Dokumen Pendaftaran</strong>
+              <div className="rounded-xl border border-slate-700/80 bg-slate-800/50 p-4">
+                <strong className="block text-white">3. Dokumen Pendaftaran</strong>
                 <ul className="mt-2 space-y-3">
                   {inspectReg.registration_documents.map((document) => (
-                    <li key={document.id} className="border-b border-[#edf0eb] pb-3">
+                    <li key={document.id} className="border-b border-slate-700/70 pb-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="font-semibold text-[#182321]">{document.label_snapshot}</span>
-                          <span className="ml-2 text-[10px] uppercase text-[#78827c]">
+                          <span className="font-semibold text-white">{document.label_snapshot}</span>
+                          <span className="ml-2 text-[10px] uppercase text-sky-400">
                             {document.review_status}
                           </span>
-                          <p className="text-[10px] text-[#78827c]">
+                          <p className="text-[10px] text-slate-400">
                             {document.original_name} · {(document.file_size / 1024).toFixed(0)} KB
                             {document.reviewer_notes ? ` — ${document.reviewer_notes}` : ''}
                           </p>
@@ -918,9 +908,9 @@ export function AdminRegistrationsPage() {
                         <button
                           type="button"
                           onClick={() => openDocumentFile(document.file_path)}
-                          className="inline-flex items-center gap-1 border border-[#dfe5dc] bg-white px-2 py-1 text-[10px] font-semibold text-[#263a30]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-800"
                         >
-                          <ExternalLink className="h-3 w-3" /> Buka dokumen
+                          <ExternalLink className="h-3 w-3 text-sky-400" /> Buka dokumen
                         </button>
                       </div>
                       <div className="mt-1.5 flex gap-2">
@@ -928,7 +918,7 @@ export function AdminRegistrationsPage() {
                           type="button"
                           disabled={documentBusyId === document.id}
                           onClick={() => reviewDocument(document, 'verified')}
-                          className="border border-[#c5d695] bg-[#eff3e8] px-2 py-1 text-[10px] font-semibold text-[#3c5128] disabled:opacity-50"
+                          className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 disabled:opacity-50"
                         >
                           Verifikasi
                         </button>
@@ -936,7 +926,7 @@ export function AdminRegistrationsPage() {
                           type="button"
                           disabled={documentBusyId === document.id}
                           onClick={() => reviewDocument(document, 'rejected')}
-                          className="border border-[#efd4cf] bg-[#fff8f6] px-2 py-1 text-[10px] font-semibold text-[#9b453a] disabled:opacity-50"
+                          className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[10px] font-semibold text-rose-300 disabled:opacity-50"
                         >
                           Tolak
                         </button>

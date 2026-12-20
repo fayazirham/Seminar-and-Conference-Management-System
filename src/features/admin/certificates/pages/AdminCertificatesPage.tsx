@@ -181,37 +181,41 @@ export function AdminCertificatesPage() {
       </div>
 
       {actionError && (
-        <div className="mt-4 border border-[#efd4cf] bg-[#fff8f6] px-3 py-2 text-xs text-[#9b453a]">
+        <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
           {actionError}
         </div>
       )}
       {actionNotice && (
-        <div className="mt-4 border border-[#c5d695] bg-[#eff3e8] px-3 py-2 text-xs text-[#3c5128]">
+        <div className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
           {actionNotice}
         </div>
       )}
 
-      <div className="relative mt-7 border border-[#e6eae3] bg-white p-4">
-        <span className="mb-2 block text-xs font-semibold text-[#4b5850]">{t('admin.certificates.chooseEvent')}</span>
+      <div className="relative mt-7 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 backdrop-blur">
+        <span className="mb-2 block text-xs font-semibold text-slate-300">
+          Pilih event untuk menerbitkan sertifikat
+        </span>
         <button
           type="button"
           onClick={() => setPickerOpen((open) => !open)}
-          className="flex w-full max-w-3xl items-center justify-between border border-[#dfe5dc] bg-[#fdfefd] px-3 py-2.5 text-left text-sm hover:border-[#82984c]"
+          className="flex w-full max-w-3xl items-center justify-between rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-left text-sm text-slate-100 outline-none transition hover:border-sky-500/60"
           aria-expanded={pickerOpen}
         >
-          <span className="truncate">{selectedEvent?.title || '-- Pilih event --'}</span>
-          <span className="ml-3 text-xs text-[#78827c]">{pickerOpen ? '▲' : '▼'}</span>
+          <span className={`truncate ${selectedEvent ? 'text-white' : 'text-slate-400'}`}>
+            {selectedEvent?.title || '-- Pilih event --'}
+          </span>
+          <span className="ml-3 text-xs text-slate-400">{pickerOpen ? '▲' : '▼'}</span>
         </button>
 
         {pickerOpen && (
-          <div className="absolute inset-x-4 top-[calc(100%-1rem)] z-30 mt-1 max-h-80 max-w-3xl overflow-y-auto border border-[#dfe5dc] bg-white p-1 shadow-xl">
+          <div className="absolute inset-x-4 top-[calc(100%-1rem)] z-30 mt-1.5 max-h-80 max-w-3xl overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl shadow-black/60">
             <button
               type="button"
               onClick={() => {
                 setSelectedEventId('')
                 setPickerOpen(false)
               }}
-              className="w-full px-3 py-2 text-left text-xs text-[#78827c] hover:bg-[#f7f8f6]"
+              className="w-full rounded-lg px-3 py-2 text-left text-xs text-slate-400 hover:bg-slate-800"
             >
               -- Pilih event --
             </button>
@@ -225,22 +229,28 @@ export function AdminCertificatesPage() {
                   setActionError(null)
                   setActionNotice(null)
                 }}
-                className={`flex w-full items-center justify-between gap-3 rounded px-3 py-2 text-left transition ${
+                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition ${
                   event.missing > 0
-                    ? 'bg-amber-50 text-amber-950 hover:bg-amber-100'
-                    : 'text-[#263a30] hover:bg-[#f7f8f6]'
+                    ? 'bg-amber-500/15 text-amber-100 hover:bg-amber-500/25'
+                    : 'text-slate-100 hover:bg-slate-800'
                 }`}
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 truncate text-xs font-semibold">
-                    {event.missing > 0 && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />}
+                    {event.missing > 0 && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
                     {event.title}
                   </span>
-                  <span className="block pl-5 text-[10px] text-[#78827c]">
+                  <span className="block pl-5 text-[10px] text-slate-400">
                     {event.total} eligible · {event.status === 'completed' ? 'Completed' : 'Waktu berakhir'}
                   </span>
                 </span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${event.missing > 0 ? 'bg-amber-200 text-amber-900' : 'bg-emerald-50 text-emerald-700'}`}>
+                <span
+                  className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ${
+                    event.missing > 0
+                      ? 'border-amber-500/40 bg-amber-500/20 text-amber-300'
+                      : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  }`}
+                >
                   {event.missing > 0 ? `${event.missing} belum terbit` : '✓ Lengkap'}
                 </span>
               </button>
@@ -249,10 +259,12 @@ export function AdminCertificatesPage() {
         )}
 
         {selectedEvent && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#edf0eb] pt-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-4">
             <div>
-              <h2 className="text-sm font-bold text-[#182321]">{selectedEvent.title}</h2>
-              <p className="mt-1 text-[11px] text-[#78827c]">Eligible: {selectedEvent.total} · Belum terbit: {selectedEvent.missing}</p>
+              <h2 className="text-sm font-bold text-white">{selectedEvent.title}</h2>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Eligible: {selectedEvent.total} · Belum terbit: {selectedEvent.missing}
+              </p>
             </div>
             <button
               type="button"
@@ -260,61 +272,85 @@ export function AdminCertificatesPage() {
               onClick={issueAllMissing}
               className="primary-button inline-flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#d9f36a]" />
-              {bulkProcessing ? t('ui.loading') : `${t('admin.certificates.issueAll')} (${unissued.length})`}
+              <Sparkles className="h-3.5 w-3.5" />
+              {bulkProcessing ? 'Memproses...' : `Terbitkan Semua (${unissued.length})`}
             </button>
           </div>
         )}
       </div>
 
       {!selectedEvent ? (
-        <div className="mt-5 border border-dashed border-[#cbd3c6] bg-white p-10 text-center text-sm text-[#78827c]">
-          {t('admin.certificates.chooseEvent')}
+        <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center text-sm text-slate-400">
+          Pilih event terlebih dahulu untuk melihat peserta eligible.
         </div>
       ) : (
-        <div className="mt-7 overflow-x-auto border border-[#e6eae3] bg-white">
+        <div className="mt-7 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/75 backdrop-blur">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e6eae3] bg-[#f7f8f6] text-[10px] font-bold uppercase tracking-wider text-[#647068]">
+              <tr className="border-b border-slate-800 bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <th className="p-3.5">Peserta</th>
                 <th className="p-3.5">Kategori</th>
                 <th className="p-3.5">Nomor Sertifikat & Kode QR</th>
                 <th className="p-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#edf0eb]">
+            <tbody className="divide-y divide-slate-800/80">
               {loading ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">{t('admin.certificates.loading')}</td></tr>
-              ) : selectedAttendees.length === 0 ? (
-                <tr><td colSpan={4} className="p-8 text-center text-[#78827c]">{t('admin.certificates.empty')}</td></tr>
-              ) : selectedAttendees.map((reg) => (
-                <tr key={reg.id} className="hover:bg-[#fafbf9]">
-                  <td className="p-3.5">
-                    <strong className="block text-[#182321]">{reg.profiles?.full_name}</strong>
-                    <span className="text-[11px] text-[#78827c]">{reg.profiles?.institution || '-'}</span>
-                  </td>
-                  <td className="p-3.5">{reg.registration_category_name || 'Peserta Umum'}</td>
-                  <td className="p-3.5">
-                    {reg.certificates ? (
-                      <div>
-                        <span className="font-mono text-[11px] font-semibold text-[#263a30]">{reg.certificates.certificate_number}</span>
-                        <span className="ml-2 bg-[#eff3e8] px-2 py-0.5 font-mono text-[10px] text-[#3c5128]">QR: {reg.certificates.verification_code}</span>
-                      </div>
-                    ) : <span className="text-[11px] text-amber-700">{t('admin.certificates.notIssued')}</span>}
-                  </td>
-                  <td className="p-3.5 text-right">
-                    {reg.certificates ? (
-                      <button type="button" onClick={() => setPreviewReg(reg)} className="inline-flex items-center gap-1.5 border border-[#263a30] bg-white px-3 py-1.5 text-[11px] font-medium text-[#263a30] hover:bg-[#eff3e8]">
-                        <Eye className="h-3.5 w-3.5" /> {t('admin.certificates.preview')}
-                      </button>
-                    ) : (
-                      <button type="button" onClick={() => issueCertificate(reg)} className="inline-flex items-center gap-1.5 bg-[#263a30] px-3 py-1.5 text-[11px] font-medium text-white">
-                        <Award className="h-3.5 w-3.5 text-[#d9f36a]" /> Terbitkan Sertifikat
-                      </button>
-                    )}
+                <tr>
+                  <td colSpan={4} className="p-8 text-center text-slate-400">
+                    Memuat peserta eligible...
                   </td>
                 </tr>
-              ))}
+              ) : selectedAttendees.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="p-8 text-center text-slate-400">
+                    Belum ada peserta eligible pada event ini.
+                  </td>
+                </tr>
+              ) : (
+                selectedAttendees.map((reg) => (
+                  <tr key={reg.id} className="transition hover:bg-slate-800/40">
+                    <td className="p-3.5">
+                      <strong className="block text-white">{reg.profiles?.full_name}</strong>
+                      <span className="text-[11px] text-slate-400">{reg.profiles?.institution || '-'}</span>
+                    </td>
+                    <td className="p-3.5 text-slate-300">{reg.registration_category_name || 'Peserta Umum'}</td>
+                    <td className="p-3.5">
+                      {reg.certificates ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-semibold text-white">
+                            {reg.certificates.certificate_number}
+                          </span>
+                          <span className="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                            QR: {reg.certificates.verification_code}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-amber-300">Belum diterbitkan</span>
+                      )}
+                    </td>
+                    <td className="p-3.5 text-right">
+                      {reg.certificates ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReg(reg)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-500/50 hover:bg-slate-800"
+                        >
+                          <Eye className="h-3.5 w-3.5 text-sky-400" /> Pratinjau & Cetak PDF
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => issueCertificate(reg)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-500"
+                        >
+                          <Award className="h-3.5 w-3.5" /> Terbitkan Sertifikat
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

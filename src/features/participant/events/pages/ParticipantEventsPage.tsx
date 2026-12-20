@@ -25,6 +25,9 @@ interface CategoryCount {
   total: number
 }
 
+const inputCls =
+  'w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500'
+
 export function ParticipantEventsPage() {
   const { profile } = useAuth()
   const { t } = useLanguage()
@@ -41,7 +44,6 @@ export function ParticipantEventsPage() {
   const [myRegMap, setMyRegMap] = useState<Record<string, { id: string; status: string }>>({})
   const [myCancelMap, setMyCancelMap] = useState<Record<string, string>>({})
 
-  // Multi-filter [Bonus-B]
   const [searchTitle, setSearchTitle] = useState('')
   const [filterCat, setFilterCat] = useState('')
   const [filterDate, setFilterDate] = useState('')
@@ -49,7 +51,6 @@ export function ParticipantEventsPage() {
   const [page, setPage] = useState(1)
   const perPage = 4
 
-  // Modals
   const [detailEvent, setDetailEvent] = useState<ParticipantEventRow | null>(null)
   const [registerEvent, setRegisterEvent] = useState<ParticipantEventRow | null>(null)
   const [registrationCategories, setRegistrationCategories] = useState<EventRegistrationCategoryRow[]>([])
@@ -58,7 +59,6 @@ export function ParticipantEventsPage() {
   const [studentNumber, setStudentNumber] = useState('')
   const [documentFiles, setDocumentFiles] = useState<Record<string, File>>({})
 
-  // Registration Form State
   const [paymentFile, setPaymentFile] = useState<File | null>(null)
   const [paperTitle, setPaperTitle] = useState('')
   const [paperFile, setPaperFile] = useState<File | null>(null)
@@ -385,14 +385,14 @@ export function ParticipantEventsPage() {
   return (
     <section className="space-y-6">
       {/* Hero Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 p-5 text-white shadow-sm sm:p-6 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-sky-400/20 bg-slate-900/75 p-5 shadow-lg shadow-black/20 backdrop-blur sm:p-6 lg:flex-row lg:items-center">
         <div className="max-w-2xl space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-sky-200">
-             <span>🎓 {t('participant.events.title')}</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-500/15 px-3 py-0.5 font-mono text-[11px] text-sky-300">
+            <span>Fakultas Sains dan Teknologi</span>
             <span>•</span>
             <span>Portal Akademik Terpadu</span>
           </div>
-          <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+          <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
             Selamat datang, {profile?.full_name || 'Peserta'}!
           </h2>
           <p className="text-xs leading-relaxed text-slate-300">
@@ -401,23 +401,23 @@ export function ParticipantEventsPage() {
         </div>
 
         <div className="grid shrink-0 grid-cols-3 gap-2.5 text-center font-mono">
-          <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl border border-sky-400/20 bg-[#0b1224] px-4 py-2.5">
             <div className="text-lg font-bold text-white">{myRegList.length}</div>
-            <div className="text-[10px] text-sky-200">Terdaftar</div>
+            <div className="text-[10px] text-sky-300">Terdaftar</div>
           </div>
-          <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl border border-emerald-400/25 bg-[#0b1224] px-4 py-2.5">
             <div className="text-lg font-bold text-emerald-300">{acceptedCount}</div>
-            <div className="text-[10px] text-sky-200">Diterima</div>
+            <div className="text-[10px] text-emerald-300">Diterima</div>
           </div>
-          <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5">
+          <div className="rounded-xl border border-amber-400/25 bg-[#0b1224] px-4 py-2.5">
             <div className="text-lg font-bold text-amber-300">{events.length}</div>
-            <div className="text-[10px] text-sky-200">Katalog</div>
+            <div className="text-[10px] text-amber-300">Katalog</div>
           </div>
         </div>
       </div>
 
       {feedbackMsg && (
-        <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-900">
+        <div className="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-300">
           <span>{feedbackMsg}</span>
           <button type="button" onClick={() => setFeedbackMsg(null)} className="font-bold">
             ✕
@@ -425,18 +425,12 @@ export function ParticipantEventsPage() {
         </div>
       )}
 
-      {/* Multi-Criteria Filter Bar [Bonus-B, Utama-G] */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      {/* Multi-Criteria Filter Bar */}
+      <div className="space-y-3 rounded-2xl border border-sky-400/15 bg-slate-900/75 p-4 shadow-lg shadow-black/20 backdrop-blur sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-800">
-             {t('participant.events.filters')}
-            </span>
-            <span className="spec-badge spec-bonus">
-              [Bonus-B: Judul, Kategori, Tanggal, Narasumber]
-            </span>
-            <span className="spec-badge spec-utama">[Utama-G: Kategori]</span>
-          </div>
+          <span className="text-xs font-bold uppercase tracking-wide text-white">
+            Pencarian & Filter Katalog
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -446,7 +440,7 @@ export function ParticipantEventsPage() {
               setFilterSpeaker('')
               setPage(1)
             }}
-            className="text-xs font-semibold text-blue-700 hover:underline"
+            className="text-xs font-semibold text-sky-400 hover:underline"
           >
              {t('ui.cancel')}
           </button>
@@ -454,8 +448,8 @@ export function ParticipantEventsPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-600">
-              {t('participant.events.searchTitle')}
+            <label className="mb-1 block text-[11px] font-semibold text-slate-300">
+              Cari Judul / Tema Kegiatan
             </label>
             <input
               type="text"
@@ -465,11 +459,11 @@ export function ParticipantEventsPage() {
                 setPage(1)
               }}
               placeholder="Contoh: AI, Keamanan Web..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold text-slate-300">
               Kategori Kegiatan
             </label>
             <select
@@ -478,7 +472,7 @@ export function ParticipantEventsPage() {
                 setFilterCat(e.target.value)
                 setPage(1)
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+              className={inputCls}
             >
               <option value="">Semua Kategori</option>
               {categories.map((c) => (
@@ -489,7 +483,7 @@ export function ParticipantEventsPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold text-slate-300">
               Tanggal Pelaksanaan
             </label>
             <input
@@ -499,11 +493,11 @@ export function ParticipantEventsPage() {
                 setFilterDate(e.target.value)
                 setPage(1)
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+              className={inputCls}
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+            <label className="mb-1 block text-[11px] font-semibold text-slate-300">
               Narasumber
             </label>
             <select
@@ -512,7 +506,7 @@ export function ParticipantEventsPage() {
                 setFilterSpeaker(e.target.value)
                 setPage(1)
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+              className={inputCls}
             >
               <option value="">Semua Narasumber</option>
               {speakers.map((s) => (
@@ -525,10 +519,10 @@ export function ParticipantEventsPage() {
         </div>
       </div>
 
-      {/* Catalog Grid memakai EventCatalogCard (Desain Baru) */}
+      {/* Catalog Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {paginatedEvents.length === 0 ? (
-          <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-xs text-slate-500">
+          <div className="col-span-full rounded-2xl border border-dashed border-sky-400/20 bg-slate-900/60 p-10 text-center text-xs text-slate-400">
             Tidak ditemukan kegiatan akademik yang sesuai dengan kriteria pencarian Anda.
           </div>
         ) : (
@@ -556,11 +550,8 @@ export function ParticipantEventsPage() {
         )}
       </div>
 
-      {/* Pagination Bar [Bonus-I] */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 pb-3 pt-1">
-        <div className="flex justify-end pt-2">
-          <span className="spec-badge spec-bonus">[Bonus-I: Pagination]</span>
-        </div>
+      {/* Pagination Bar */}
+      <div className="rounded-2xl border border-sky-400/15 bg-slate-900/75 px-4 py-2 backdrop-blur">
         <PaginationBar
           page={safePage}
           pageSize={perPage}
@@ -569,7 +560,7 @@ export function ParticipantEventsPage() {
         />
       </div>
 
-      {/* MODAL DETAIL KEGIATAN, NARASUMBER & RUNDOWN [Utama-B, C, H] */}
+      {/* MODAL DETAIL KEGIATAN */}
       <AdminModal
         open={Boolean(detailEvent)}
         title={detailEvent?.title || ''}
@@ -583,17 +574,17 @@ export function ParticipantEventsPage() {
               <img
                 src={detailEvent.image_url}
                 alt={detailEvent.title}
-                className="block h-auto w-full rounded-xl border border-slate-200"
+                className="block h-auto w-full rounded-xl border border-slate-700"
               />
             )}
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 font-mono text-[11px] sm:grid-cols-3">
               <div>
-                <span className="block text-slate-500">Tanggal Pelaksanaan:</span>
-                <b>{new Date(detailEvent.starts_at).toLocaleDateString('id-ID')}</b>
+                <span className="block text-slate-400">Tanggal Pelaksanaan:</span>
+                <b className="text-white">{new Date(detailEvent.starts_at).toLocaleDateString('id-ID')}</b>
               </div>
               <div>
-                <span className="block text-slate-500">Moda & Lokasi:</span>
-                <b>
+                <span className="block text-slate-400">Moda & Lokasi:</span>
+                <b className="text-white">
                   {detailEvent.delivery_mode === 'offline'
                     ? detailEvent.location
                     : detailEvent.delivery_mode === 'hybrid'
@@ -601,20 +592,20 @@ export function ParticipantEventsPage() {
                       : 'Online'}
                 </b>
                 {detailEvent.delivery_mode !== 'offline' && (
-                  <span className="mt-1 block text-[10px] font-normal text-slate-500">
+                  <span className="mt-1 block text-[10px] font-normal text-slate-400">
                     Link pertemuan tersedia di e-ticket setelah pendaftaran diterima.
                   </span>
                 )}
               </div>
               <div>
-                <span className="block text-slate-500">Kategori Pendaftaran:</span>
-                <b className="text-blue-700">
+                <span className="block text-slate-400">Kategori Pendaftaran:</span>
+                <b className="text-sky-400">
                   {getEventCategoryStats(detailEvent.id).activeCategories.length === 0
                     ? 'Belum dibuka'
                     : getEventCategoryStats(detailEvent.id).priceLabel}
                 </b>
                 {getEventCategoryStats(detailEvent.id).activeCategories.length > 1 && (
-                  <span className="mt-1 block text-[10px] font-normal text-slate-500">
+                  <span className="mt-1 block text-[10px] font-normal text-slate-400">
                     {getEventCategoryStats(detailEvent.id)
                       .activeCategories.map(
                         (category) =>
@@ -627,26 +618,23 @@ export function ParticipantEventsPage() {
             </div>
 
             <div>
-              <h4 className="mb-1 font-bold text-slate-800">Deskripsi Kegiatan</h4>
-              <p className="leading-relaxed text-slate-600">{detailEvent.description || '-'}</p>
+              <h4 className="mb-1 font-bold text-white">Deskripsi Kegiatan</h4>
+              <p className="leading-relaxed text-slate-300">{detailEvent.description || '-'}</p>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="font-bold text-slate-800">Jadwal & Susunan Acara (Rundown)</h4>
-                <span className="spec-badge spec-utama">[Utama-H]</span>
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <h4 className="font-bold text-white">Jadwal & Susunan Acara (Rundown)</h4>
+              <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase text-slate-600">
+                    <tr className="border-b border-slate-800 bg-slate-950/70 text-[10px] font-semibold uppercase text-slate-400">
                       <th className="px-3 py-2.5">Waktu</th>
                       <th className="px-3 py-2.5">Sesi / Materi</th>
                       <th className="px-3 py-2.5">Narasumber</th>
                       <th className="px-3 py-2.5">Ruangan</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-800/80">
                     {schedules.filter((s) => s.event_id === detailEvent.id).length === 0 ? (
                       <tr>
                         <td colSpan={4} className="px-3 py-4 text-center text-slate-400">
@@ -658,7 +646,7 @@ export function ParticipantEventsPage() {
                         .filter((s) => s.event_id === detailEvent.id)
                         .map((sc) => (
                           <tr key={sc.id}>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-mono font-semibold">
+                            <td className="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-sky-300">
                               {new Date(sc.starts_at).toLocaleTimeString('id-ID', {
                                 hour: '2-digit',
                                 minute: '2-digit',
@@ -669,11 +657,11 @@ export function ParticipantEventsPage() {
                                 minute: '2-digit',
                               })}
                             </td>
-                            <td className="px-3 py-2.5 font-medium text-slate-900">{sc.title}</td>
-                            <td className="px-3 py-2.5 text-slate-700">
+                            <td className="px-3 py-2.5 font-medium text-white">{sc.title}</td>
+                            <td className="px-3 py-2.5 text-slate-300">
                               {sc.speaker?.full_name || 'Panitia FST'}
                             </td>
-                            <td className="px-3 py-2.5 text-slate-500">{sc.location || '-'}</td>
+                            <td className="px-3 py-2.5 text-slate-400">{sc.location || '-'}</td>
                           </tr>
                         ))
                     )}
@@ -682,11 +670,11 @@ export function ParticipantEventsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
               <button
                 type="button"
                 onClick={() => setDetailEvent(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700"
+                className="rounded-lg border border-slate-700 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-800"
               >
                 Tutup
               </button>
@@ -699,7 +687,7 @@ export function ParticipantEventsPage() {
                     setDetailEvent(null)
                     openRegisterForm(target)
                   }}
-                  className="rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white hover:bg-blue-800"
+                  className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
                 >
                   {getCooldownLabel(detailEvent.id) || 'Lanjut Pendaftaran Online →'}
                 </button>
@@ -709,7 +697,7 @@ export function ParticipantEventsPage() {
         )}
       </AdminModal>
 
-      {/* MODAL FORM PENDAFTARAN ONLINE [Utama-E, F & Bonus-C] */}
+      {/* MODAL FORM PENDAFTARAN ONLINE */}
       <AdminModal
         open={Boolean(registerEvent)}
         title="Formulir Pendaftaran Kegiatan"
@@ -719,48 +707,47 @@ export function ParticipantEventsPage() {
       >
         {registerEvent && (
           <form onSubmit={handleSubmitRegistration} className="space-y-4 text-xs">
-            <div className="space-y-1 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
-              <div className="font-bold text-slate-900">{registerEvent.title}</div>
-              <div className="font-mono text-[11px] text-slate-700">
-                📅 {new Date(registerEvent.starts_at).toLocaleDateString('id-ID')} • 💳 Biaya mengikuti
-                kategori pendaftaran
+            <div className="space-y-1 rounded-xl border border-sky-400/20 bg-sky-500/10 p-3.5">
+              <div className="font-bold text-white">{registerEvent.title}</div>
+              <div className="font-mono text-[11px] text-sky-300">
+                {new Date(registerEvent.starts_at).toLocaleDateString('id-ID')} • Biaya mengikuti kategori pendaftaran
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <div className="space-y-1.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-800">Data Peserta Terdaftar:</span>
+                <span className="font-bold text-slate-200">Data Peserta Terdaftar:</span>
                 <Link
                   to="/participant/profile"
-                  className="text-[11px] font-semibold text-blue-700 hover:underline"
+                  className="text-[11px] font-semibold text-sky-400 hover:underline"
                 >
                   Ubah Biodata
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-1 text-slate-600 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-1 text-slate-300 sm:grid-cols-2">
                 <div>
-                  Nama: <b>{profile?.full_name || '-'}</b>
+                  Nama: <b className="text-white">{profile?.full_name || '-'}</b>
                 </div>
                 <div>
-                  NIM/NIP: <b className="font-mono">{profile?.student_or_employee_number || '-'}</b>
+                  NIM/NIP: <b className="font-mono text-white">{profile?.student_or_employee_number || '-'}</b>
                 </div>
                 <div>
-                  Email: <b>{profile?.email || '-'}</b>
+                  Email: <b className="text-white">{profile?.email || '-'}</b>
                 </div>
                 <div>
-                  Institusi: <b>{profile?.institution || '-'}</b>
+                  Institusi: <b className="text-white">{profile?.institution || '-'}</b>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/50 p-3.5">
-              <label className="grid gap-1 font-bold text-slate-800">
+            <div className="space-y-2 rounded-xl border border-sky-400/20 bg-slate-950/60 p-3.5">
+              <label className="grid gap-1 font-bold text-slate-200">
                 Kategori Pendaftaran *
                 <select
                   required
                   value={selectedRegistrationCategoryId}
                   onChange={(e) => selectRegistrationCategory(e.target.value)}
-                  className="border border-slate-300 bg-white p-2 font-normal"
+                  className={`${inputCls} font-normal`}
                 >
                   <option value="">-- Pilih kategori --</option>
                   {registrationCategories.map((category) => {
@@ -771,63 +758,56 @@ export function ParticipantEventsPage() {
                         ? 'Tanpa batas'
                         : `${Math.max(0, category.capacity - (categoryCount?.used || 0))} sisa`
                     return (
-                    <option key={category.id} value={category.id}>
-                      {category.name} · {category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · {remainingText}
-                    </option>
+                      <option key={category.id} value={category.id}>
+                        {category.name} · {category.price === 0 ? 'Gratis' : `Rp ${Number(category.price).toLocaleString('id-ID')}`} · {remainingText}
+                      </option>
                     )
                   })}
                 </select>
               </label>
               {registrationCategories.length === 0 && (
-                <p className="text-[11px] text-amber-700">Belum ada kategori pendaftaran aktif untuk event ini.</p>
+                <p className="text-[11px] text-amber-300">Belum ada kategori pendaftaran aktif untuk event ini.</p>
               )}
             </div>
 
             {registrationCategories.find((item) => item.id === selectedRegistrationCategoryId)?.requires_student_number && (
-              <label className="grid gap-1 rounded-xl border border-slate-200 bg-white p-3.5 font-bold text-slate-800">
+              <label className="grid gap-1 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 font-bold text-slate-200">
                 NIM/NIP *
                 <input
                   required
                   value={studentNumber}
                   onChange={(e) => setStudentNumber(e.target.value)}
                   placeholder="Masukkan NIM/NIP"
-                  className="border border-slate-300 p-2 font-normal"
+                  className={`${inputCls} font-normal`}
                 />
               </label>
             )}
 
             {(registrationCategories.find((item) => item.id === selectedRegistrationCategoryId)?.price || 0) > 0 && (
-              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/40 p-3.5">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-slate-800">
-                    Unggah Bukti Pembayaran Transfer / QRIS
-                  </label>
-                  <span className="spec-badge spec-bonus">[Bonus-C: Upload Bukti Bayar]</span>
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  Rekening Panitia FST: <b>Bank Mandiri 127-00-0988123-4</b> a.n. Panitia Akademik
-                  FST.
+              <div className="space-y-2 rounded-xl border border-amber-400/25 bg-amber-500/10 p-3.5">
+                <label className="font-bold text-amber-200">
+                  Unggah Bukti Pembayaran Transfer / QRIS
+                </label>
+                <p className="text-[11px] text-slate-300">
+                  Rekening Panitia FST: <b className="text-white">Bank Mandiri 127-00-0988123-4</b> a.n. Panitia Akademik FST.
                 </p>
                 <input
                   type="file"
                   required
                   accept=".jpg,.jpeg,.png,.pdf"
                   onChange={(e) => setPaymentFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-blue-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-800"
+                  className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-500"
                 />
               </div>
             )}
 
             {registrationRequirements.some((requirement) => requirement.requirement_type === 'paper' && requirement.is_required) && (
-              <div className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-indigo-950">
-                    Unggah Dokumen Makalah / Artikel Ilmiah (PDF)
-                  </label>
-                  <span className="spec-badge spec-utama">[Utama-F: Upload Makalah PDF]</span>
-                </div>
+              <div className="space-y-2.5 rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3.5">
+                <label className="font-bold text-indigo-200">
+                  Unggah Dokumen Makalah / Artikel Ilmiah (PDF)
+                </label>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-300">
                     Judul Makalah / Artikel Ilmiah
                   </label>
                   <input
@@ -836,11 +816,11 @@ export function ParticipantEventsPage() {
                     value={paperTitle}
                     onChange={(e) => setPaperTitle(e.target.value)}
                     placeholder="Masukkan judul artikel ilmiah Anda..."
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">
+                  <label className="mb-1 block text-[11px] font-semibold text-slate-300">
                     Berkas Makalah (Format .PDF)
                   </label>
                   <input
@@ -848,15 +828,15 @@ export function ParticipantEventsPage() {
                     required
                     accept=".pdf"
                     onChange={(e) => setPaperFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-800"
+                    className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-500"
                   />
                 </div>
               </div>
             )}
 
             {registrationRequirements.filter((requirement) => requirement.requirement_type !== 'paper').map((requirement) => (
-              <div key={requirement.id} className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
-                <label className="font-bold text-slate-800">
+              <div key={requirement.id} className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+                <label className="font-bold text-slate-200">
                   {requirement.label} {requirement.is_required ? '*' : '(Opsional)'}
                 </label>
                 <input
@@ -867,23 +847,23 @@ export function ParticipantEventsPage() {
                     const file = e.target.files?.[0]
                     if (file) setDocumentFiles((current) => ({ ...current, [requirement.id]: file }))
                   }}
-                  className="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                  className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-600"
                 />
               </div>
             ))}
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
               <button
                 type="button"
                 onClick={() => setRegisterEvent(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-slate-700"
+                className="rounded-lg border border-slate-700 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-800"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg bg-blue-700 px-5 py-2 font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"
+                className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50"
               >
                 {submitting ? 'Mengirim...' : 'Kirim Pendaftaran Sekarang'}
               </button>

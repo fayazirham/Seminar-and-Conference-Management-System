@@ -3,6 +3,9 @@ import { supabase } from '../../../../lib/supabase/client'
 import { useAuth } from '../../../auth/context/auth-context'
 import { useLanguage } from '../../../../shared/i18n/language-context'
 
+const inputCls =
+  'w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 text-slate-100 placeholder-slate-500 outline-none focus:border-sky-500'
+
 export function ParticipantProfilePage() {
   const { profile, refreshProfile } = useAuth()
   const { t } = useLanguage()
@@ -104,19 +107,15 @@ export function ParticipantProfilePage() {
 
   return (
     <section className="space-y-6">
-      <div className="max-w-3xl space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="max-w-3xl space-y-5 rounded-2xl border border-sky-400/15 bg-slate-900/75 p-5 shadow-lg shadow-black/20 backdrop-blur sm:p-6">
+        <div className="flex items-center justify-between border-b border-sky-400/15 pb-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900">
-                {t('participant.profile.title')}
-              </h2>
-              <span className="spec-badge spec-utama">
-                [Utama-D: Nama, NIM/NIP, Email, Telepon, Institusi]
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {t('participant.profile.description')}
+            <h2 className="text-base font-bold text-white">
+              Biodata & Identitas Akademik Peserta
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Data ini otomatis digunakan pada formulir pendaftaran kegiatan, E-Ticket, dan
+              pencetakan nama pada sertifikat.
             </p>
           </div>
         </div>
@@ -163,7 +162,7 @@ export function ParticipantProfilePage() {
         </div>
 
         {savedMsg && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+          <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-medium text-emerald-300">
             {savedMsg}
           </div>
         )}
@@ -171,73 +170,73 @@ export function ParticipantProfilePage() {
         <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-slate-700">
-                {t('auth.fullName')}
+              <label className="mb-1 block font-semibold text-slate-300">
+                Nama Lengkap & Gelar (Untuk Sertifikat)
               </label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-600 focus:outline-none"
+                className={inputCls}
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-slate-700">{t('auth.studentNumber')}</label>
+              <label className="mb-1 block font-semibold text-slate-300">NIM / NIP / NIDN</label>
               <input
                 type="text"
                 required
                 value={nimNip}
                 onChange={(e) => setNimNip(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono focus:border-blue-600 focus:outline-none"
+                className={`${inputCls} font-mono`}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-slate-700">
-                {t('auth.email')}
+              <label className="mb-1 block font-semibold text-slate-300">
+                Alamat Email Terdaftar
               </label>
               <input
                 type="email"
                 disabled
                 value={profile?.email || ''}
-                className="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-slate-500"
+                className="w-full cursor-not-allowed rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-slate-500"
               />
             </div>
             <div>
-              <label className="mb-1 block font-semibold text-slate-700">
-                {t('auth.phone')}
+              <label className="mb-1 block font-semibold text-slate-300">
+                Nomor Telepon / WhatsApp
               </label>
               <input
                 type="text"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono focus:border-blue-600 focus:outline-none"
+                className={`${inputCls} font-mono`}
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-slate-700">
-              {t('auth.institution')}
+            <label className="mb-1 block font-semibold text-slate-300">
+              Program Studi / Fakultas / Institusi
             </label>
             <input
               type="text"
               required
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-600 focus:outline-none"
+              className={inputCls}
             />
           </div>
 
-          <div className="flex justify-end border-t border-slate-100 pt-3">
+          <div className="flex justify-end border-t border-slate-800 pt-3">
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-blue-500 disabled:opacity-50"
             >
               {saving ? t('ui.loading') : t('participant.profile.save')}
             </button>

@@ -385,8 +385,13 @@ export function AuthPage({ mode }: AuthPageProps) {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                  {lang === 'id' ? 'Kata sandi' : 'Password'}
+                <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-300">
+                  <span>{mode === 'login' ? 'Kata sandi' : 'Password'}</span>
+                  {mode === 'login' && (
+                    <Link to="/forgot-password" className="text-[11px] font-medium text-sky-400 hover:text-sky-300">
+                      {lang === 'id' ? 'Lupa password?' : 'Forgot password?'}
+                    </Link>
+                  )}
                 </label>
                 <div className="relative">
                   <input

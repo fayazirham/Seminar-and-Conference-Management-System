@@ -5,7 +5,7 @@ import { LanguageToggle } from '../../shared/i18n/LanguageToggle'
 export function AppLayout() {
   const { locale: lang } = useLanguage()
   const { pathname } = useLocation()
-  const isAuthPage = pathname === '/login' || pathname === '/signup'
+  const isAuthPage = ['/login', '/signup', '/forgot-password', '/reset-password'].includes(pathname)
 
   return (
     <div className="space-canvas starfield min-h-screen flex flex-col text-slate-100 antialiased selection:bg-blue-600 selection:text-white">

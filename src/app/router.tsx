@@ -21,6 +21,8 @@ import { AdminRundownPage } from '../features/admin/rundown/pages/AdminRundownPa
 import { ParticipantHistoryPage } from '../features/participant/history/pages/ParticipantHistoryPage'
 import { ParticipantProfilePage } from '../features/participant/profile/pages/ParticipantProfilePage'
 import { VerifyCertificatePage } from '../features/certificates/pages/VerifyCertificatePage'
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 
 export const router = createBrowserRouter([
   {
@@ -33,6 +35,8 @@ export const router = createBrowserRouter([
       { path: 'events', element: <EventsPage /> },
       { path: 'login', element: <AuthPage key="login" mode="login" /> },
       { path: 'signup', element: <AuthPage key="signup" mode="signup" /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'verify/:code', element: <VerifyCertificatePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -7,3 +7,4 @@ dist/
 supabase-smoke-test.mjs
 mockup/
 supabase-diag-temp.mjs
+.env.capture

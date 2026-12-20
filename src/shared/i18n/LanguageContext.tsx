@@ -33,7 +33,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const t = useCallback(
-    (key: TranslationKey) => dictionaries[locale][key] ?? id[key],
+    (key: TranslationKey, params?: Record<string, string | number>) => {
+      const text = dictionaries[locale][key] ?? id[key]
+      if (!params) return text
+      return Object.entries(params).reduce(
+        (result, [name, value]) => result.replaceAll(`{{${name}}}`, String(value)),
+        text,
+      )
+    },
     [locale],
   )
 

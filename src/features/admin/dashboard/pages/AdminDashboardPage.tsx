@@ -172,14 +172,14 @@ export function AdminDashboardPage() {
       <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-sky-400">
-            Ringkasan Statistik Akademik
+            {t('admin.dashboard.title')}
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
           <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Total Kegiatan</span>
+              <span className="text-xs font-medium text-slate-400">{t('admin.dashboard.totalEvents')}</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/25 bg-sky-500/15 text-sky-300">
                 📅
               </span>
@@ -194,7 +194,7 @@ export function AdminDashboardPage() {
 
           <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Total Peserta Terdaftar</span>
+              <span className="text-xs font-medium text-slate-400">{t('admin.dashboard.totalParticipants')}</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-400/25 bg-indigo-500/15 text-indigo-300">
                 👥
               </span>
@@ -209,7 +209,7 @@ export function AdminDashboardPage() {
 
           <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-400">Total Narasumber</span>
+              <span className="text-xs font-medium text-slate-400">{t('admin.dashboard.totalSpeakers')}</span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/15 text-violet-300">
                 🎙️
               </span>
@@ -225,7 +225,7 @@ export function AdminDashboardPage() {
           <div className="min-w-0 rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-4 shadow-xl shadow-black/40 backdrop-blur-md transition hover:border-sky-400/40 sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-400">
-                Dana Terverifikasi / Pending
+                {t('admin.dashboard.revenue')}
               </span>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-500/15 text-amber-300">
                 💳
@@ -250,10 +250,10 @@ export function AdminDashboardPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-400/15 pb-4">
               <div>
                 <h3 className="text-sm font-bold text-white">
-                  Grafik Jumlah Peserta per Kegiatan
+                  {t('admin.dashboard.chartTitle')}
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-400">
-                  Distribusi pendaftar berdasarkan status verifikasi
+                  {t('admin.dashboard.chartSubtitle')}
                 </p>
               </div>
 
@@ -269,7 +269,7 @@ export function AdminDashboardPage() {
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {mode === 'all' ? 'Semua' : mode === 'accepted' ? 'Diterima' : 'Menunggu'}
+                    {mode === 'all' ? t('admin.dashboard.filterAll') : mode === 'accepted' ? t('admin.dashboard.filterAccepted') : t('admin.dashboard.filterPending')}
                   </button>
                 ))}
               </div>
@@ -277,7 +277,7 @@ export function AdminDashboardPage() {
 
             <div className="mt-5 space-y-4">
               {chartRows.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">Belum ada data kegiatan.</p>
+                <p className="py-6 text-center text-xs text-slate-400">{t('common.noData')}</p>
               ) : (
                 chartRows.map((d) => {
                   const val =
@@ -332,7 +332,7 @@ export function AdminDashboardPage() {
           <div>
             <div className="flex items-center justify-between border-b border-sky-400/15 pb-4">
               <div>
-                <h3 className="text-sm font-bold text-white">Antrean Verifikasi Cepat</h3>
+                <h3 className="text-sm font-bold text-white">{t('admin.dashboard.queueTitle')}</h3>
                 <p className="mt-0.5 text-xs text-slate-400">
                   Bukti bayar & makalah menunggu persetujuan
                 </p>
@@ -414,7 +414,7 @@ export function AdminDashboardPage() {
       <div className="rounded-2xl border border-sky-400/20 bg-[#0b1224]/85 p-6 shadow-xl shadow-black/40 backdrop-blur-md">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sky-400/15 pb-3.5">
           <h3 className="text-sm font-bold text-white">
-            Ringkasan Rating & Ulasan Peserta Terbaru
+            {t('admin.dashboard.reviewsTitle')}
           </h3>
           <Link
             to="/admin/reports"

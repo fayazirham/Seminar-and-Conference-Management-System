@@ -471,14 +471,14 @@ export function AdminRegistrationsPage() {
           disabled={!selectedEvent}
           className="primary-button inline-flex items-center gap-2"
         >
-          <Download className="h-3.5 w-3.5" /> Ekspor ke Excel (.xls)
+          <Download className="h-3.5 w-3.5" /> {t('admin.registrations.export')}
         </button>
       </div>
 
       <div className="mt-7 rounded-2xl border border-slate-800 bg-slate-900/75 p-4 backdrop-blur">
         <div className="relative max-w-3xl">
           <span className="mb-2 block text-xs font-semibold text-slate-300">
-            Pilih event untuk melihat peserta
+            {t('admin.registrations.chooseEvent')}
           </span>
           <button
             type="button"
@@ -578,7 +578,7 @@ export function AdminRegistrationsPage() {
             <div className="flex flex-wrap gap-2 text-[11px]">
               <span className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-slate-200">Aktif: {activeEventRows.length}</span>
               <span className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-amber-300">Pending: {pendingRows.length}</span>
-              <span className="rounded-lg border border-slate-600 bg-slate-800/70 px-2.5 py-1.5 text-slate-400">Dibatalkan: {cancelledCount}</span>
+              <span className="rounded-lg border border-slate-600 bg-slate-800/70 px-2.5 py-1.5 text-slate-400">{t('ui.cancelled')}: {cancelledCount}</span>
               {selectedAttention && selectedAttention.total > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/50 bg-amber-500/20 px-2.5 py-1.5 font-semibold text-amber-200">
                   <AlertTriangle className="h-3.5 w-3.5" />
@@ -661,7 +661,7 @@ export function AdminRegistrationsPage() {
               <option value="accepted">Diterima (Accepted)</option>
               <option value="attended">Hadir (Attended)</option>
               <option value="rejected">Ditolak (Rejected)</option>
-              <option value="cancelled">Dibatalkan (Cancelled)</option>
+              <option value="cancelled">{t('ui.cancelled')} (Cancelled)</option>
             </select>
           </div>
 
@@ -680,13 +680,13 @@ export function AdminRegistrationsPage() {
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-slate-400">
-                      Memuat data pendaftaran...
+                      {t('admin.common.loading')}
                     </td>
                   </tr>
                 ) : paginated.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-slate-400">
-                      Belum ada data pendaftaran peserta.
+                      {t('admin.registrations.empty')}
                     </td>
                   </tr>
                 ) : (
@@ -733,7 +733,7 @@ export function AdminRegistrationsPage() {
                         <td className="p-3.5">
                           {reg.status === 'cancelled' ? (
                             <span className="rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-400">
-                              Dibatalkan
+                              {t('ui.cancelled')}
                             </span>
                           ) : (
                             <>
@@ -758,7 +758,7 @@ export function AdminRegistrationsPage() {
                               </select>
                               {isDirty && (
                                 <span className="mt-1 block text-[10px] font-semibold text-amber-300">
-                                  Belum disimpan
+                                  {t('common.notSaved')}
                                 </span>
                               )}
                             </>
@@ -774,7 +774,7 @@ export function AdminRegistrationsPage() {
                               onClick={() => updateRegistrationStatus(reg, draft ?? reg.status)}
                               className="rounded-lg bg-blue-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
                             >
-                              {isSaving ? 'Menyimpan...' : 'Terapkan'}
+                              {isSaving ? t('common.saving') : t('admin.registrations.apply')}
                             </button>
                           )}
                         </td>

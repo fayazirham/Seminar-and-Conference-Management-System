@@ -429,7 +429,7 @@ export function ParticipantEventsPage() {
       <div className="space-y-3 rounded-2xl border border-sky-400/15 bg-slate-900/75 p-4 shadow-lg shadow-black/20 backdrop-blur sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wide text-white">
-            Pencarian & Filter Katalog
+            {t('participant.events.filters')}
           </span>
           <button
             type="button"
@@ -449,7 +449,7 @@ export function ParticipantEventsPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-300">
-              Cari Judul / Tema Kegiatan
+              {t('participant.events.filterTitle')}
             </label>
             <input
               type="text"
@@ -464,7 +464,7 @@ export function ParticipantEventsPage() {
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-300">
-              Kategori Kegiatan
+              {t('participant.events.filterCategory')}
             </label>
             <select
               value={filterCat}
@@ -484,7 +484,7 @@ export function ParticipantEventsPage() {
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-300">
-              Tanggal Pelaksanaan
+              {t('participant.events.filterDate')}
             </label>
             <input
               type="date"
@@ -498,7 +498,7 @@ export function ParticipantEventsPage() {
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-300">
-              Narasumber
+              {t('participant.events.filterSpeaker')}
             </label>
             <select
               value={filterSpeaker}
@@ -508,7 +508,7 @@ export function ParticipantEventsPage() {
               }}
               className={inputCls}
             >
-              <option value="">Semua Narasumber</option>
+              <option value="">Semua {t('participant.events.filterSpeaker')}</option>
               {speakers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.full_name}
@@ -523,7 +523,7 @@ export function ParticipantEventsPage() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {paginatedEvents.length === 0 ? (
           <div className="col-span-full rounded-2xl border border-dashed border-sky-400/20 bg-slate-900/60 p-10 text-center text-xs text-slate-400">
-            Tidak ditemukan kegiatan akademik yang sesuai dengan kriteria pencarian Anda.
+            {t('participant.events.empty')}
           </div>
         ) : (
           paginatedEvents.map((ev) => {
@@ -579,11 +579,11 @@ export function ParticipantEventsPage() {
             )}
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 font-mono text-[11px] sm:grid-cols-3">
               <div>
-                <span className="block text-slate-400">Tanggal Pelaksanaan:</span>
+                <span className="block text-slate-400">{t('participant.events.filterDate')}:</span>
                 <b className="text-white">{new Date(detailEvent.starts_at).toLocaleDateString('id-ID')}</b>
               </div>
               <div>
-                <span className="block text-slate-400">Moda & Lokasi:</span>
+                <span className="block text-slate-400">{t('participant.events.detailMode')}</span>
                 <b className="text-white">
                   {detailEvent.delivery_mode === 'offline'
                     ? detailEvent.location
@@ -598,7 +598,7 @@ export function ParticipantEventsPage() {
                 )}
               </div>
               <div>
-                <span className="block text-slate-400">Kategori Pendaftaran:</span>
+                <span className="block text-slate-400">{t('participant.events.detailCategory')}</span>
                 <b className="text-sky-400">
                   {getEventCategoryStats(detailEvent.id).activeCategories.length === 0
                     ? 'Belum dibuka'
@@ -618,7 +618,7 @@ export function ParticipantEventsPage() {
             </div>
 
             <div>
-              <h4 className="mb-1 font-bold text-white">Deskripsi Kegiatan</h4>
+              <h4 className="mb-1 font-bold text-white">{t('participant.events.detailDescription')}</h4>
               <p className="leading-relaxed text-slate-300">{detailEvent.description || '-'}</p>
             </div>
 
@@ -630,7 +630,7 @@ export function ParticipantEventsPage() {
                     <tr className="border-b border-slate-800 bg-slate-950/70 text-[10px] font-semibold uppercase text-slate-400">
                       <th className="px-3 py-2.5">Waktu</th>
                       <th className="px-3 py-2.5">Sesi / Materi</th>
-                      <th className="px-3 py-2.5">Narasumber</th>
+                      <th className="px-3 py-2.5">{t('participant.events.filterSpeaker')}</th>
                       <th className="px-3 py-2.5">Ruangan</th>
                     </tr>
                   </thead>
@@ -676,7 +676,7 @@ export function ParticipantEventsPage() {
                 onClick={() => setDetailEvent(null)}
                 className="rounded-lg border border-slate-700 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-800"
               >
-                Tutup
+                {t('common.close')}
               </button>
               {!myRegMap[detailEvent.id] && (
                 <button
@@ -858,14 +858,14 @@ export function ParticipantEventsPage() {
                 onClick={() => setRegisterEvent(null)}
                 className="rounded-lg border border-slate-700 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-800"
               >
-                Batal
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={submitting}
                 className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white shadow-sm hover:bg-blue-500 disabled:opacity-50"
               >
-                {submitting ? 'Mengirim...' : 'Kirim Pendaftaran Sekarang'}
+                {submitting ? t('participant.events.submitting') : t('participant.events.submit')}
               </button>
             </div>
           </form>

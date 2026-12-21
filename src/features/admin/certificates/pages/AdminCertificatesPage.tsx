@@ -42,6 +42,7 @@ export function AdminCertificatesPage() {
         *,
         profiles:participant_id(id, full_name, student_or_employee_number, email, institution),
         events:event_id(id, title, starts_at, ends_at, location, registration_fee, status),
+        registration_category_name,
         certificates(*)
       `)
       .in('status', ['accepted', 'attended'])

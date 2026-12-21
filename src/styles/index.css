@@ -144,22 +144,49 @@ body.hide-specs .spec-badge {
 }
 
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    background: #ffffff !important;
+  }
+
   body * {
     visibility: hidden;
   }
-  #printable-certificate-area,
-  #printable-certificate-area *,
   #printable-certificate,
   #printable-certificate * {
     visibility: visible;
   }
-  #printable-certificate-area,
   #printable-certificate {
-    position: fixed;
+    position: absolute;
     inset: 0;
+    width: 297mm;
+    height: 210mm;
     margin: 0;
-    padding: 24px;
-    background: white;
+    padding: 12mm;
+    border-width: 4px;
+    border-radius: 0;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #printable-certificate img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #printable-certificate ~ * {
+    display: none !important;
   }
 }
 

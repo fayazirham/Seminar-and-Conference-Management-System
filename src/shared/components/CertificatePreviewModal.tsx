@@ -36,6 +36,14 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
   const institutionName = template.institution_name || DEFAULT_TEMPLATE.institution_name
   const participantName = registration.profiles?.full_name || 'Peserta Kegiatan'
   const eventTitle = registration.events?.title || 'Kegiatan Akademik'
+  const eventDate = registration.events?.starts_at
+    ? new Date(registration.events.starts_at).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : '-'
+  const categoryName = registration.registration_category_name || 'Peserta Umum'
   const verifyUrl = `${window.location.origin}/verify/${cert.verification_code}`
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(verifyUrl)}`
 
@@ -51,7 +59,7 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
     >
       <div
         id="printable-certificate"
-        className="relative rounded-lg border-4 p-8 text-center"
+        className="certificate-print relative rounded-lg border-4 p-8 text-center"
         style={{
           backgroundColor: template.background_color,
           borderColor: template.primary_color,
@@ -77,23 +85,13 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
         {registration.profiles?.institution && (
           <p className="mt-1 text-xs font-medium" style={{ color: template.text_color }}>{registration.profiles.institution}</p>
         )}
-        {registration.registration_category_name && (
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: template.secondary_color }}>
-            Kategori: {registration.registration_category_name}
-          </p>
-        )}
+        <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide" style={{ color: template.secondary_color }}>
+          Kategori pendaftaran: {categoryName}
+        </p>
 
         <p className="mx-auto mt-5 max-w-xl text-xs leading-relaxed" style={{ color: template.text_color }}>
           Atas partisipasi aktif sebagai <strong>PESERTA</strong> dalam kegiatan akademik{' '}
-          <strong>&quot;{eventTitle}&quot;</strong> yang diselenggarakan pada{' '}
-          {registration.events?.starts_at
-            ? new Date(registration.events.starts_at).toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })
-            : '-'}
-          .
+          <strong>&quot;{eventTitle}&quot;</strong> pada <strong>{eventDate}</strong>.
         </p>
 
         <div className="mt-8 flex flex-wrap items-end justify-between gap-6 border-t pt-5 text-left" style={{ borderColor: `${template.primary_color}40` }}>

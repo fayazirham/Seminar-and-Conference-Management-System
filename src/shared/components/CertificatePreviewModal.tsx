@@ -28,6 +28,10 @@ interface CertificatePreviewModalProps {
   onClose: () => void
 }
 
+type RegistrationWithCategory = RegistrationRow & {
+  registration_category?: { name: string } | null
+}
+
 export function CertificatePreviewModal({ registration, onClose }: CertificatePreviewModalProps) {
   if (!registration || !registration.certificates) return null
 
@@ -43,7 +47,10 @@ export function CertificatePreviewModal({ registration, onClose }: CertificatePr
         year: 'numeric',
       })
     : '-'
-  const categoryName = registration.registration_category_name || 'Peserta Umum'
+  const categoryName =
+    registration.registration_category_name ||
+    (registration as RegistrationWithCategory).registration_category?.name ||
+    'Peserta Umum'
   const verifyUrl = `${window.location.origin}/verify/${cert.verification_code}`
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(verifyUrl)}`
 

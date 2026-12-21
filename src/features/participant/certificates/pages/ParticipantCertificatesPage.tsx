@@ -17,12 +17,21 @@ export function ParticipantCertificatesPage() {
       const { data } = await supabase
         .from('registration')
         .select(
-          '*, profiles:participant_id(id, full_name, email, institution), events:event_id(id, title, starts_at, categories(name)), certificates!inner(*)'
+          '*, profiles:participant_id(id, full_name, email, institution), events:event_id(id, title, starts_at, categories(name)), registration_category:registration_category_id(name), certificates!inner(*)'
         )
         .eq('participant_id', profile.id)
         .order('registered_at', { ascending: false })
 
-      setCertRegistrations((data as unknown as RegistrationRow[]) || [])
+      const registrations = (data as unknown as (RegistrationRow & {
+        registration_category?: { name: string } | null
+      })[]) || []
+      setCertRegistrations(
+        registrations.map((registration) => ({
+          ...registration,
+          registration_category_name:
+            registration.registration_category_name || registration.registration_category?.name || 'Peserta Umum',
+        }))
+      )
     }
     loadCerts()
   }, [profile?.id])
@@ -57,6 +66,14 @@ export function ParticipantCertificatesPage() {
                 ...reg,
                 certificates: cert,
               }
+              const eventTitle = normalizedReg.events?.title || '-'
+              const eventDate = normalizedReg.events?.starts_at
+                ? new Date(normalizedReg.events.starts_at).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : '-'
 
               return (
                 <div
@@ -73,13 +90,13 @@ export function ParticipantCertificatesPage() {
                       </span>
                     </div>
                     <h3 className="text-sm font-bold text-white">
-                      {reg.events?.title || '-'}
+                      {eventTitle}
                     </h3>
                     <div className="font-mono text-[11px] text-slate-400">
-                      Tanggal:{' '}
-                      {reg.events?.starts_at
-                        ? new Date(reg.events.starts_at).toLocaleDateString('id-ID')
-                        : '-'}
+                      Tanggal kegiatan: {eventDate}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      Kategori pendaftaran: {normalizedReg.registration_category_name}
                     </div>
                   </div>
 
